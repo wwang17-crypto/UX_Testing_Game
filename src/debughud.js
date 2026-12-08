@@ -3,7 +3,7 @@ RW.hud = (function () {
   const $ = id => document.getElementById(id);
   const W = 260, ROW = 36, buf = { resistance: [], bump: [], impact: [] };
   const COLORS = { resistance: '#5aa8f0', bump: '#f0b45a', impact: '#ff6a5a' };
-  let ctx, phase = 0, total = 0;
+  let ctx, phase = 0;
 
   function applyLang() {
     document.documentElement.lang = RW.lang === 'zh' ? 'zh-Hant' : 'en';
@@ -15,8 +15,8 @@ RW.hud = (function () {
   function toggle() {
     $('dbg').classList.toggle('collapsed'); applyLang();
   }
-  function init(onReset, killTotal) {
-    total = killTotal; ctx = $('wave').getContext('2d');
+  function init(onReset) {
+    ctx = $('wave').getContext('2d');
     $('btn-reset').onclick = e => { e.target.blur(); onReset(); };
     $('btn-lang').onclick = e => { e.target.blur(); RW.setLang(RW.lang === 'en' ? 'zh' : 'en'); applyLang(); };
     $('btn-toggle').onclick = e => { e.target.blur(); toggle(); };
@@ -28,7 +28,7 @@ RW.hud = (function () {
     $('dbg-event').textContent = display.eventKey ? RW.t(display.eventKey) : RW.t('none');
     $('dbg-int').textContent = display.intensity.toFixed(2);
     $('dbg-int-bar').style.width = (display.intensity * 100) + '%';
-    $('dbg-kills').textContent = kills + ' / ' + total;
+    $('dbg-kills').textContent = kills;
     for (const k of ['resistance', 'bump', 'impact']) $('m-' + k).style.width = (display.levels[k] * 100) + '%';
     // waveform: one sample per frame per channel
     phase += dt;

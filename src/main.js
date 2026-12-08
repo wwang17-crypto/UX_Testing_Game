@@ -14,8 +14,8 @@
   const fb = new RW.ImmersionFeedbackManager();
   fb.registerBackend(new RW.ConsoleBackend());
   fb.registerBackend(new RW.ExternalBackend()); // placeholder for the real mouse device
-  const golems = []; let kills = 0, shakeAmp = 0, lastZone = 'normal';
-  RW.combat.fb = fb; RW.combat.golems = golems; RW.combat.onKill = g => { kills++; RW.rpg.onKill(g); };
+  const golems = [], respawnQ = []; let kills = 0, shakeAmp = 0, lastZone = 'normal';
+  RW.combat.fb = fb; RW.combat.golems = golems; RW.combat.onKill = g => { kills++; RW.rpg.onKill(g); respawnQ.push({ t: C.RESPAWN, kind: g.kind }); };
   let hurtShake = 0;
   RW.player.onHurt = dmg => { fb.OnPlayerHurt({ dmg }); RW.audio.hurt(); hurtShake = 0.25; };
 
@@ -27,13 +27,27 @@
 
   const spawnList = RW.terrain.spawns();
   function spawnGolems() { for (const [x, z, k, v] of spawnList) golems.push(new RW.Golem(scene, x, z, v, k)); }
+  // slain monsters come back after C.RESPAWN seconds at a random spot: normal ground, outside the safe zone, away from the player and other monsters
+  function tickRespawn(dt) {
+    for (let i = respawnQ.length - 1; i >= 0; i--) {
+      const q = respawnQ[i]; if ((q.t -= dt) > 0) continue;
+      const p = RW.player, range = (C.HALF - 25) * 2;
+      for (let tries = 0; tries < 40; tries++) {
+        const x = (Math.random() - 0.5) * range, z = (Math.random() - 0.5) * range;
+        if (Math.hypot(x, z) < C.SAFE.r + 10 || RW.getZone(x, z) !== 'normal' || Math.hypot(x - p.x, z - p.z) < 30 || golems.some(g => !g.dead && Math.hypot(x - g.x, z - g.z) < 8)) continue;
+        for (let k = golems.length - 1; k >= 0; k--) if (golems[k].dead) golems.splice(k, 1);
+        golems.push(new RW.Golem(scene, x, z, Math.floor(Math.random() * 3), q.kind)); respawnQ.splice(i, 1); break;
+      }
+      if (respawnQ[i] === q) q.t = 1; // no valid spot this time: try again in a second
+    }
+  }
   function reset() {
     for (const g of golems) if (!g.dead) g.remove();
-    golems.length = 0; kills = 0; shakeAmp = 0; lastZone = 'normal';
+    golems.length = 0; respawnQ.length = 0; kills = 0; shakeAmp = 0; lastZone = 'normal';
     RW.fx.clear(); RW.combat.reset(); fb.reset(); RW.player.reset(); spawnGolems();
   }
   spawnGolems();
-  RW.hud.init(reset, spawnList.length);
+  RW.hud.init(reset);
 
   // --- input: WASD to move, mouse cursor aims the sword, left click swings ---
   const keys = {}, ndc = new THREE.Vector2(0, 0);
@@ -66,6 +80,7 @@
       p.update(wdt, keys); RW.combat.update(wdt); RW.house.update(wdt); RW.rpg.update(wdt); RW.shop.update();
       if (p.dead) { p.sp.tilt = Math.PI / 2 * p.sp.facing; p.deadT -= wdt; if (p.deadT <= 0) { p.reset(); lastZone = 'normal'; fb.reset(); } }
       for (const g of golems) g.update(wdt);
+      tickRespawn(wdt);
       RW.sprite.update(t, wdt); RW.fx.update(wdt);
       // zone hooks
       if (p.zone !== lastZone) { if (p.zone === 'slow') fb.OnEnterSlowZone(); if (lastZone === 'slow') fb.OnExitSlowZone(); lastZone = p.zone; }
@@ -91,5 +106,5 @@
   loop();
   RW.hud.applyLang();
   // test / research hook
-  window.__rw = { renderer, camera, scene, player: RW.player, golems, fb, combat: RW.combat, reset, get kills() { return kills; } };
+  window.__rw = { renderer, camera, scene, player: RW.player, golems, respawnQ, tickRespawn, fb, combat: RW.combat, reset, get kills() { return kills; } };
 })();
