@@ -55,3 +55,6 @@ RW.SHOP_DATA = [["w1","weapon",15,4,0,0,0,0],
   ["a8","acc",320,5,9,0,0,0],
   ["a9","acc",800,0,0,0,0,40],
   ["a10","acc",1500,0,70,0,0,0]];
+// Healing items used with F4-F8 (in this order): [id, heal HP, price]. Names: it_<id>
+RW.USE_DATA = [['u1', 30, 8], ['u2', 60, 20], ['u3', 120, 50], ['u4', 250, 110], ['u5', 9999, 220]];
+RW.USE_ICON = { u1: '🍬', u2: '🩹', u3: '🌿', u4: '🪷', u5: '🧪' };

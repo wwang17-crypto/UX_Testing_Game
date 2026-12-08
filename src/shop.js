@@ -64,6 +64,11 @@
       if (R.gold < it.price) return R.toast(RW.t('nogold'));
       R.gold -= it.price; owned.add(id); eq[it.slot] = id; R.toast(RW.t('bought').replace('{n}', name(it))); recompute(); this.render();
     },
+    buyuse(id) {
+      const u = RW.USE_DATA.find(x => x[0] === id), R = RW.rpg; if (!u) return;
+      if (R.gold < u[2]) return R.toast(RW.t('nogold'));
+      R.gold -= u[2]; R.addItem(id); R.toast(RW.t('bought').replace('{n}', RW.t('it_' + id))); this.render();
+    },
     equip(id) { const it = ITEMS.find(i => i.id === id); if (it && owned.has(id)) { eq[it.slot] = id; recompute(); this.render(); } },
     sell(k, n) {
       const R = RW.rpg, c = n === 'all' ? R.count(k) : Math.min(1, R.count(k)); if (!c) return;
@@ -73,8 +78,10 @@
     render() {
       if (!open) return; const R = RW.rpg, T = RW.t;
       let h = '<div class="sh-head"><b>' + T('shop') + '</b><span>💰 ' + R.gold + '</span><button data-close="1">✕</button></div><div class="sh-tabs">' +
-        SLOTS.concat('sell').map(s => '<button data-tab="' + s + '"' + (s === tab ? ' class="on"' : '') + '>' + T(s === 'sell' ? 'sell' : 'slot_' + s) + '</button>').join('') + '</div><div class="sh-list">';
-      if (tab === 'sell') {
+        SLOTS.concat('items', 'sell').map(s => '<button data-tab="' + s + '"' + (s === tab ? ' class="on"' : '') + '>' + T(s === 'sell' ? 'sell' : s === 'items' ? 'tab_items' : 'slot_' + s) + '</button>').join('') + '</div><div class="sh-list">';
+      if (tab === 'items') {
+        h += RW.USE_DATA.map((u, i) => '<div class="irow"><div><b>' + RW.USE_ICON[u[0]] + ' ' + T('it_' + u[0]) + ' ×' + R.count(u[0]) + '</b><br><small>F' + (i + 4) + ' · ' + T('hp') + ' +' + (u[1] > 5000 ? 'MAX' : u[1]) + '</small></div><button data-a="buyuse" data-id="' + u[0] + '"' + (R.gold < u[2] ? ' class="poor"' : '') + '>💰 ' + u[2] + '</button></div>').join('');
+      } else if (tab === 'sell') {
         const ks = Object.keys(SELL).filter(k => R.count(k) > 0);
         h += ks.length ? ks.map(k => '<div class="irow"><div><b>' + R.FOOD[k] + ' ' + T('crop_' + k) + ' ×' + R.count(k) + '</b><br><small>💰 ' + SELL[k] + ' ' + T('each') + '</small></div><span><button data-a="sell" data-id="' + k + '" data-n="1">' + T('sell1') + '</button> <button data-a="sell" data-id="' + k + '" data-n="all">' + T('sellall') + '</button></span></div>').join('') : '<div class="irow"><small>' + T('nothing') + '</small></div>';
       } else {

@@ -35,6 +35,13 @@
       else this.toast('+' + n + ' XP' + (extra ? '  ' + extra : ''));
       this.render();
     },
+    // F4-F8: drink / eat one healing item
+    use(i) {
+      const u = RW.USE_DATA[i], p = RW.player; if (!u || p.dead) return;
+      if (this.count(u[0]) <= 0) return this.toast(RW.t('no_item').replace('{n}', RW.t('it_' + u[0])));
+      if (p.hp >= p.maxHp) return this.toast(RW.t('hp_full'));
+      this.take(u[0]); const h = Math.min(p.maxHp - p.hp, u[1]); p.hp += h; this.toast('+' + Math.round(h) + ' ' + RW.t('hp'));
+    },
     addItem(k, n = 1) { this.inv[k] = (this.inv[k] || 0) + n; this.render(); },
     count(k) { return this.inv[k] || 0; },
     take(k) { if (this.count(k) > 0) { this.inv[k]--; this.render(); return true; } return false; },
@@ -55,7 +62,7 @@
         if (d) {
           this.lvl = Math.max(1, n(d.lvl, 1)); this.xp = n(d.xp, 0); this.gold = n(d.gold, 0); this.pts = n(d.pts, 0);
           for (const k in this.stats) this.stats[k] = n(d.stats && d.stats[k], 0);
-          for (const k in FOOD) if (d.inv && n(d.inv[k], 0)) this.inv[k] = n(d.inv[k], 0);
+          for (const k of Object.keys(FOOD).concat(RW.USE_DATA.map(u => u[0]))) if (d.inv && n(d.inv[k], 0)) this.inv[k] = n(d.inv[k], 0);
           RW.shop.restore(d.shop);
         }
       } catch (e) {}
@@ -97,6 +104,7 @@
       $('rpg-xp').style.width = (this.xp / n * 100) + '%'; $('rpg-xpn').textContent = this.xp + '/' + n;
       $('rpg-gold').textContent = '💰 ' + this.gold;
       $('btn-stats').textContent = t('stats') + ' (C)' + (this.pts ? '  ● ' + this.pts : '');
+      $('hotbar').innerHTML = RW.USE_DATA.map((u, i) => '<span class="' + (this.count(u[0]) ? '' : 'empty') + '" title="' + t('it_' + u[0]) + ' (+' + (u[1] > 5000 ? 'MAX' : u[1]) + ')"><kbd>F' + (i + 4) + '</kbd>' + RW.USE_ICON[u[0]] + ' ' + this.count(u[0]) + '</span>').join('');
       $('inv').innerHTML = Object.keys(FOOD).filter(k => this.count(k) > 0).map(k => '<span title="' + t('crop_' + k) + '">' + FOOD[k] + ' ' + this.count(k) + '</span>').join('');
       if (!statsOpen) return;
       const rows = [['str', Math.round(this.stats.str * K.strDmg * 100)], ['vit', this.stats.vit * K.vitHp], ['agi', Math.round(this.stats.agi * K.agiSpeed * 100)]];

@@ -47,9 +47,13 @@
     #rpg-xp{display:block;height:100%;width:0;background:linear-gradient(#6ac0ff,#3a78c8)}
     #rpg button{pointer-events:auto;padding:2px 8px;font-size:12px}
     #rpg-xpn{opacity:.7;font-size:11px}
-    #inv{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000}
+    #hotbar{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:5;display:flex;gap:8px;pointer-events:none;font-size:15px;text-shadow:0 1px 3px #000}
+    #hotbar span{background:rgba(18,20,36,.7);border:1px solid var(--line);border-radius:5px;padding:2px 8px}
+    #hotbar span.empty{opacity:.4}
+    #hotbar kbd{font:inherit;font-size:11px;opacity:.7;margin-right:4px}
+    #inv{position:fixed;left:50%;bottom:68px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000}
     #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:6;font-size:20px;font-weight:700;color:#ffe48a;text-shadow:0 2px 4px #000;pointer-events:none;opacity:0}
-    #prompt{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 14px;font-size:14px;pointer-events:none}
+    #prompt{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 14px;font-size:14px;pointer-events:none}
     #stats{position:fixed;left:12px;top:100px;width:250px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
     #stats h3{margin:0 0 6px;color:var(--gold);font-size:14px}
     .srow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
@@ -101,7 +105,7 @@
   <div id="rpg"><div class="r1"><b id="rpg-lv"></b><span id="rpg-gold"></span><button id="btn-stats"></button></div><div class="bar"><i id="rpg-xp"></i></div><span id="rpg-xpn"></span></div>
   <aside id="stats" hidden><h3 id="stats-title"></h3><div id="stats-body"></div></aside>
   <aside id="shop" hidden></aside>
-  <div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
+  <div id="hotbar"></div><div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
   <div id="fade"></div>
   <div id="hint" data-i18n="hint"></div>
 

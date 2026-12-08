@@ -45,7 +45,10 @@
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   $('overlay').addEventListener('click', () => { RW.audio.init(); $('overlay').hidden = true; });
   addEventListener('mousemove', e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+  const FKEY = { F4: 0, F5: 1, F6: 2, F7: 3, F8: 4 }; // quick-use healing items
+  addEventListener('keydown', e => { if (e.code in FKEY) { e.preventDefault(); if (!e.repeat && !RW.player.dead && $('overlay').hidden) RW.rpg.use(FKEY[e.code]); } });
   addEventListener('mousedown', e => {
+    if (e.button === 2 && $('overlay').hidden && !e.target.closest('#dbg, #stats, #rpg, #shop') && !RW.player.dead) { if (!RW.shop.interact()) RW.house.interact(); return; } // right click = harvest / feed / talk
     if (e.button !== 0 || !$('overlay').hidden || e.target.closest('#dbg, #stats, #rpg, #shop') || RW.player.dead) return;
     RW.audio.init(); RW.combat.click();
   });
