@@ -10,7 +10,7 @@
   const camera = new THREE.PerspectiveCamera(C.CAM.fov, innerWidth / innerHeight, 0.1, 400);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
-  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene);
+  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene); RW.house.build(scene);
   const fb = new RW.ImmersionFeedbackManager();
   fb.registerBackend(new RW.ConsoleBackend());
   fb.registerBackend(new RW.ExternalBackend()); // placeholder for the real mouse device
@@ -25,20 +25,24 @@
   leafGeo.setAttribute('position', new THREE.BufferAttribute(leafPos, 3));
   const leaves = new THREE.Points(leafGeo, new THREE.PointsMaterial({ color: 0xe8803a, size: 0.14 })); leaves.frustumCulled = false; scene.add(leaves);
 
-  function spawnGolems() { C.GOLEM_SPAWNS.forEach(([x, z], i) => golems.push(new RW.Golem(scene, x, z, i % 3)));
-    C.MOB_SPAWNS.forEach(([x, z, k, v]) => golems.push(new RW.Golem(scene, x, z, v, k))); }
+  const spawnList = RW.terrain.spawns();
+  function spawnGolems() { for (const [x, z, k, v] of spawnList) golems.push(new RW.Golem(scene, x, z, v, k)); }
   function reset() {
     for (const g of golems) if (!g.dead) g.remove();
     golems.length = 0; kills = 0; shakeAmp = 0; lastZone = 'normal';
     RW.fx.clear(); RW.combat.reset(); fb.reset(); RW.player.reset(); spawnGolems();
   }
   spawnGolems();
-  RW.hud.init(reset, C.GOLEM_SPAWNS.length + C.MOB_SPAWNS.length);
+  RW.hud.init(reset, spawnList.length);
 
   // --- input: WASD to move, mouse cursor aims the sword, left click swings ---
   const keys = {}, ndc = new THREE.Vector2(0, 0);
-  addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyR' && !e.repeat) reset(); });
-  addEventListener('keyup', e => { keys[e.code] = false; });
+  const ALIAS = { ArrowLeft: 'KeyA', ArrowRight: 'KeyD', ArrowUp: 'KeyW', ArrowDown: 'KeyS' }; // arrow keys work like WASD
+  addEventListener('keydown', e => { if (ALIAS[e.code]) e.preventDefault(); keys[ALIAS[e.code] || e.code] = true; if (e.code === 'KeyR' && !e.repeat) reset(); });
+  addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
+  // a right-click menu (or alt-tab) swallows key-up events and leaves the hero running: block the menu and release keys on focus loss
+  addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   $('overlay').addEventListener('click', () => { RW.audio.init(); $('overlay').hidden = true; });
   addEventListener('mousemove', e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
   addEventListener('mousedown', e => {
@@ -56,7 +60,7 @@
     const wdt = stopped ? 0 : dt, p = RW.player;
     p.updateAim(camera, ndc);
     if (wdt > 0) {
-      p.update(wdt, keys); RW.combat.update(wdt);
+      p.update(wdt, keys); RW.combat.update(wdt); RW.house.update(wdt);
       if (p.dead) { p.sp.tilt = Math.PI / 2 * p.sp.facing; p.deadT -= wdt; if (p.deadT <= 0) { p.reset(); lastZone = 'normal'; fb.reset(); } }
       for (const g of golems) g.update(wdt);
       RW.sprite.update(t, wdt); RW.fx.update(wdt);
@@ -74,6 +78,7 @@
       leafGeo.attributes.position.needsUpdate = true;
     }
     leaves.position.set(Math.round(p.x), p.y, Math.round(p.z));
+    leaves.visible = !p.inside; // no falling leaves indoors
     RW.terrain.applyEnv(scene, p.x, p.z, dt);
     p.updateCamera(camera, dt, shakeAmp);
     RW.hud.update(dt, p.zone, fb.getDisplay(), kills);

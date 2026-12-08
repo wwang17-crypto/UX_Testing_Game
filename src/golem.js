@@ -114,7 +114,7 @@
     pickTarget() {
       for (let i = 0; i < 12; i++) {
         const a = rnd(0, 6.28), r = rnd(4, G.patrolR), x = this.hx + Math.cos(a) * r, z = this.hz + Math.sin(a) * r;
-        if ((this.k && this.k.fly || RW.getZone(x, z) === 'normal') && Math.abs(x) < 92 && Math.abs(z) < 92) { this.tx = x; this.tz = z; return; }
+        if ((this.k && this.k.fly || RW.getZone(x, z) === 'normal') && Math.abs(x) < RW.C.LIMIT - 3 && Math.abs(z) < RW.C.LIMIT - 3) { this.tx = x; this.tz = z; return; }
       }
       this.tx = this.hx; this.tz = this.hz;
     }
@@ -129,7 +129,7 @@
       if (this.k && this.k.lift) this.sp.lift = (this.k.lift + Math.sin(this.t * 3 + this.hx) * 0.15) * this.S; // flyers hover; shadow stays on the ground
       if (Math.abs(this.kx) + Math.abs(this.kz) > 0.05) {
         const nx = this.x + this.kx * dt, nz = this.z + this.kz * dt;
-        if (Math.abs(nx) < 94) this.x = nx; if (Math.abs(nz) < 94) this.z = nz;
+        if (Math.abs(nx) < RW.C.LIMIT - 1) this.x = nx; if (Math.abs(nz) < RW.C.LIMIT - 1) this.z = nz;
         const d = Math.exp(-6 * dt); this.kx *= d; this.kz *= d;
       }
       this.sp.state = 'idle';
@@ -160,7 +160,7 @@
       const s = this.speed * (ch.mul || 1) * dt;
       if (this.cool > 0 && ch.retreat && pd < 4) { this.x -= pdx / pd * s * 0.7; this.z -= pdz / pd * s * 0.7; this.sp.state = 'walk'; }
       else if (pd > ch.reach * 0.7) { this.x += pdx / pd * s; this.z += pdz / pd * s; this.sp.state = 'walk'; }
-      this.x = Math.max(-94, Math.min(94, this.x)); this.z = Math.max(-94, Math.min(94, this.z));
+      const L = RW.C.LIMIT - 1; this.x = Math.max(-L, Math.min(L, this.x)); this.z = Math.max(-L, Math.min(L, this.z));
       return true;
     }
     hit(dmg, dx, dz, knock) {
