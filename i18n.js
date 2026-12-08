@@ -1,0 +1,60 @@
+/* All user-facing strings live here. English is default; add a language by adding a block. */
+window.RW = window.RW || {};
+RW.I18N = {
+  en: {
+    title: "Rift Wastes - Immersion UX Test",
+    panel: "UX Debug",
+    zone: "Zone",
+    z_normal: "Normal", z_slow: "Slow (mud)", z_bumpy: "Bumpy (gravel)",
+    event: "Haptic event",
+    intensity: "Intensity",
+    none: "-",
+    kills: "Kills",
+    reset: "Reset scene (R)",
+    lang: "中文",
+    hide: "Hide (F1)",
+    show: "Debug (F1)",
+    click_start: "Click to start",
+    hint: "WASD move · Mouse aim · Left click: sword (3-hit combo) · R: reset · F1: panel",
+    ch_resistance: "Low-freq resistance",
+    ch_bump: "High-freq bumps",
+    ch_impact: "Impact / wind",
+    wave: "Haptic waveform (top to bottom: resistance, bumps, impact)",
+    ev_resistance: "OnEnterSlowZone · low-freq resistance",
+    ev_bump: "OnMoveBumpyTerrain · irregular bumps",
+    ev_whiff: "OnSwordHit · whiff (light wind)",
+    ev_hit: "OnSwordHit · hit (strong pulse)",
+    ev_hurt: "OnPlayerHurt · taken a hit",
+    hp: "HP",
+  },
+  zh: {
+    title: "裂隙荒原 - 沉浸感 UX 測試",
+    panel: "UX 除錯面板",
+    zone: "所在區域",
+    z_normal: "一般", z_slow: "緩速（泥沼）", z_bumpy: "顛簸（碎石）",
+    event: "體感事件",
+    intensity: "強度",
+    none: "-",
+    kills: "擊殺數",
+    reset: "重置場景 (R)",
+    lang: "English",
+    hide: "隱藏 (F1)",
+    show: "除錯 (F1)",
+    click_start: "點擊開始",
+    hint: "WASD 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· R 重置 · F1 面板",
+    ch_resistance: "低頻阻力",
+    ch_bump: "高頻顛簸",
+    ch_impact: "衝擊／風阻",
+    wave: "體感波形（由上而下：阻力、顛簸、衝擊）",
+    ev_resistance: "OnEnterSlowZone · 低頻阻力",
+    ev_bump: "OnMoveBumpyTerrain · 高頻不規則顛簸",
+    ev_whiff: "OnSwordHit · 揮空（輕微風阻）",
+    ev_hit: "OnSwordHit · 命中（瞬間高強度脈衝）",
+    ev_hurt: "OnPlayerHurt · 受到攻擊",
+    hp: "生命",
+  }
+};
+RW.lang = 'en';
+try { RW.lang = localStorage.getItem('rw_lang') || 'en'; } catch (e) {}
+RW.t = k => (RW.I18N[RW.lang] && RW.I18N[RW.lang][k]) ?? RW.I18N.en[k] ?? k;
+RW.setLang = l => { RW.lang = l; try { localStorage.setItem('rw_lang', l); } catch (e) {} };

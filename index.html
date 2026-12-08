@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rift Wastes - Immersion UX Test</title>
+  <style>
+    :root{--ink:#f3e6cf;--gold:#e8b45a;--panel:rgba(18,20,36,.82);--line:rgba(232,180,90,.45)}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;overflow:hidden;background:#111;color:var(--ink);font-family:"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:13px}
+    [hidden]{display:none!important}
+    #stage{position:fixed;inset:0}
+    #stage canvas{display:block;width:100%;height:100%;cursor:crosshair}
+    .tilt{position:fixed;left:0;right:0;height:16%;pointer-events:none;backdrop-filter:blur(3px)}
+    .tilt.top{top:0;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+    .tilt.bottom{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+    .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,15,.6))}
+        #overlay{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(5,8,14,.55);cursor:pointer;z-index:10}
+    #overlay h2{margin:0;font-size:2rem}
+    #overlay p{margin:0;opacity:.8;max-width:80vw;text-align:center}
+    #dbg{position:fixed;top:12px;right:12px;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;z-index:20}
+    #dbg.collapsed .body{display:none}
+    #dbg .head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    #dbg .head b{letter-spacing:.05em}
+    button{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer}
+    button:hover{background:rgba(255,255,255,.18)}
+    .row{display:flex;justify-content:space-between;gap:8px;margin-top:7px}
+    .row span:first-child{opacity:.7;flex:none}
+    .row span:last-child{text-align:right}
+    #dbg-zone[data-zone=normal]{color:#9fe08a}#dbg-zone[data-zone=slow]{color:#c9a25a}#dbg-zone[data-zone=bumpy]{color:#b8b8c8}
+    .bar{height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin-top:4px}
+    .bar i{display:block;height:100%;width:0}
+    #dbg-int-bar{background:linear-gradient(90deg,#5aa8f0,#ff6a5a)}
+    #dbg .head b{color:var(--gold)}
+    .meter{display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:center;margin-top:5px;font-size:12px}
+    #m-resistance{background:#5aa8f0}#m-bump{background:#f0b45a}#m-impact{background:#ff6a5a}
+    #wave{display:block;width:260px;height:108px;margin-top:6px;background:rgba(0,0,0,.35);border-radius:4px}
+    .cap{opacity:.55;font-size:11px;margin-top:8px}
+    .btns{display:flex;gap:6px;margin-top:10px}
+    .btns #btn-reset{flex:1}
+    #hp{position:fixed;left:12px;top:12px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#f0d9a0}
+    #hp .bar{width:180px;height:12px;border:1px solid #c8a85a;background:rgba(10,10,20,.6);border-radius:3px;overflow:hidden}
+    #hp-fill{display:block;height:100%;width:100%;background:linear-gradient(#e0584a,#a02e28);transition:width .15s}
+    #hint{position:fixed;left:12px;bottom:10px;opacity:.6;font-size:12px;z-index:5;pointer-events:none;max-width:60vw}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="tilt top"></div><div class="tilt bottom"></div><div class="vignette"></div>
+
+  <div id="overlay">
+    <h2 data-i18n="click_start"></h2>
+    <p data-i18n="hint"></p>
+  </div>
+
+  <aside id="dbg">
+    <div class="head"><b data-i18n="panel"></b><span><button id="btn-lang" data-i18n="lang"></button> <button id="btn-toggle"></button></span></div>
+    <div class="body">
+      <div class="row"><span data-i18n="zone"></span><span id="dbg-zone"></span></div>
+      <div class="row"><span data-i18n="event"></span><span id="dbg-event"></span></div>
+      <div class="row"><span data-i18n="intensity"></span><span id="dbg-int">0.00</span></div>
+      <div class="bar"><i id="dbg-int-bar"></i></div>
+      <div class="meter"><span data-i18n="ch_resistance"></span><div class="bar"><i id="m-resistance"></i></div></div>
+      <div class="meter"><span data-i18n="ch_bump"></span><div class="bar"><i id="m-bump"></i></div></div>
+      <div class="meter"><span data-i18n="ch_impact"></span><div class="bar"><i id="m-impact"></i></div></div>
+      <canvas id="wave" width="260" height="108"></canvas>
+      <div class="cap" data-i18n="wave"></div>
+      <div class="row"><span data-i18n="kills"></span><span id="dbg-kills">0</span></div>
+      <div class="btns"><button id="btn-reset" data-i18n="reset"></button></div>
+    </div>
+  </aside>
+  <div id="hp"><span data-i18n="hp"></span><div class="bar"><i id="hp-fill"></i></div><b id="hp-num">100</b></div>
+  <div id="hint" data-i18n="hint"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="sprites_data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="src/config.js"></script>
+  <script src="src/art.js"></script>
+  <script src="src/terrain.js"></script>
+  <script src="src/immersion.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/sprite.js"></script>
+  <script src="src/fx.js"></script>
+  <script src="src/golem.js"></script>
+  <script src="src/monsters.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/combat.js"></script>
+  <script src="src/debughud.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

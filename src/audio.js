@@ -1,0 +1,36 @@
+/* Synthesised sound effects (WebAudio, no asset files). Starts on first user gesture. */
+RW.audio = (function () {
+  let ctx = null, master = null, buf = null;
+  function init() {
+    if (ctx) { ctx.resume && ctx.resume(); return; }
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ctx = new A(); master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination);
+    buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function noise({ dur = 0.1, type = 'bandpass', f = 1000, f2 = 0, q = 1, gain = 0.3 }) {
+    if (!ctx) return;
+    const t = ctx.currentTime, src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; flt.type = type; flt.Q.value = q; flt.frequency.setValueAtTime(f, t);
+    if (f2) flt.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(master); src.start(t, Math.random() * 0.5, dur + 0.05);
+  }
+  function tone({ f, f2, dur = 0.1, gain = 0.2, type = 'sine' }) {
+    if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    init,
+    whoosh(stage) { noise({ dur: 0.22, f: 500 + stage * 150, f2: 2600, q: 0.8, gain: 0.25 }); },
+    hurt() { tone({ f: 220, f2: 80, dur: 0.2, gain: 0.35, type: 'sawtooth' }); noise({ dur: 0.1, f: 700, f2: 200, q: 1, gain: 0.2 }); },
+    hit() { noise({ dur: 0.12, type: 'highpass', f: 3000, gain: 0.5 }); tone({ f: 2400, f2: 900, dur: 0.09, gain: 0.25, type: 'triangle' }); },
+    shatter() { for (let i = 0; i < 6; i++) setTimeout(() => { noise({ dur: 0.1, type: 'highpass', f: 2500 + Math.random() * 3000, gain: 0.35 }); tone({ f: 1800 + Math.random() * 2500, f2: 600, dur: 0.08, gain: 0.12, type: 'triangle' }); }, i * 35); },
+    squelch() { noise({ dur: 0.28, type: 'lowpass', f: 420, f2: 120, q: 3, gain: 0.55 }); },
+    gravel() { for (let i = 0; i < 3; i++) setTimeout(() => noise({ dur: 0.05, type: 'highpass', f: 1800 + Math.random() * 2500, gain: 0.22 }), i * 28); },
+    step() { noise({ dur: 0.07, type: 'lowpass', f: 700, gain: 0.12 }); }
+  };
+})();

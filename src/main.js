@@ -1,0 +1,87 @@
+/* Wires everything together: scene, input, main loop, reset. */
+(function () {
+  const C = RW.C, $ = id => document.getElementById(id);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('stage').appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(C.CAM.fov, innerWidth / innerHeight, 0.1, 400);
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene);
+  const fb = new RW.ImmersionFeedbackManager();
+  fb.registerBackend(new RW.ConsoleBackend());
+  fb.registerBackend(new RW.ExternalBackend()); // placeholder for the real mouse device
+  const golems = []; let kills = 0, shakeAmp = 0, lastZone = 'normal';
+  RW.combat.fb = fb; RW.combat.golems = golems; RW.combat.onKill = () => { kills++; };
+  let hurtShake = 0;
+  RW.player.onHurt = dmg => { fb.OnPlayerHurt({ dmg }); RW.audio.hurt(); hurtShake = 0.25; };
+
+  // falling leaves around the player (same ambience as the town)
+  const LEAVES = 120, leafPos = new Float32Array(LEAVES * 3), leafGeo = new THREE.BufferGeometry();
+  for (let i = 0; i < LEAVES; i++) { leafPos[i * 3] = (Math.random() - 0.5) * 30; leafPos[i * 3 + 1] = Math.random() * 8; leafPos[i * 3 + 2] = (Math.random() - 0.5) * 24; }
+  leafGeo.setAttribute('position', new THREE.BufferAttribute(leafPos, 3));
+  const leaves = new THREE.Points(leafGeo, new THREE.PointsMaterial({ color: 0xe8803a, size: 0.14 })); leaves.frustumCulled = false; scene.add(leaves);
+
+  function spawnGolems() { C.GOLEM_SPAWNS.forEach(([x, z], i) => golems.push(new RW.Golem(scene, x, z, i % 3)));
+    C.MOB_SPAWNS.forEach(([x, z, k, v]) => golems.push(new RW.Golem(scene, x, z, v, k))); }
+  function reset() {
+    for (const g of golems) if (!g.dead) g.remove();
+    golems.length = 0; kills = 0; shakeAmp = 0; lastZone = 'normal';
+    RW.fx.clear(); RW.combat.reset(); fb.reset(); RW.player.reset(); spawnGolems();
+  }
+  spawnGolems();
+  RW.hud.init(reset, C.GOLEM_SPAWNS.length + C.MOB_SPAWNS.length);
+
+  // --- input: WASD to move, mouse cursor aims the sword, left click swings ---
+  const keys = {}, ndc = new THREE.Vector2(0, 0);
+  addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyR' && !e.repeat) reset(); });
+  addEventListener('keyup', e => { keys[e.code] = false; });
+  $('overlay').addEventListener('click', () => { RW.audio.init(); $('overlay').hidden = true; });
+  addEventListener('mousemove', e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+  addEventListener('mousedown', e => {
+    if (e.button !== 0 || !$('overlay').hidden || e.target.closest('#dbg') || RW.player.dead) return;
+    RW.audio.init(); RW.combat.click();
+  });
+
+  // --- loop ---
+  const clock = new THREE.Clock();
+  function loop() {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+    const stopped = RW.combat.hitstop > 0; // hit-stop freezes the world, not the renderer
+    if (stopped) RW.combat.hitstop -= dt;
+    const wdt = stopped ? 0 : dt, p = RW.player;
+    p.updateAim(camera, ndc);
+    if (wdt > 0) {
+      p.update(wdt, keys); RW.combat.update(wdt);
+      if (p.dead) { p.sp.tilt = Math.PI / 2 * p.sp.facing; p.deadT -= wdt; if (p.deadT <= 0) { p.reset(); lastZone = 'normal'; fb.reset(); } }
+      for (const g of golems) g.update(wdt);
+      RW.sprite.update(t, wdt); RW.fx.update(wdt);
+      // zone hooks
+      if (p.zone !== lastZone) { if (p.zone === 'slow') fb.OnEnterSlowZone(); if (lastZone === 'slow') fb.OnExitSlowZone(); lastZone = p.zone; }
+      const bump = fb.OnMoveBumpyTerrain(p.zone === 'bumpy' && p.moving, wdt);
+      hurtShake = Math.max(0, hurtShake - wdt);
+      shakeAmp = Math.max(bump > 0.02 ? 0.02 + bump * 0.12 : 0, hurtShake * 1.2);
+      if (p.stepped) { if (p.zone === 'slow') RW.audio.squelch(); else if (p.zone === 'bumpy') RW.audio.gravel(); else RW.audio.step(); }
+      fb.update(wdt);
+      for (let i = 0; i < LEAVES; i++) {
+        leafPos[i * 3 + 1] -= wdt * 0.5; leafPos[i * 3] += Math.sin(t + i) * wdt * 0.3;
+        if (leafPos[i * 3 + 1] < 0) leafPos[i * 3 + 1] = 8;
+      }
+      leafGeo.attributes.position.needsUpdate = true;
+    }
+    leaves.position.set(Math.round(p.x), p.y, Math.round(p.z));
+    RW.terrain.applyEnv(scene, p.x, p.z, dt);
+    p.updateCamera(camera, dt, shakeAmp);
+    RW.hud.update(dt, p.zone, fb.getDisplay(), kills);
+    $('hp-fill').style.width = (p.hp / C.PLAYER.hp * 100) + '%'; $('hp-num').textContent = Math.ceil(p.hp);
+    renderer.render(scene, camera);
+  }
+  loop();
+  RW.hud.applyLang();
+  // test / research hook
+  window.__rw = { renderer, camera, scene, player: RW.player, golems, fb, combat: RW.combat, reset, get kills() { return kills; } };
+})();
