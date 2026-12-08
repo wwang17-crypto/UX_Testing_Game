@@ -3,9 +3,11 @@ RW.sprite = (function () {
   const list = [];
   // src: image URL / data URL, or an HTMLCanvasElement. h = height in metres, aspect = width / height.
   // frames > 1: src is a horizontal atlas of equally wide frames; aspect is that of ONE frame
-  function make(src, h, aspect, frames = 1) {
+  // smooth: for large painted art (Gemini images) use filtered scaling instead of crisp pixels
+  function make(src, h, aspect, frames = 1, smooth = false) {
     const tex = typeof src === 'string' ? new THREE.TextureLoader().load(src) : new THREE.CanvasTexture(src);
     tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.encoding = THREE.sRGBEncoding;
+    if (smooth) { tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; }
     if (frames > 1) tex.repeat.set(1 / frames, 1);
     const w = h * aspect;
     const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5 });
@@ -15,7 +17,7 @@ RW.sprite = (function () {
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.04; shadow.scale.y = 0.5;
     const root = new THREE.Group(); root.add(shadow, mesh);
     const sp = { root, mesh, mat, h, facing: 1, state: 'idle', phase: Math.random() * 6, tilt: 0, flash: 0, flashCol: new THREE.Color(1, 1, 1), frame: 0 };
-    sp.setFrame = i => { if (i !== sp.frame) { sp.frame = i; tex.offset.x = i / frames; } };
+    sp.setFrame = i => { if (frames > 1 && i !== sp.frame) { sp.frame = i; tex.offset.x = i / frames; } };
     list.push(sp); return sp;
   }
   function drop(sp) {
@@ -39,3 +41,5 @@ RW.sprite = (function () {
   }
   return { make, drop, flash, update };
 })();
+// art from assets_data.js (built by tools/build_assets.py): { u: data URL, w, h } or null when that image has not been made yet
+RW.asset = name => (RW.ASSET_URLS && RW.ASSET_URLS[name]) || null;

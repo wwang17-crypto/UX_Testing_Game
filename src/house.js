@@ -122,6 +122,7 @@
       happy(P, 8, 25 - f); happy(P, 17, 25 - f); blush(P, 5, 30 - f); blush(P, 21, 30 - f); P(12, 29 - f, 4, 3, EYE); P(11, 33 - f, 6, 1, EYE); P(10, 32 - f, 1, 1, EYE); P(17, 32 - f, 1, 1, EYE);
       blob(32, 41 - f, 17, 5, B, 0); for (const x of [28, 33, 38]) { P(x, 44 - f, 3, 6, K[2]); P(x, 44 - f, 1, 6, K[3]); } P(0, 40, 10, 6, LEAF[2]); P(1, 40, 8, 2, LEAF[3]); P(2, 44, 7, 3, LEAF[1]); P(44, 35, 10, 5, LEAF[2]); P(45, 35, 8, 2, LEAF[3]); P(48, 31, 5, 5, LEAF[1]); }
   };
+  const LEFT_FACING = { sloth: 1 }; // painted pets that look left in their image
   const PET = { cat: [1.7, 1.5], corgi: [1.8, 1.6], hamster: [1.6, 1.45], duck: [1.6, 1.45], hedgehog: [1.7, 1.5], sheep: [1.7, 1.5], redpanda: [1.8, 1.6], goat: [1.7, 1.5], sloth: [1.9, 1.7] };
 
   // ---------- crops (32 x 40), chunky like the farm tile sheet: 5 growth stages for wheat / carrot / corn ----------
@@ -175,6 +176,8 @@
   function blob2(T) { const { P } = T; P(0, 36, 18, 2, LEAF[1]); P(2, 34, 3, 3, LEAF[3]); P(12, 33, 3, 4, LEAF[3]); }
   const DECOR = { window: [28, 36, 1.9, 2.45], painting: [32, 26, 2.2, 1.8], clock: [22, 32, 1.4, 2.0], plant: [24, 32, 1.4, 1.9], lamp: [16, 40, 0.9, 2.2], hay: [28, 20, 1.7, 1.2], barrel: [20, 24, 1.1, 1.3], crate: [24, 20, 1.3, 1.1], trough: [32, 14, 1.9, 0.85], basket: [36, 20, 2.0, 1.1], fence: [48, 28, 2.5, 1.45], gate: [48, 28, 2.5, 1.45], cattail: [18, 40, 0.9, 2.0] };
   const decorTex = {};
+  // painted art (assets_data.js) as a smooth-filtered texture; its aspect comes from the image
+  const artTex = a => { const t = new THREE.TextureLoader().load(a.u); t.encoding = THREE.sRGBEncoding; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; };
   const decor = name => decorTex[name] || (decorTex[name] = tex(DECOR[name][0], DECOR[name][1], decorDraw[name]));
 
   // ---------- floor and walls ----------
@@ -245,9 +248,10 @@
 
   function build(scn) {
     // exterior cottage next to the spawn point, with a solid footprint, plus village props: well, haystacks, flower bushes
-    billboard(scn, tex(112, 100, houseDraw), 7.0, 6.25, HS.x, RW.heightAt(HS.x, HS.z), HS.z, 1, 0x1a1008);
+    const houseArt = RW.asset('house_exterior');
+    billboard(scn, houseArt ? artTex(houseArt) : tex(112, 100, houseDraw), houseArt ? 6.25 * houseArt.w / houseArt.h : 7.0, 6.25, HS.x, RW.heightAt(HS.x, HS.z), HS.z, 1, 0x1a1008);
     RW.colliders.push({ x0: HS.x - 3.4, x1: HS.x + 3.4, z0: HS.z - 3, z1: HS.z + 0.6 });
-    const prop = (name, w, h, x, z, col, flip = 1) => billboard(scn, A.nearest(new THREE.CanvasTexture(A.paint(name === 'hay' ? 36 : 32, name === 'hay' ? 36 : name === 'well' ? 36 : 28, OUT, (T, r, f) => propDraw[name](T, r, f, col)))), w, h, x, RW.heightAt(x, z), z, flip, 0x100a04);
+    const prop = (name, w, h, x, z, col, flip = 1) => { const art = name !== 'bush' && RW.asset('prop_' + name); return art ? billboard(scn, artTex(art), h * art.w / art.h, h, x, RW.heightAt(x, z), z, flip, 0x100a04) : billboard(scn, A.nearest(new THREE.CanvasTexture(A.paint(name === 'hay' ? 36 : 32, name === 'hay' ? 36 : name === 'well' ? 36 : 28, OUT, (T, r, f) => propDraw[name](T, r, f, col)))), w, h, x, RW.heightAt(x, z), z, flip, 0x100a04); };
     prop('well', 2.3, 2.6, HS.x + 7.8, HS.z + 1.5); RW.colliders.push({ x0: HS.x + 6.8, x1: HS.x + 8.8, z0: HS.z + 0.8, z1: HS.z + 1.9 });
     prop('hay', 2.2, 2.2, HS.x - 6.6, HS.z - 1.2); prop('hay', 1.7, 1.7, HS.x - 8.4, HS.z - 0.2); prop('hay', 1.9, 1.9, HS.x + 6.2, HS.z - 2.2);
     [['white', -4.6, 0.4], ['pink', -2.9, 0.6], ['lavender', 2.9, 0.6], ['yellow', 4.6, 0.4]].forEach(([k, dx, dz]) => prop('bush', 1.8, 1.55, HS.x + dx, HS.z + dz, FLOWER_COLORS[k]));
@@ -272,14 +276,15 @@
     // pens: fence along the front (with a gate in the middle) and both sides, colliders, wandering pets
     for (const p of PENS) {
       const mid = (p.x0 + p.x1) / 2;
-      for (let x = p.x0 + 1.25; x < p.x1; x += 2.5) billboard(room, decor(Math.abs(x - mid) < 1.3 ? 'gate' : 'fence'), 2.5, 0.95, x, 0, p.z1, 1);
+      for (let x = p.x0 + 1.25; x < p.x1; x += 2.5) { const gate = Math.abs(x - mid) < 1.3, ga = gate && RW.asset('decor_gate'); ga ? billboard(room, artTex(ga), 2.5, 2.5 * ga.h / ga.w, x, 0, p.z1, 1) : billboard(room, decor(gate ? 'gate' : 'fence'), 2.5, 0.95, x, 0, p.z1, 1); }
       for (let z = p.z0 + 1.2; z < p.z1; z += 2.4) { billboard(room, decor('fence'), 2.4, 0.95, p.x0, 0, z, 1); billboard(room, decor('fence'), 2.4, 0.95, p.x1, 0, z, 1); }
       RW.colliders.push({ x0: IX + p.x0 - 0.3, x1: IX + p.x1 + 0.3, z0: IZ + p.z0 - 0.3, z1: IZ + p.z1 + 0.3 });
       for (const kind of p.kinds) {
-        const cv = canvas(56, 50, petDraw[kind], 2, PET_OUT), sp = RW.sprite.make(cv, PET[kind][1], PET[kind][0] / PET[kind][1], 2);
+        const art = RW.asset('pets_' + kind), cv = !art && canvas(56, 50, petDraw[kind], 2, PET_OUT),
+          sp = art ? RW.sprite.make(art.u, PET[kind][1], art.w / art.h, 1, true) : RW.sprite.make(cv, PET[kind][1], PET[kind][0] / PET[kind][1], 2);
         const x = p.x0 + 0.8 + Math.random() * (p.x1 - p.x0 - 1.6), z = p.z0 + 0.9 + Math.random() * (p.z1 - p.z0 - 1.8);
-        room.add(sp.root); sp.root.position.set(x, 0, z);
-        pets.push({ kind, hearts: 0, sp, pen: p, x, z, tx: x, tz: z, wait: Math.random() * 2, t: Math.random() * 5 });
+        room.add(sp.root); sp.root.position.set(x, 0, z); if (art && LEFT_FACING[kind]) sp.facing = -1;
+        pets.push({ kind, flip: art && LEFT_FACING[kind] ? -1 : 1, hearts: 0, sp, pen: p, x, z, tx: x, tz: z, wait: Math.random() * 2, t: Math.random() * 5 });
       }
     }
     // garden beds: wheat / carrot / corn show five growth stages from seeds to harvest; the rest are in full crop
@@ -351,7 +356,7 @@
       for (const q of pets) { // pets wander inside their pen
         q.t += dt; const dx = q.tx - q.x, dz = q.tz - q.z, d = Math.hypot(dx, dz);
         if (d < 0.2) { q.wait -= dt; q.sp.state = 'idle'; q.sp.setFrame(0); if (q.wait <= 0) { q.wait = 1 + Math.random() * 3; q.tx = q.pen.x0 + 0.8 + Math.random() * (q.pen.x1 - q.pen.x0 - 1.6); q.tz = q.pen.z0 + 0.9 + Math.random() * (q.pen.z1 - q.pen.z0 - 1.8); } }
-        else { const s = 0.9 * dt; q.x += dx / d * s; q.z += dz / d * s; q.sp.state = 'walk'; q.sp.setFrame(Math.floor(q.t * 4) % 2); if (Math.abs(dx) > 0.02) q.sp.facing = dx > 0 ? 1 : -1; }
+        else { const s = 0.9 * dt; q.x += dx / d * s; q.z += dz / d * s; q.sp.state = 'walk'; q.sp.setFrame(Math.floor(q.t * 4) % 2); if (Math.abs(dx) > 0.02) q.sp.facing = (dx > 0 ? 1 : -1) * q.flip; }
         q.sp.root.position.set(q.x, 0, q.z);
       }
       if (busy) return;

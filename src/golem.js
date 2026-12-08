@@ -107,7 +107,8 @@
       const S = RW.C.MOB_SCALE; this.S = S; this.hgt *= S; this.radius *= S; this.aggro = false; this.windup = 0; this.cool = 0;
       this.dead = false;
       this.kx = 0; this.kz = 0; this.stun = 0; this.wait = rnd(0.5, 2); this.tx = x; this.tz = z; this.t = Math.random() * 6;
-      this.sp = RW.sprite.make(atlas, this.hgt, aspect, NF); this.group = this.sp.root;
+      const art = RW.asset('mobs_' + this.kind + '_' + (variant % 3)); // painted art if it has been made, else the pixel art drawn in code
+      this.sp = art ? RW.sprite.make(art.u, this.hgt, art.w / art.h, 1, true) : RW.sprite.make(atlas, this.hgt, aspect, NF); this.group = this.sp.root;
       scene.add(this.group); this.sync();
     }
     sync() { this.group.position.set(this.x, RW.heightAt(this.x, this.z), this.z); }
