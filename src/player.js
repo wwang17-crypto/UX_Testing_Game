@@ -5,6 +5,7 @@
   let camInit = false;
 
   RW.player = {
+    get maxHp() { return P.hp + RW.rpg.stats.vit * RW.C.RPG.vitHp; },
     inside: false, frozen: false, hp: P.hp, dead: false, inv: 0, deadT: 0, kx: 0, kz: 0, onHurt: null, onDeath: null,
     x: 0, z: 0, y: 0, face: 0, aimFace: 0, moving: false, zone: 'normal', speedMul: 1, stepDist: 0, stepped: false,
     build(scene) {
@@ -22,7 +23,7 @@
       if (!blocked(nx, this.z)) this.x = nx;
       if (!blocked(this.x, nz)) this.z = nz;
     },
-    reset() { this.inside = false; this.frozen = false; this.hp = P.hp; this.dead = false; this.inv = 0; this.deadT = 0; this.kx = 0; this.kz = 0; this.sp.mesh.visible = true; this.sp.tilt = 0; this.x = 0; this.z = 0; this.face = 0; this.aimFace = 0; this.moving = false; this.zone = 'normal'; this.speedMul = 1; this.stepDist = 0; camInit = false; this.sync(); },
+    reset() { this.inside = false; this.frozen = false; this.hp = this.maxHp; this.dead = false; this.inv = 0; this.deadT = 0; this.kx = 0; this.kz = 0; this.sp.mesh.visible = true; this.sp.tilt = 0; this.x = 0; this.z = 0; this.face = 0; this.aimFace = 0; this.moving = false; this.zone = 'normal'; this.speedMul = 1; this.stepDist = 0; camInit = false; this.sync(); },
     sync() { this.y = this.inside ? 0 : RW.heightAt(this.x, this.z); this.group.position.set(this.x, this.y, this.z); this.light.position.set(this.x, this.y + 2.4, this.z); },
     update(dt, keys) {
       // fixed camera: W = away from camera (-Z), D = screen right (+X)
@@ -33,7 +34,7 @@
       this.speedMul = this.zone === 'slow' ? P.slowMul : 1;
       this.moving = l > 0; this.stepped = false;
       if (this.moving) {
-        mx /= l; mz /= l; const s = P.speed * this.speedMul * dt;
+        mx /= l; mz /= l; const s = P.speed * this.speedMul * RW.rpg.spdMul() * dt;
         this.move(mx * s, mz * s);
         if (!RW.combat.active) { this.face = Math.atan2(mx, mz); if (Math.abs(mx) > 0.1) this.sp.facing = mx > 0 ? 1 : -1; }
         this.stepDist += s;
@@ -51,6 +52,7 @@
     },
     hurt(dmg, dx, dz) {
       if (this.dead || this.inv > 0) return false;
+      dmg = Math.max(1, Math.round(dmg * RW.rpg.defMul()));
       this.hp = Math.max(0, this.hp - dmg); this.inv = P.invuln; this.kx = dx * 9; this.kz = dz * 9;
       RW.sprite.flash(this.sp, 0xff2020);
       this.onHurt && this.onHurt(dmg);

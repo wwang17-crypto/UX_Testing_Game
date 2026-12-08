@@ -39,7 +39,7 @@
         if (dist > C.SWORD.reach + g.radius) continue;
         if (dist > 1.8 && (dx * fx + dz * fz) / dist < C.SWORD.cos) continue;
         any = true;
-        const killed = g.hit(S.dmg, dx, dz, S.knock);
+        const killed = g.hit(S.dmg * RW.rpg.dmgMul(), dx, dz, S.knock);
         RW.fx.sparks(new THREE.Vector3(g.x - dx / (dist || 1) * 1.0, g.center().y, g.z - dz / (dist || 1) * 1.0), { x: -dx / (dist || 1), z: -dz / (dist || 1) }, 28);
         RW.audio.hit();
         if (killed) { g.shatter(); RW.audio.shatter(); this.onKill && this.onKill(g); }

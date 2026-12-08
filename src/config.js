@@ -28,6 +28,9 @@ RW.C = {
   COMBO_WINDOW: 0.55,
   SWORD: { reach: 3.4, cos: 0.3 },
   HITSTOP: 0.05,
+  // progression: per-kill rewards, stat effects, farm timings
+  REWARD: { golem: { gold: 14, xp: 30 }, bat: { gold: 3, xp: 8 }, slime: { gold: 4, xp: 10 }, skeleton: { gold: 8, xp: 20 }, goblin: { gold: 7, xp: 18 } },
+  RPG: { ptsPerLevel: 3, strDmg: 0.12, vitHp: 12, agiSpeed: 0.04, regrow: 45, giftGold: 15, heartsFull: 5, harvestXp: 2, atkDmg: 0.01, defK: 1.5, gearSpeed: 0.005, luckGold: 0.01, sprRegen: 0.04 },
   // Haptic event definitions: intensity 0..1, frequency in Hz, duration in ms
   HAPTIC: {
     resistance: { intensity: 0.6, freqHz: 20, heartbeatMs: 200 },

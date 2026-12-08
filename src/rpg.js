@@ -1,0 +1,112 @@
+/* Progression: gold coins + XP from kills, levels, stat points (STR / VIT / AGI), harvested-food inventory, HUD and stats panel. */
+(function () {
+  const C = RW.C, K = C.RPG, $ = id => document.getElementById(id);
+  const FOOD = { wheat: '🌾', carrot: '🥕', corn: '🌽', cabbage: '🥬', tomato: '🍅', strawberry: '🍓', melon: '🍈', apple: '🍎' };
+  const need = l => 40 * l + 10 * l * l;
+  let scene, coinTex, toastT = 0, statsOpen = false;
+  const coins = [], KEY = 'rw_save_v1';
+  let ready = false; // nothing is written until the saved game has been read
+
+  const R = RW.rpg = {
+    lvl: 1, xp: 0, gold: 0, pts: 0, stats: { str: 0, vit: 0, agi: 0 }, inv: {}, FOOD, gear: { atk: 0, def: 0, agi: 0, luck: 0, spr: 0 },
+    dmgMul() { return 1 + K.strDmg * this.stats.str + this.gear.atk * K.atkDmg; },
+    spdMul() { return Math.max(0.5, 1 + K.agiSpeed * this.stats.agi + this.gear.agi * K.gearSpeed); },
+    defMul() { return 100 / (100 + this.gear.def * K.defK); },
+    init(sc) {
+      scene = sc;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d');
+      g.fillStyle = '#7a4a08'; g.fillRect(1, 0, 6, 8); g.fillRect(0, 1, 8, 6);
+      g.fillStyle = '#f0b820'; g.fillRect(1, 1, 6, 6); g.fillStyle = '#ffe870'; g.fillRect(2, 1, 3, 1); g.fillRect(1, 2, 1, 3); g.fillStyle = '#c88810'; g.fillRect(3, 3, 2, 3);
+      coinTex = new THREE.CanvasTexture(cv); coinTex.magFilter = coinTex.minFilter = THREE.NearestFilter; coinTex.encoding = THREE.sRGBEncoding;
+      $('btn-stats').onclick = e => { e.target.blur(); R.toggleStats(); };
+      this.render();
+    },
+    toast(txt) { $('toast').textContent = txt; $('toast').style.opacity = 1; toastT = 2; },
+    prompt(txt) { const el = $('prompt'); el.hidden = !txt; if (txt) el.textContent = txt; },
+    onKill(g) {
+      const r = C.REWARD[g.kind] || C.REWARD.golem, y = (g.center ? g.center().y : 0.5);
+      const gold = Math.round(r.gold * (1 + this.gear.luck * K.luckGold));
+      this.spawnCoins(g.x, y, g.z, gold); this.addXp(r.xp, '+' + gold + ' 💰');
+    },
+    addXp(n, extra) {
+      this.xp += n; let up = false;
+      while (this.xp >= need(this.lvl)) { this.xp -= need(this.lvl); this.lvl++; this.pts += K.ptsPerLevel; up = true; }
+      if (up) { RW.player.hp = RW.player.maxHp; this.toast(RW.t('levelup').replace('{n}', this.lvl)); }
+      else this.toast('+' + n + ' XP' + (extra ? '  ' + extra : ''));
+      this.render();
+    },
+    addItem(k, n = 1) { this.inv[k] = (this.inv[k] || 0) + n; this.render(); },
+    count(k) { return this.inv[k] || 0; },
+    take(k) { if (this.count(k) > 0) { this.inv[k]--; this.render(); return true; } return false; },
+    spend(k) {
+      if (this.pts <= 0) return;
+      this.pts--; this.stats[k]++;
+      if (k === 'vit') RW.player.hp = Math.min(RW.player.maxHp, RW.player.hp + K.vitHp);
+      this.render();
+    },
+    // progress (level, gold, stats, food, gear) survives a page refresh via localStorage
+    save() {
+      if (!ready) return;
+      try { localStorage.setItem(KEY, JSON.stringify({ lvl: this.lvl, xp: this.xp, gold: this.gold, pts: this.pts, stats: this.stats, inv: this.inv, shop: RW.shop.dump() })); } catch (e) {}
+    },
+    load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || 'null'), n = (v, def) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : def);
+        if (d) {
+          this.lvl = Math.max(1, n(d.lvl, 1)); this.xp = n(d.xp, 0); this.gold = n(d.gold, 0); this.pts = n(d.pts, 0);
+          for (const k in this.stats) this.stats[k] = n(d.stats && d.stats[k], 0);
+          for (const k in FOOD) if (d.inv && n(d.inv[k], 0)) this.inv[k] = n(d.inv[k], 0);
+          RW.shop.restore(d.shop);
+        }
+      } catch (e) {}
+      ready = true; RW.player.hp = RW.player.maxHp; this.render();
+    },
+    wipe() { ready = false; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); },
+    toggleStats() { statsOpen = !statsOpen; $('stats').hidden = !statsOpen; this.render(); },
+    // gold drops as little coins that pop out, then fly to the player
+    spawnCoins(x, y, z, gold) {
+      const n = Math.min(6, Math.max(1, Math.ceil(gold / 3)));
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: coinTex })); m.scale.set(0.42, 0.42, 1); m.position.set(x, y, z); scene.add(m);
+        const a = Math.random() * 6.283, s = 1.5 + Math.random() * 2;
+        coins.push({ m, v: Math.floor(gold / n) + (i < gold % n ? 1 : 0), vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 4 + Math.random() * 2, t: 0 });
+      }
+    },
+    update(dt) {
+      const p = RW.player;
+      if (this.gear.spr && !p.dead && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + this.gear.spr * K.sprRegen * dt);
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i], m = c.m; c.t += dt;
+        const gy = (p.inside ? 0 : RW.heightAt(m.position.x, m.position.z)) + 0.3, dx = p.x - m.position.x, dz = p.z - m.position.z, d = Math.hypot(dx, dz);
+        if (c.t > 0.6 && d < 6 && !p.dead) { const s = Math.min(d, (6 + (6 - d) * 3) * dt); m.position.x += dx / d * s; m.position.z += dz / d * s; m.position.y += (p.y + 1 - m.position.y) * Math.min(1, dt * 8); }
+        else {
+          m.position.x += c.vx * dt; m.position.z += c.vz * dt; c.vy -= 16 * dt; m.position.y += c.vy * dt;
+          if (m.position.y < gy) { m.position.y = gy; c.vy = c.vy < -2 ? -c.vy * 0.4 : 0; c.vx *= 0.7; c.vz *= 0.7; }
+        }
+        if ((c.t > 0.6 && d < 0.9 && !p.dead) || c.t > 40) {
+          if (c.t <= 40) { this.gold += c.v; this.render(); }
+          scene.remove(m); m.material.dispose(); coins.splice(i, 1);
+        }
+      }
+      if (toastT > 0) { toastT -= dt; if (toastT < 0.5) $('toast').style.opacity = Math.max(0, toastT / 0.5); }
+    },
+    render() {
+      this.save();
+      const t = RW.t, n = need(this.lvl);
+      $('rpg-lv').textContent = t('lv') + ' ' + this.lvl;
+      $('rpg-xp').style.width = (this.xp / n * 100) + '%'; $('rpg-xpn').textContent = this.xp + '/' + n;
+      $('rpg-gold').textContent = '💰 ' + this.gold;
+      $('btn-stats').textContent = t('stats') + ' (C)' + (this.pts ? '  ● ' + this.pts : '');
+      $('inv').innerHTML = Object.keys(FOOD).filter(k => this.count(k) > 0).map(k => '<span title="' + t('crop_' + k) + '">' + FOOD[k] + ' ' + this.count(k) + '</span>').join('');
+      if (!statsOpen) return;
+      const rows = [['str', Math.round(this.stats.str * K.strDmg * 100)], ['vit', this.stats.vit * K.vitHp], ['agi', Math.round(this.stats.agi * K.agiSpeed * 100)]];
+      $('stats-body').innerHTML = '<div class="srow"><b>' + t('lv') + ' ' + this.lvl + '</b><span>' + t('points') + ': <b>' + this.pts + '</b></span></div>' +
+        rows.map(([k, bonus]) => '<div class="srow"><span><b>' + t('st_' + k) + '</b> ' + this.stats[k] + '<br><small>' + t('st_' + k + '_d').replace('{n}', bonus) + '</small></span><button data-k="' + k + '"' + (this.pts ? '' : ' disabled') + '>+</button></div>').join('') +
+        (Object.values(this.gear).some(v => v) ? '<div class="srow"><small>' + t('gear') + ': ' + ['atk', 'def', 'agi', 'luck', 'spr'].filter(k => this.gear[k]).map(k => t('s_' + k) + ' ' + (this.gear[k] > 0 ? '+' : '') + this.gear[k]).join(' · ') + '</small></div>' : '') +
+        '<div class="srow"><span>' + t('gold') + '</span><b>💰 ' + this.gold + '</b></div><div class="srow"><small>' + t('saved') + '</small><button class="wipe" id="btn-wipe">' + t('wipe') + '</button></div>';
+      $('btn-wipe').onclick = e => { e.target.blur(); if (confirm(t('wipe_ask'))) R.wipe(); };
+      $('stats-body').querySelectorAll('button[data-k]').forEach(b => { b.onclick = e => { e.target.blur(); R.spend(b.dataset.k); }; });
+      $('stats-title').textContent = t('stats');
+    }
+  };
+})();

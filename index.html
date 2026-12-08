@@ -41,6 +41,32 @@
     #hp{position:fixed;left:12px;top:12px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#f0d9a0}
     #hp .bar{width:180px;height:12px;border:1px solid #c8a85a;background:rgba(10,10,20,.6);border-radius:3px;overflow:hidden}
     #hp-fill{display:block;height:100%;width:100%;background:linear-gradient(#e0584a,#a02e28);transition:width .15s}
+    #rpg{position:fixed;left:12px;top:36px;z-index:5;width:240px;font-size:12px;color:#f0d9a0}
+    #rpg .r1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    #rpg .bar{height:8px;border:1px solid #5a8ac8;background:rgba(10,10,20,.6);margin:3px 0}
+    #rpg-xp{display:block;height:100%;width:0;background:linear-gradient(#6ac0ff,#3a78c8)}
+    #rpg button{pointer-events:auto;padding:2px 8px;font-size:12px}
+    #rpg-xpn{opacity:.7;font-size:11px}
+    #inv{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000}
+    #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:6;font-size:20px;font-weight:700;color:#ffe48a;text-shadow:0 2px 4px #000;pointer-events:none;opacity:0}
+    #prompt{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 14px;font-size:14px;pointer-events:none}
+    #stats{position:fixed;left:12px;top:100px;width:250px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+    #stats h3{margin:0 0 6px;color:var(--gold);font-size:14px}
+    .srow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+    .srow small{opacity:.65}
+    .srow button{width:28px;height:28px;font-size:16px;padding:0}
+    .srow button.wipe{width:auto;height:auto;padding:2px 8px;font-size:12px}
+    .srow button:disabled{opacity:.3;cursor:default}
+    #shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:380px;max-width:94vw;z-index:16;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+    .sh-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);font-size:15px}
+    .sh-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+    .sh-tabs button.on{background:rgba(232,180,90,.35)}
+    .sh-list{max-height:48vh;overflow-y:auto}
+    .irow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .irow.cur{background:rgba(232,180,90,.12)}
+    .irow small{opacity:.7}
+    .irow button.poor{opacity:.45}
+    .irow button:disabled{opacity:.4;cursor:default}
     #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s;z-index:20}
     #fade.on{opacity:1}
     #hint{position:fixed;left:12px;bottom:10px;opacity:.6;font-size:12px;z-index:5;pointer-events:none;max-width:60vw}
@@ -72,6 +98,10 @@
     </div>
   </aside>
   <div id="hp"><span data-i18n="hp"></span><div class="bar"><i id="hp-fill"></i></div><b id="hp-num">100</b></div>
+  <div id="rpg"><div class="r1"><b id="rpg-lv"></b><span id="rpg-gold"></span><button id="btn-stats"></button></div><div class="bar"><i id="rpg-xp"></i></div><span id="rpg-xpn"></span></div>
+  <aside id="stats" hidden><h3 id="stats-title"></h3><div id="stats-body"></div></aside>
+  <aside id="shop" hidden></aside>
+  <div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
   <div id="fade"></div>
   <div id="hint" data-i18n="hint"></div>
 
@@ -86,6 +116,9 @@
   <script src="src/sprite.js"></script>
   <script src="src/fx.js"></script>
   <script src="src/golem.js"></script>
+  <script src="src/rpg.js"></script>
+  <script src="src/shop_data.js"></script>
+  <script src="src/shop.js"></script>
   <script src="src/house.js"></script>
   <script src="src/monsters.js"></script>
   <script src="src/player.js"></script>

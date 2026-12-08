@@ -9,6 +9,7 @@ RW.hud = (function () {
     document.documentElement.lang = RW.lang === 'zh' ? 'zh-Hant' : 'en';
     document.title = RW.t('title');
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = RW.t(el.dataset.i18n); });
+    if (RW.rpg) { RW.rpg.render(); RW.shop && RW.shop.render(); }
     $('btn-toggle').textContent = $('dbg').classList.contains('collapsed') ? RW.t('show') : RW.t('hide');
   }
   function toggle() {

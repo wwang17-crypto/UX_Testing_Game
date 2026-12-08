@@ -92,7 +92,7 @@
 
   class Golem {
     constructor(scene, x, z, variant = 0, kind) {
-      this.scene = scene; this.hx = x; this.hz = z; this.x = x; this.z = z;
+      this.scene = scene; this.kind = kind || 'golem'; this.hx = x; this.hz = z; this.x = x; this.z = z;
       const K = kind && RW.mobKinds[kind]; this.k = K || null; // other monster kinds are defined in monsters.js
       let atlas, aspect, sc = 1;
       if (K) {

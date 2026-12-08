@@ -237,7 +237,10 @@
     const q = new THREE.PlaneGeometry(w, h); q.translate(0, h / 2, 0);
     const m = new THREE.Mesh(q, new THREE.MeshLambertMaterial({ map: texture, transparent: true, alphaTest: 0.5, emissive })); m.rotation.x = tilt; m.scale.x = flip; m.position.set(x, y, z); parent.add(m); return m;
   };
-  const pets = [], plants = [];
+  const pets = [], plants = [], crops = [], hearts = [];
+  let roomGrp = null, near = null;
+  const FAV = { cat: 'tomato', corgi: 'carrot', hamster: 'corn', duck: 'wheat', hedgehog: 'strawberry', sheep: 'cabbage', redpanda: 'apple', goat: 'carrot', sloth: 'melon' };
+  let heartTex = null;
   let busy = false, fadeEl = null;
 
   function build(scn) {
@@ -276,7 +279,7 @@
         const cv = canvas(56, 50, petDraw[kind], 2, PET_OUT), sp = RW.sprite.make(cv, PET[kind][1], PET[kind][0] / PET[kind][1], 2);
         const x = p.x0 + 0.8 + Math.random() * (p.x1 - p.x0 - 1.6), z = p.z0 + 0.9 + Math.random() * (p.z1 - p.z0 - 1.8);
         room.add(sp.root); sp.root.position.set(x, 0, z);
-        pets.push({ sp, pen: p, x, z, tx: x, tz: z, wait: Math.random() * 2, t: Math.random() * 5 });
+        pets.push({ kind, hearts: 0, sp, pen: p, x, z, tx: x, tz: z, wait: Math.random() * 2, t: Math.random() * 5 });
       }
     }
     // garden beds: wheat / carrot / corn show five growth stages from seeds to harvest; the rest are in full crop
@@ -285,10 +288,10 @@
       const [pw, ph] = PLANT[b.plant], staged = !!stageDraw[b.plant];
       for (let i = 0; i < 5; i++) {
         const cv = canvas(32, 40, staged ? stageDraw[b.plant](i) : plantDraw[b.plant]);
-        const sp = RW.sprite.make(cv, ph, pw / ph, 1); sp.root.position.set(b.x0 + 0.7 + i * 1.4, 0.02, b.z0 + 1.35 + (i % 2) * 0.2); sp.facing = i % 2 ? -1 : 1; room.add(sp.root); plants.push(sp);
+        const sp = RW.sprite.make(cv, ph, pw / ph, 1); sp.root.position.set(b.x0 + 0.7 + i * 1.4, 0.02, b.z0 + 1.35 + (i % 2) * 0.2); sp.facing = i % 2 ? -1 : 1; room.add(sp.root); plants.push(sp); crops.push({ sp, plant: b.plant, ripe: !staged || i === 4, regrow: 0 });
       }
     }
-    fadeEl = document.getElementById('fade');
+    fadeEl = document.getElementById('fade'); roomGrp = room;
   }
 
   function teleport(inside) {
@@ -302,10 +305,49 @@
     setTimeout(() => { teleport(inside); fadeEl && fadeEl.classList.remove('on'); setTimeout(() => { busy = false; RW.player.frozen = false; }, 250); }, 280);
   }
 
+  // E key: harvest a ripe crop, or feed a pet with something from the basket
+  function pickFood(q) { const fav = FAV[q.kind]; if (RW.rpg.count(fav) > 0) return fav; let best = null; for (const k in RW.rpg.FOOD) if (RW.rpg.count(k) > (best ? RW.rpg.count(best) : 0)) best = k; return best; }
+  function spawnHeart(x, z) {
+    if (!heartTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const g = cv.getContext('2d'); g.font = '28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('❤️', 16, 17); heartTex = new THREE.CanvasTexture(cv); }
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true })); m.scale.set(0.6, 0.6, 1); m.position.set(x, 1.7, z); roomGrp.add(m); hearts.push({ m, t: 0 });
+  }
+  function findNear() {
+    const p = RW.player, lx = p.x - IX, lz = p.z - IZ; let best = null, bd = 1e9;
+    for (const c of crops) { if (!c.ripe || !c.sp.root.visible) continue; const d = Math.hypot(c.sp.root.position.x - lx, c.sp.root.position.z - lz); if (d < 1.5 && d < bd) { bd = d; best = { type: 'crop', o: c }; } }
+    for (const q of pets) { const d = Math.hypot(q.x - lx, q.z - lz); if (d < 3.2 && d < bd) { bd = d; best = { type: 'pet', o: q }; } }
+    return best;
+  }
+  function interact() {
+    if (!near || busy) return; const t = RW.t, K = RW.C.RPG;
+    if (near.type === 'crop') {
+      const c = near.o; c.sp.root.visible = false; c.regrow = K.regrow; RW.rpg.addItem(c.plant); RW.rpg.addXp(K.harvestXp, RW.rpg.FOOD[c.plant] + ' ' + t('crop_' + c.plant)); RW.audio.step && RW.audio.step();
+    } else {
+      const q = near.o, f = pickFood(q); if (!f) return;
+      const fav = f === FAV[q.kind], name = t('pet_' + q.kind); RW.rpg.take(f);
+      q.hearts += fav ? 2 : 1; spawnHeart(q.x, q.z); if (fav) spawnHeart(q.x + 0.4, q.z);
+      RW.player.hp = Math.min(RW.player.maxHp, RW.player.hp + (fav ? 16 : 8));
+      RW.rpg.addXp(fav ? 8 : 4, t('fed').replace('{p}', name) + (fav ? ' ' + t('fav') : ''));
+      q.wait = 2; q.tx = q.x; q.tz = q.z;
+      if (q.hearts >= K.heartsFull) { q.hearts = 0; RW.rpg.spawnCoins(IX + q.x, 0.8, IZ + q.z, K.giftGold); RW.rpg.toast(t('gift').replace('{p}', name).replace('{n}', K.giftGold)); }
+    }
+    near = null;
+  }
+  function updatePrompt() {
+    if (!RW.player.inside) { near = null; return; }
+    const t = RW.t; near = RW.player.inside && !busy && !RW.player.dead ? findNear() : null;
+    if (!near) return RW.rpg.prompt(null);
+    if (near.type === 'crop') return RW.rpg.prompt(t('p_harvest').replace('{c}', RW.rpg.FOOD[near.o.plant] + ' ' + t('crop_' + near.o.plant)));
+    const q = near.o, f = pickFood(q), name = t('pet_' + q.kind) + ' ' + '♥'.repeat(q.hearts) + '♡'.repeat(RW.C.RPG.heartsFull - q.hearts);
+    RW.rpg.prompt(f ? t('p_feed').replace('{p}', name).replace('{c}', RW.rpg.FOOD[f] + ' ' + t('crop_' + f) + (f === FAV[q.kind] ? ' ★' : '')) : t('p_nofood').replace('{p}', name));
+  }
+
   RW.house = {
-    build,
+    build, interact,
     update(dt) {
       const p = RW.player; RW.terrain.indoor = p.inside;
+      for (const c of crops) if (c.regrow > 0 && (c.regrow -= dt) <= 0) c.sp.root.visible = true;
+      for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.t += dt; h.m.position.y += dt * 1.1; h.m.material.opacity = Math.max(0, 1 - h.t / 1.1); if (h.t > 1.1) { roomGrp.remove(h.m); hearts.splice(i, 1); } }
+      updatePrompt();
       for (const q of pets) { // pets wander inside their pen
         q.t += dt; const dx = q.tx - q.x, dz = q.tz - q.z, d = Math.hypot(dx, dz);
         if (d < 0.2) { q.wait -= dt; q.sp.state = 'idle'; q.sp.setFrame(0); if (q.wait <= 0) { q.wait = 1 + Math.random() * 3; q.tx = q.pen.x0 + 0.8 + Math.random() * (q.pen.x1 - q.pen.x0 - 1.6); q.tz = q.pen.z0 + 0.9 + Math.random() * (q.pen.z1 - q.pen.z0 - 1.8); } }
