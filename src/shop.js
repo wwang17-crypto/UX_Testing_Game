@@ -28,13 +28,14 @@
   function recompute() {
     const g = { atk: 0, def: 0, agi: 0, luck: 0, spr: 0 };
     for (const sl of SLOTS) if (eq[sl]) { const it = ITEMS.find(i => i.id === eq[sl]); for (const k of STATS) g[k] += it.s[k]; }
-    Object.assign(RW.rpg.gear, g); RW.rpg.render();
+    Object.assign(RW.rpg.gear, g); RW.hero.apply(eq); RW.rpg.render();
   }
 
   RW.shop = {
     build(scene) {
       const A = RW.art, cv = A.paint(64, 58, '#2a1608', merchantDraw, 1);
       const sp = RW.sprite.make(cv, 3.1, 64 / 58, 1); scene.add(sp.root); sp.root.position.set(MX, RW.heightAt(MX, MZ), MZ);
+      RW.hero.init(RW.player.sp);
       RW.colliders.push({ x0: MX - 1.7, x1: MX + 1.7, z0: MZ - 0.6, z1: MZ + 0.4 });
       $('shop').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return; b.blur();
@@ -86,11 +87,11 @@
         h += ks.length ? ks.map(k => '<div class="irow"><div><b>' + R.FOOD[k] + ' ' + T('crop_' + k) + ' ×' + R.count(k) + '</b><br><small>💰 ' + SELL[k] + ' ' + T('each') + '</small></div><span><button data-a="sell" data-id="' + k + '" data-n="1">' + T('sell1') + '</button> <button data-a="sell" data-id="' + k + '" data-n="all">' + T('sellall') + '</button></span></div>').join('') : '<div class="irow"><small>' + T('nothing') + '</small></div>';
       } else {
         const cur = eq[tab] && ITEMS.find(i => i.id === eq[tab]);
-        h += '<div class="irow cur"><small>' + T('equipped') + ': <b>' + (cur ? name(cur) : T('none_eq')) + '</b></small></div>';
+        h += '<div class="irow cur"><img class="hero" src="' + RW.hero.canvas.toDataURL() + '"><small>' + T('equipped') + ': <b>' + (cur ? name(cur) : T('none_eq')) + '</b></small></div>';
         h += ITEMS.filter(i => i.slot === tab).map(i => {
           const on = eq[i.slot] === i.id, has = owned.has(i.id);
           const btn = on ? '<button disabled>' + T('equipped') + '</button>' : has ? '<button data-a="equip" data-id="' + i.id + '">' + T('equip') + '</button>' : '<button data-a="buy" data-id="' + i.id + '"' + (R.gold < i.price ? ' class="poor"' : '') + '>💰 ' + i.price + '</button>';
-          return '<div class="irow' + (on ? ' cur' : '') + '"><div><b>' + name(i) + '</b><br><small>' + statsTxt(i.s) + '</small></div>' + btn + '</div>';
+          return '<div class="irow' + (on ? ' cur' : '') + '"><img class="ico" src="' + RW.gearArt.icon(i.id, i.slot) + '"><div class="nm"><b>' + name(i) + '</b><br><small>' + statsTxt(i.s) + '</small></div>' + btn + '</div>';
         }).join('');
       }
       const old = $('shop').querySelector('.sh-list'), sc = old && lastTab === tab ? old.scrollTop : 0; lastTab = tab;

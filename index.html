@@ -69,6 +69,9 @@
     .irow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
     .irow.cur{background:rgba(232,180,90,.12)}
     .irow small{opacity:.7}
+    .irow .nm{flex:1}
+    .irow img.ico{width:48px;height:48px;image-rendering:pixelated;background:rgba(255,255,255,.07);border-radius:6px;flex:none}
+    .irow img.hero{height:96px;image-rendering:pixelated;flex:none}
     .irow button.poor{opacity:.45}
     .irow button:disabled{opacity:.4;cursor:default}
     #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s;z-index:20}
@@ -122,6 +125,7 @@
   <script src="src/golem.js"></script>
   <script src="src/rpg.js"></script>
   <script src="src/shop_data.js"></script>
+  <script src="src/gear_art.js"></script>
   <script src="src/shop.js"></script>
   <script src="src/house.js"></script>
   <script src="src/monsters.js"></script>
