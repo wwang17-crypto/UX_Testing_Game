@@ -77,13 +77,13 @@
     },
     render() {
       if (!open) return; const R = RW.rpg, T = RW.t;
-      let h = '<div class="sh-head"><b>' + T('shop') + '</b><span>💰 ' + R.gold + '</span><button data-close="1">✕</button></div><div class="sh-tabs">' +
+      let h = '<div class="sh-head"><b>' + T('shop') + '</b><span>' + RW.iconHtml('coin', '💰') + ' ' + R.gold + '</span><button data-close="1">✕</button></div><div class="sh-tabs">' +
         SLOTS.concat('items', 'sell').map(s => '<button data-tab="' + s + '"' + (s === tab ? ' class="on"' : '') + '>' + T(s === 'sell' ? 'sell' : s === 'items' ? 'tab_items' : 'slot_' + s) + '</button>').join('') + '</div><div class="sh-list">';
       if (tab === 'items') {
-        h += RW.USE_DATA.map((u, i) => '<div class="irow"><div><b>' + RW.USE_ICON[u[0]] + ' ' + T('it_' + u[0]) + ' ×' + R.count(u[0]) + '</b><br><small>F' + (i + 4) + ' · ' + T('hp') + ' +' + (u[1] > 5000 ? 'MAX' : u[1]) + '</small></div><button data-a="buyuse" data-id="' + u[0] + '"' + (R.gold < u[2] ? ' class="poor"' : '') + '>💰 ' + u[2] + '</button></div>').join('');
+        h += RW.USE_DATA.map((u, i) => '<div class="irow"><div><b>' + RW.iconHtml(u[0], RW.USE_ICON[u[0]]) + ' ' + T('it_' + u[0]) + ' ×' + R.count(u[0]) + '</b><br><small>F' + (i + 4) + ' · ' + T('hp') + ' +' + (u[1] > 5000 ? 'MAX' : u[1]) + '</small></div><button data-a="buyuse" data-id="' + u[0] + '"' + (R.gold < u[2] ? ' class="poor"' : '') + '>💰 ' + u[2] + '</button></div>').join('');
       } else if (tab === 'sell') {
         const ks = Object.keys(SELL).filter(k => R.count(k) > 0);
-        h += ks.length ? ks.map(k => '<div class="irow"><div><b>' + R.FOOD[k] + ' ' + T('crop_' + k) + ' ×' + R.count(k) + '</b><br><small>💰 ' + SELL[k] + ' ' + T('each') + '</small></div><span><button data-a="sell" data-id="' + k + '" data-n="1">' + T('sell1') + '</button> <button data-a="sell" data-id="' + k + '" data-n="all">' + T('sellall') + '</button></span></div>').join('') : '<div class="irow"><small>' + T('nothing') + '</small></div>';
+        h += ks.length ? ks.map(k => '<div class="irow"><div><b>' + RW.iconHtml(k, R.FOOD[k]) + ' ' + T('crop_' + k) + ' ×' + R.count(k) + '</b><br><small>💰 ' + SELL[k] + ' ' + T('each') + '</small></div><span><button data-a="sell" data-id="' + k + '" data-n="1">' + T('sell1') + '</button> <button data-a="sell" data-id="' + k + '" data-n="all">' + T('sellall') + '</button></span></div>').join('') : '<div class="irow"><small>' + T('nothing') + '</small></div>';
       } else {
         const cur = eq[tab] && ITEMS.find(i => i.id === eq[tab]);
         h += '<div class="irow cur"><img class="hero" src="' + RW.hero.canvas.toDataURL() + '"><small>' + T('equipped') + ': <b>' + (cur ? name(cur) : T('none_eq')) + '</b></small></div>';

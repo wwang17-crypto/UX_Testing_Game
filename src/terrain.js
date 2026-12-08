@@ -92,7 +92,7 @@
       scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: RW.art.ground(weightAt, vnoise) })));
 
       // canyon cliffs around the rim (pixel rock texture)
-      const rockTex = pixTex(32, 32, (g, w, h) => { g.fillStyle = '#5a4a44'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = 'hsl(20,12%,' + (22 + sr() * 22) + '%)'; g.fillRect((sr() * 30) | 0, (sr() * 30) | 0, 2 + (sr() * 4) | 0, 2 + (sr() * 3) | 0); } });
+      const rockTex = RW.artTex('cliff_rock', [1, 1]) || pixTex(32, 32, (g, w, h) => { g.fillStyle = '#5a4a44'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = 'hsl(20,12%,' + (22 + sr() * 22) + '%)'; g.fillRect((sr() * 30) | 0, (sr() * 30) | 0, 2 + (sr() * 4) | 0, 2 + (sr() * 3) | 0); } });
       const CL = Math.round(SIZE / 5) * 4; // one boulder about every 5 m on each side
       const cliffs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: rockTex, color: 0xcfc0b8 }), CL), m = new THREE.Matrix4();
       for (let k = 0; k < CL; k++) {
@@ -112,6 +112,9 @@
         list.forEach(([x, z, sc, flip], i) => { mtx.compose(one.set(x, RW.heightAt(x, z), z), quat, new THREE.Vector3(sc * flip, sc, 1)); im.setMatrixAt(i, mtx); });
         im.count = list.length; im.frustumCulled = false; scene.add(im);
       };
+      // painted art if it exists: same height as the pixel sprite, width from the image's aspect
+      const scatterArt = (name, fallback, w, h, list, emissive) => { const a = RW.asset(name); if (a) scatter(RW.artTex(name), h * a.w / a.h, h, list, emissive); else scatter(fallback(), w, h, list, emissive); };
+      const halves = list => [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2 === 1)];
       const onPath = (x, z) => (Math.abs(z) < 3 && Math.abs(x) < HALF - 43) || (Math.abs(x) < 3 && Math.abs(z) < HALF - 43);
       const span = (HALF - 16) * 2, CELL = 6, grid = new Map(); let seed = 100;
       const crowded = (x, z, spacing) => { // any earlier prop within `spacing` m?
@@ -132,23 +135,24 @@
       const grassy = (zone, x, z) => zone === 'normal' && Math.hypot(x, z) > 22 && !onPath(x, z);
       const trees = many(750, grassy, 5), tk = { green: [], teal: [], autumn: [] };
       trees.forEach((t, i) => tk[i % 5 < 3 ? 'green' : i % 5 === 3 ? 'teal' : 'autumn'].push(t));
-      for (const k in tk) scatter(RW.art.tree(k), 3.2, 4, tk[k], { green: 0x07140c, teal: 0x0a1e22, autumn: 0x2a1006 }[k]);
+      for (const k in tk) scatterArt('tree_' + k, () => RW.art.tree(k), 3.2, 4, tk[k], { green: 0x07140c, teal: 0x0a1e22, autumn: 0x2a1006 }[k]);
       const bushes = many(550, grassy, 3), bk = { plain: [], flower: [], berry: [] };
       bushes.forEach((b, i) => bk[['plain', 'flower', 'berry'][i % 3]].push(b));
-      for (const k in bk) scatter(RW.art.bush(k), 1.7, 1.36, bk[k], 0x07140c);
-      scatter(RW.art.tuft(), 1, 0.83, many(1300, grassy, 1.5), 0x07140c);
-      scatter(RW.art.rock(), 1.9, 1.33, [...many(225, (z) => z === 'bumpy', 4), ...many(80, grassy, 4), ...many(70, (z) => z === 'slow', 5)], 0x0a0c10);
+      const BUSH_ART = { plain: 'bush_green', flower: 'bush_autumn', berry: 'bush_teal' };
+      for (const k in bk) scatterArt(BUSH_ART[k], () => RW.art.bush(k), 1.7, 1.36, bk[k], 0x07140c);
+      halves(many(1300, grassy, 1.5)).forEach((l, i) => scatterArt('tuft_' + i, () => RW.art.tuft(), 1, 0.83, l, 0x07140c));
+      halves([...many(225, (z) => z === 'bumpy', 4), ...many(80, grassy, 4), ...many(70, (z) => z === 'slow', 5)]).forEach((l, i) => scatterArt('rock_' + i, () => RW.art.rock(), 1.9, 1.33, l, 0x0a0c10));
       const fence = [];
       for (let a = 0; a < 6.2832; a += 0.21) { // wooden fence ring around the plaza, open where the paths leave it
         const sx = Math.sin(a), cz = Math.cos(a); if (Math.abs(sx) < 0.2 || Math.abs(cz) < 0.2) continue;
         fence.push([sx * 18, cz * 18, 1, 1]);
       }
-      scatter(RW.art.fence(), 2.9, 2.07, fence, 0x1a0e06);
-      const crystalMat = new THREE.MeshLambertMaterial({ map: crystalTex(), transparent: true, alphaTest: 0.5, emissive: 0x3a2a7a });
+      const fa = RW.asset('fence_wood'); if (fa) scatter(RW.artTex('fence_wood'), 2.9, 2.9 * fa.h / fa.w, fence, 0x1a0e06); else scatter(RW.art.fence(), 2.9, 2.07, fence, 0x1a0e06);
+      const ca = RW.asset('crystal'), crystalMat = new THREE.MeshLambertMaterial({ map: RW.artTex('crystal') || crystalTex(), transparent: true, alphaTest: 0.5, emissive: 0x3a2a7a });
       for (let n = 0, tries = 0; n < 200 && tries++ < 3000;) {
         const x = (hash(tries, 31) - 0.5) * span, z = (hash(tries, 37) - 0.5) * span;
         if (Math.hypot(x, z) < 22 || RW.getZone(x, z) === 'slow') continue;
-        const sc = 0.8 + hash(tries, 41) * 1.2, q = new THREE.PlaneGeometry(1.2 * sc, 2 * sc); q.translate(0, sc, 0);
+        const sc = 0.8 + hash(tries, 41) * 1.2, q = new THREE.PlaneGeometry((ca ? 2 * ca.w / ca.h : 1.2) * sc, 2 * sc); q.translate(0, sc, 0);
         const mesh = new THREE.Mesh(q, crystalMat); mesh.rotation.x = -0.3; mesh.position.set(x, RW.heightAt(x, z), z); scene.add(mesh); n++;
       }
 

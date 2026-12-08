@@ -179,6 +179,18 @@
   // painted art (assets_data.js) as a smooth-filtered texture; its aspect comes from the image
   const artTex = a => { const t = new THREE.TextureLoader().load(a.u); t.encoding = THREE.sRGBEncoding; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; };
   const decor = name => decorTex[name] || (decorTex[name] = tex(DECOR[name][0], DECOR[name][1], decorDraw[name]));
+  const decorArtTex = {};
+  function decorBoard(parent, name, w, h, x, y, z, f = 1, tilt) { // painted decor_<name> if it exists, else the pixel version at w x h
+    const a = RW.asset('decor_' + name); if (!a) return billboard(parent, decor(name), w, h, x, y, z, f, 0, tilt);
+    const t = decorArtTex[name] || (decorArtTex[name] = artTex(a)), wide = name === 'fence';
+    return billboard(parent, t, wide ? w : h * a.w / a.h, wide ? w * a.h / a.w : h, x, y, z, f, 0, tilt);
+  }
+  const bushTex = {};
+  function bushBoard(parent, k, w, h, x, y, z, emissive = 0) { // painted prop_bush_<color> if it exists
+    const a = RW.asset('prop_bush_' + k);
+    if (a) return billboard(parent, bushTex[k] || (bushTex[k] = artTex(a)), h * a.w / a.h, h, x, y, z, 1, emissive);
+    return billboard(parent, A.nearest(new THREE.CanvasTexture(A.paint(32, 28, OUT, (T, r, f) => propDraw.bush(T, r, f, FLOWER_COLORS[k])))), w, h, x, y, z, 1, emissive);
+  }
 
   // ---------- floor and walls ----------
   const PENS = [ // local coordinates, pet kinds
@@ -254,7 +266,7 @@
     const prop = (name, w, h, x, z, col, flip = 1) => { const art = name !== 'bush' && RW.asset('prop_' + name); return art ? billboard(scn, artTex(art), h * art.w / art.h, h, x, RW.heightAt(x, z), z, flip, 0x100a04) : billboard(scn, A.nearest(new THREE.CanvasTexture(A.paint(name === 'hay' ? 36 : 32, name === 'hay' ? 36 : name === 'well' ? 36 : 28, OUT, (T, r, f) => propDraw[name](T, r, f, col)))), w, h, x, RW.heightAt(x, z), z, flip, 0x100a04); };
     prop('well', 2.3, 2.6, HS.x + 7.8, HS.z + 1.5); RW.colliders.push({ x0: HS.x + 6.8, x1: HS.x + 8.8, z0: HS.z + 0.8, z1: HS.z + 1.9 });
     prop('hay', 2.2, 2.2, HS.x - 6.6, HS.z - 1.2); prop('hay', 1.7, 1.7, HS.x - 8.4, HS.z - 0.2); prop('hay', 1.9, 1.9, HS.x + 6.2, HS.z - 2.2);
-    [['white', -4.6, 0.4], ['pink', -2.9, 0.6], ['lavender', 2.9, 0.6], ['yellow', 4.6, 0.4]].forEach(([k, dx, dz]) => prop('bush', 1.8, 1.55, HS.x + dx, HS.z + dz, FLOWER_COLORS[k]));
+    [['white', -4.6, 0.4], ['pink', -2.9, 0.6], ['lavender', 2.9, 0.6], ['yellow', 4.6, 0.4]].forEach(([k, dx, dz]) => bushBoard(scn, k, 1.8, 1.55, HS.x + dx, RW.heightAt(HS.x + dx, HS.z + dz), HS.z + dz, 0x100a04));
 
     // room: floor, walls, lights
     const room = new THREE.Group(); room.position.set(IX, 0, IZ); scn.add(room);
@@ -267,17 +279,17 @@
     for (const x of [-9, 9]) { const l = new THREE.PointLight(0xffc880, 1.1, 30); l.position.set(x, 5, 2); room.add(l); }
 
     // wall decor (flat on the wall) and floor decor
-    for (const [name, x, y] of [['window', -13.5, 1.5], ['window', -7, 1.5], ['clock', -1, 2.3], ['painting', 5, 2.2], ['window', 12, 1.5]]) billboard(room, decor(name), DECOR[name][2], DECOR[name][3], x, y, -9.9, 1, 0, 0);
-    for (const [name, x, z, f] of [['lamp', -16.2, 4.2, 1], ['plant', -16.4, 9.0, 1], ['plant', 3.6, 9.0, 1], ['plant', -3.2, 9.0, -1], ['basket', -9.5, 5.6, 1], ['hay', -14, -2.5, 1], ['hay', -7.5, -2.4, -1], ['barrel', -2.4, 2.0, 1], ['crate', -3.8, 2.2, 1], ['trough', -6.5, 1.6, 1], ['lamp', 17, 4.2, 1]]) billboard(room, decor(name), DECOR[name][2], DECOR[name][3], x, 0, z, f);
-    [['cattail', 8.4, 5.2, 1], ['cattail', 16.6, 7.8, -1], ['cattail', 9.0, 8.8, 1]].forEach(([n, x, z, f]) => billboard(room, decor(n), DECOR[n][2], DECOR[n][3], x, 0, z, f));
-    [['white', 4.0, 4.3], ['pink', 6.3, 7.0], ['lavender', 2.6, 8.4], ['yellow', 17.0, 3.2], ['white', 16.8, 9.2], ['pink', 5.6, 3.9]].forEach(([k, x, z]) => billboard(room, A.nearest(new THREE.CanvasTexture(A.paint(32, 28, OUT, (T, r, f) => propDraw.bush(T, r, f, FLOWER_COLORS[k])))), 1.7, 1.5, x, 0, z, 1));
+    for (const [name, x, y] of [['window', -13.5, 1.5], ['window', -7, 1.5], ['clock', -1, 2.3], ['painting', 5, 2.2], ['window', 12, 1.5]]) decorBoard(room, name, DECOR[name][2], DECOR[name][3], x, y, -9.9, 1, 0);
+    for (const [name, x, z, f] of [['lamp', -16.2, 4.2, 1], ['plant', -16.4, 9.0, 1], ['plant', 3.6, 9.0, 1], ['plant', -3.2, 9.0, -1], ['basket', -9.5, 5.6, 1], ['hay', -14, -2.5, 1], ['hay', -7.5, -2.4, -1], ['barrel', -2.4, 2.0, 1], ['crate', -3.8, 2.2, 1], ['trough', -6.5, 1.6, 1], ['lamp', 17, 4.2, 1]]) decorBoard(room, name, DECOR[name][2], DECOR[name][3], x, 0, z, f);
+    [['cattail', 8.4, 5.2, 1], ['cattail', 16.6, 7.8, -1], ['cattail', 9.0, 8.8, 1]].forEach(([n, x, z, f]) => decorBoard(room, n, DECOR[n][2], DECOR[n][3], x, 0, z, f));
+    [['white', 4.0, 4.3], ['pink', 6.3, 7.0], ['lavender', 2.6, 8.4], ['yellow', 17.0, 3.2], ['white', 16.8, 9.2], ['pink', 5.6, 3.9]].forEach(([k, x, z]) => bushBoard(room, k, 1.7, 1.5, x, 0, z));
     RW.colliders.push({ x0: IX + POND.x - POND.rx - 0.6, x1: IX + POND.x + POND.rx + 0.6, z0: IZ + POND.z - POND.rz - 0.6, z1: IZ + POND.z + POND.rz + 0.6 });
 
     // pens: fence along the front (with a gate in the middle) and both sides, colliders, wandering pets
     for (const p of PENS) {
       const mid = (p.x0 + p.x1) / 2;
-      for (let x = p.x0 + 1.25; x < p.x1; x += 2.5) { const gate = Math.abs(x - mid) < 1.3, ga = gate && RW.asset('decor_gate'); ga ? billboard(room, artTex(ga), 2.5, 2.5 * ga.h / ga.w, x, 0, p.z1, 1) : billboard(room, decor(gate ? 'gate' : 'fence'), 2.5, 0.95, x, 0, p.z1, 1); }
-      for (let z = p.z0 + 1.2; z < p.z1; z += 2.4) { billboard(room, decor('fence'), 2.4, 0.95, p.x0, 0, z, 1); billboard(room, decor('fence'), 2.4, 0.95, p.x1, 0, z, 1); }
+      for (let x = p.x0 + 1.25; x < p.x1; x += 2.5) { const gate = Math.abs(x - mid) < 1.3, ga = gate && RW.asset('decor_gate'); ga ? billboard(room, artTex(ga), 2.5, 2.5 * ga.h / ga.w, x, 0, p.z1, 1) : decorBoard(room, gate ? 'gate' : 'fence', 2.5, 0.95, x, 0, p.z1, 1); }
+      for (let z = p.z0 + 1.2; z < p.z1; z += 2.4) { decorBoard(room, 'fence', 2.4, 0.95, p.x0, 0, z, 1); decorBoard(room, 'fence', 2.4, 0.95, p.x1, 0, z, 1); }
       RW.colliders.push({ x0: IX + p.x0 - 0.3, x1: IX + p.x1 + 0.3, z0: IZ + p.z0 - 0.3, z1: IZ + p.z1 + 0.3 });
       for (const kind of p.kinds) {
         const art = RW.asset('pets_' + kind), cv = !art && canvas(56, 50, petDraw[kind], 2, PET_OUT),
@@ -292,8 +304,8 @@
       RW.colliders.push({ x0: IX + b.x0 - 0.2, x1: IX + b.x1 + 0.2, z0: IZ + b.z0 - 0.2, z1: IZ + b.z1 + 0.2 });
       const [pw, ph] = PLANT[b.plant], staged = !!stageDraw[b.plant];
       for (let i = 0; i < 5; i++) {
-        const cv = canvas(32, 40, staged ? stageDraw[b.plant](i) : plantDraw[b.plant]);
-        const sp = RW.sprite.make(cv, ph, pw / ph, 1); sp.root.position.set(b.x0 + 0.7 + i * 1.4, 0.02, b.z0 + 1.35 + (i % 2) * 0.2); sp.facing = i % 2 ? -1 : 1; room.add(sp.root); plants.push(sp); crops.push({ sp, plant: b.plant, ripe: !staged || i === 4, regrow: 0 });
+        const art = RW.asset(staged ? 'crops_' + b.plant + '_' + i : 'crops_' + b.plant); // painted crop if it exists
+        const sp = art ? RW.sprite.make(art.u, Math.min(ph, pw * art.h / art.w), art.w / art.h, 1, true) : RW.sprite.make(canvas(32, 40, staged ? stageDraw[b.plant](i) : plantDraw[b.plant]), ph, pw / ph, 1); sp.root.position.set(b.x0 + 0.7 + i * 1.4, 0.02, b.z0 + 1.35 + (i % 2) * 0.2); sp.facing = i % 2 ? -1 : 1; room.add(sp.root); plants.push(sp); crops.push({ sp, plant: b.plant, ripe: !staged || i === 4, regrow: 0 });
       }
     }
     fadeEl = document.getElementById('fade'); roomGrp = room;

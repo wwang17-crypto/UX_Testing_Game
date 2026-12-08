@@ -43,7 +43,9 @@ FILES.forEach(([name, url]) => { const im = new Image(); im.onload = () => {
 </script></body></html>"""
 
 def main():
-    files = sorted(p for p in ASSETS.iterdir() if p.suffix.lower() in EXT and p.stem.lower() != 'hero_hunter')
+    # not used by the game yet (ground is one painted map; hero poses are not wired): kept in assets/, left out of the build
+    SKIP = ('hero_', 'ground_')
+    files = sorted(p for p in ASSETS.iterdir() if p.suffix.lower() in EXT and not p.stem.lower().startswith(SKIP))
     if not files:
         print('no images found in', ASSETS); return 1
     chrome = next((c for c in CHROMES if os.path.exists(c)), None)

@@ -43,3 +43,12 @@ RW.sprite = (function () {
 })();
 // art from assets_data.js (built by tools/build_assets.py): { u: data URL, w, h } or null when that image has not been made yet
 RW.asset = name => (RW.ASSET_URLS && RW.ASSET_URLS[name]) || null;
+// texture for a painted asset (smooth filtering), or null when it has not been made yet
+RW.artTex = (name, repeat) => {
+  const a = RW.asset(name); if (!a) return null;
+  const t = new THREE.TextureLoader().load(a.u); t.encoding = THREE.sRGBEncoding; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+};
+// inline icon for HUD / menus: the painted icon_<key> if it exists, else the emoji
+RW.iconHtml = (key, emoji) => { const a = RW.asset('icon_' + key); return a ? '<img class="emo" src="' + a.u + '" alt="' + emoji + '">' : emoji; };

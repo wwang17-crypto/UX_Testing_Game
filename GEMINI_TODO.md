@@ -1,5 +1,9 @@
 # 還缺的素材清單 + Gemini 提示詞
 
+> **2026-12-08 更新：** 清單上的素材已全部用 `tools/gemini_gen.py` 透過 Gemini API 生成並放進 `assets/`。
+> 尚未接進遊戲的只有：地面無縫貼圖 `ground_*`（地面目前是程式畫的整張地圖）、主角動作 `hero_attack` / `hero_dead`。
+> 要重做某張：`python3 tools/gemini_gen.py <檔名> --redo`，再跑 `python3 tools/build_assets.py`。
+
 > 對照 `ASSET_LIST.md` 與 `assets/` 資料夾整理（2026-12-08）。
 > 已完成 29 張：主角、商人、怪物 15、寵物 8、小屋外觀、水井、乾草、柵欄門。
 

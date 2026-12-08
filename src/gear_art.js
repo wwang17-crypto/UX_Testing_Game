@@ -83,6 +83,7 @@
   };
   const iconCache = {};
   function icon(id, slot) {
+    const art = RW.asset('icon_' + id); if (art) return art.u;
     return iconCache[id] || (iconCache[id] = RW.art.paint(24, 24, OUT, T => iconDraw[slot](T, id, COL[id]), 1).toDataURL());
   }
 

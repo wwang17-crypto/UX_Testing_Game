@@ -18,7 +18,7 @@
       const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d');
       g.fillStyle = '#7a4a08'; g.fillRect(1, 0, 6, 8); g.fillRect(0, 1, 8, 6);
       g.fillStyle = '#f0b820'; g.fillRect(1, 1, 6, 6); g.fillStyle = '#ffe870'; g.fillRect(2, 1, 3, 1); g.fillRect(1, 2, 1, 3); g.fillStyle = '#c88810'; g.fillRect(3, 3, 2, 3);
-      coinTex = new THREE.CanvasTexture(cv); coinTex.magFilter = coinTex.minFilter = THREE.NearestFilter; coinTex.encoding = THREE.sRGBEncoding;
+      coinTex = RW.artTex('icon_coin'); if (!coinTex) { coinTex = new THREE.CanvasTexture(cv); coinTex.magFilter = coinTex.minFilter = THREE.NearestFilter; coinTex.encoding = THREE.sRGBEncoding; }
       $('btn-stats').onclick = e => { e.target.blur(); R.toggleStats(); };
       this.render();
     },
@@ -123,10 +123,10 @@
       const t = RW.t, n = need(this.lvl);
       $('rpg-lv').textContent = t('lv') + ' ' + this.lvl;
       $('rpg-xp').style.width = (this.xp / n * 100) + '%'; $('rpg-xpn').textContent = this.xp + '/' + n;
-      $('rpg-gold').textContent = '💰 ' + this.gold;
+      $('rpg-gold').innerHTML = RW.iconHtml('coin', '💰') + ' ' + this.gold;
       $('btn-stats').textContent = t('stats') + ' (C)' + (this.pts ? '  ● ' + this.pts : '');
-      $('hotbar').innerHTML = RW.USE_DATA.map((u, i) => '<span class="' + (this.count(u[0]) ? '' : 'empty') + '" title="' + t('it_' + u[0]) + ' (+' + (u[1] > 5000 ? 'MAX' : u[1]) + ')"><kbd>F' + (i + 4) + '</kbd>' + RW.USE_ICON[u[0]] + ' ' + this.count(u[0]) + '</span>').join('') + SCROLLS.map(([k, ic, key]) => '<span class="' + (this.count(k) ? '' : 'empty') + '" title="' + t('it_' + k) + '"><kbd>' + key + '</kbd>' + ic + ' ' + this.count(k) + '</span>').join('');
-      $('inv').innerHTML = Object.keys(FOOD).filter(k => this.count(k) > 0).map(k => '<span title="' + t('crop_' + k) + '">' + FOOD[k] + ' ' + this.count(k) + '</span>').join('');
+      $('hotbar').innerHTML = RW.USE_DATA.map((u, i) => '<span class="' + (this.count(u[0]) ? '' : 'empty') + '" title="' + t('it_' + u[0]) + ' (+' + (u[1] > 5000 ? 'MAX' : u[1]) + ')"><kbd>F' + (i + 4) + '</kbd>' + RW.iconHtml(u[0], RW.USE_ICON[u[0]]) + ' ' + this.count(u[0]) + '</span>').join('') + SCROLLS.map(([k, ic, key]) => '<span class="' + (this.count(k) ? '' : 'empty') + '" title="' + t('it_' + k) + '"><kbd>' + key + '</kbd>' + RW.iconHtml(k, ic) + ' ' + this.count(k) + '</span>').join('');
+      $('inv').innerHTML = Object.keys(FOOD).filter(k => this.count(k) > 0).map(k => '<span title="' + t('crop_' + k) + '">' + RW.iconHtml(k, FOOD[k]) + ' ' + this.count(k) + '</span>').join('');
       if (!statsOpen) return;
       const rows = [['str', Math.round(this.stats.str * K.strDmg * 100)], ['vit', this.stats.vit * K.vitHp], ['agi', Math.round(this.stats.agi * K.agiSpeed * 100)]];
       $('stats-body').innerHTML = '<div class="srow"><b>' + t('lv') + ' ' + this.lvl + '</b><span>' + t('points') + ': <b>' + this.pts + '</b></span></div>' +

@@ -1,0 +1,191 @@
+"""Generate the missing game art with the Gemini API and save it into assets/.
+Every request sends hero_hunter.png + pets_cat.jfif as the style reference, one image per asset.
+Existing files are skipped, so it can be stopped and resumed.
+
+Key:    put your Gemini API key in ~/.config/gemini/api_key  (or set GEMINI_API_KEY)
+Usage:  python3 tools/gemini_gen.py --list                 show the batches and what is still missing
+        python3 tools/gemini_gen.py pets                   generate one batch
+        python3 tools/gemini_gen.py crops_wheat_0 icon_w1  generate specific assets
+        python3 tools/gemini_gen.py all                    everything still missing
+Options: --model NAME   force a model (default: the newest image model the key can use)
+         --redo         regenerate even if the file already exists
+Then run tools/build_assets.py so the game picks the new art up."""
+import base64, json, os, pathlib, sys, time, urllib.request, urllib.error
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ASSETS = ROOT / 'assets'
+API = 'https://generativelanguage.googleapis.com/v1beta'
+REFS = ['hero_hunter.png', 'pets_cat.jfif']
+
+STYLE = ('Use the attached images as the exact style reference; they are sprites from the same game. '
+         'Chibi anime pixel-art, crisp 1-2px dark brown outline, flat cel shading with 3-4 tone ramps, '
+         'hard-edged pixel clusters (no soft airbrush, no painterly gradients), warm saturated palette, '
+         'light from the top-left, 3/4 view. ')
+SPRITE = (' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, '
+          'no gradient, no ground shadow, no text, no watermark, no border. Do not use any green close to #00FF00 inside the object.')
+TILE = (' This is a seamless tileable top-down texture that fills the whole square image edge to edge; '
+        'the left/right and top/bottom edges must wrap perfectly. No objects, no border, no text, no green screen.')
+SOIL = ' The plant stands on a small mound of tilled brown soil at the bottom; keep the soil mound the same size in every crop image.'
+ICON = (' Inventory icon: a single item centered, front view (weapons slightly diagonal), bold readable silhouette even at 64px. '
+        'Ancient Chinese wuxia fantasy item. ')
+
+def tier(i, n):  # cheap items plain, expensive items ornate
+    f = (i - 1) / max(1, n - 1)
+    if f < 0.34: return 'Low tier: plain wood, cloth or iron, simple.'
+    if f < 0.67: return 'Mid tier: bronze, silk or jade, some decoration.'
+    return 'High tier: ornate, gold trim, glowing gems, dragon or phoenix engravings, soft magical glow.'
+
+JOBS = {}  # name -> (batch, prompt, aspect ratio)
+def add(batch, name, prompt, ar='1:1'): JOBS[name] = (batch, prompt, ar)
+
+# 1 pets
+add('pets', 'pets_hedgehog', 'A cute chibi hedgehog pet facing right, big head, blush cheeks, a small pink flower on top of its spines.' + SPRITE, '5:4')
+
+# 2 crops
+stages = {'wheat': ['seeds just planted in the soil', 'a tiny green sprout', 'green grass-like blades', 'tall stalks with green ears', 'ripe golden wheat ears'],
+          'carrot': ['seeds just planted in the soil', 'a tiny green sprout', 'a small leafy tuft', 'a bushy leafy top', 'a ripe carrot with its orange top showing above the soil'],
+          'corn': ['seeds just planted in the soil', 'a tiny green sprout', 'a young corn stalk', 'a tall corn stalk with a tassel', 'a ripe corn plant with yellow cobs']}
+EMPTY = ('A freshly planted farm plot: ONLY a small mound of tilled brown soil with a few tiny seeds and a small dimple on top. '
+         'NO plant, NO sprout, NO leaves, NO stalk, nothing growing yet.')
+for crop, ss in stages.items():
+    for i, s in enumerate(ss):
+        add('crops', 'crops_%s_%d' % (crop, i), (EMPTY if i == 0 else '%s plant, growth stage %d of 5: %s.' % (crop.capitalize(), i + 1, s)) + SOIL + SPRITE, '4:5')
+for name, desc in [('cabbage', 'a ripe round green cabbage'), ('tomato', 'a ripe tomato plant tied to a wooden stake with several red tomatoes'),
+                   ('strawberry', 'a ripe strawberry plant with white flowers and red strawberries'), ('melon', 'a ripe striped watermelon on its vine with leaves')]:
+    add('crops', 'crops_' + name, desc.capitalize() + '.' + SOIL + SPRITE, '4:5')
+add('crops', 'crops_apple', 'A small apple tree with red apples, taller than a crop plant.' + SOIL + SPRITE, '4:5')
+
+# 3 props / indoor decor
+for c in ['white', 'pink', 'lavender', 'yellow']:
+    add('props', 'prop_bush_' + c, 'A round flowering garden bush covered in %s flowers. Same round shape for every color variant.' % c + SPRITE, '5:4')
+for n, d, ar in [('window', 'a cozy cottage window with a wooden frame, open shutters and a flower box below, front view', '1:1'),
+                 ('painting', 'a small framed landscape painting, front view', '5:4'), ('clock', 'a wooden pendulum wall clock, front view', '2:3'),
+                 ('plant', 'a leafy houseplant in a terracotta pot', '3:4'), ('lamp', 'a warm glowing oil lantern on a small wooden stand', '2:3'),
+                 ('hay', 'a small square hay bale', '5:4'), ('barrel', 'a wooden barrel with iron hoops', '3:4'), ('crate', 'a wooden storage crate', '1:1'),
+                 ('trough', 'a long wooden water trough filled with water', '16:9'), ('basket', 'a woven basket with a tiny cute bunny peeking out', '5:4'),
+                 ('fence', 'one section of wooden picket fence, front view, about 2.5 times wider than tall', '21:9'), ('cattail', 'a clump of cattail reeds', '3:4')]:
+    add('props', 'decor_' + n, d[0].upper() + d[1:] + '.' + SPRITE, ar)
+
+# 4 icons
+GEAR = {'w': ('weapon (sword)', ['wooden training sword', 'iron sword', 'long sword', 'azure-edged jian sword', 'black-iron heavy sword', 'Longquan sword',
+                                 'seven-star sword with seven glowing dots on the blade', 'coiled-dragon sword', 'taiji sword with a yin-yang guard', 'flawless white jade-light sword']),
+        'h': ('headwear', ['cloth headband', 'leather cap', 'silver hairpin', 'Taoist priest hat', 'phoenix feather hair ornament', 'purple-gold crown',
+                           'celestial silk ribbon headband', 'soaring warrior crown']),
+        'b': ('body armor / robe', ['plain cloth robe', 'rattan armor', 'iron chainmail shirt', 'black night-stalker suit', 'bronze armor', 'Taoist priest robe',
+                                    'refined steel battle armor', 'gold-thread robe', 'celestial silkworm robe', 'azure dragon armor']),
+        'c': ('cape / shoulder piece', ['simple cape', 'shoulder guards', 'samurai cape', 'iridescent feather mantle', 'chest protector mirror', 'Buddhist kasaya',
+                                        'tiger-stripe cape', 'dragon-pattern cape', 'holy spirit cape']),
+        'f': ('footwear', ['straw sandals', 'cloth boots', 'iron greaves shoes', 'deerskin boots', 'swift wind boots', 'tiger-skin boots', 'dragon-scale boots',
+                           'cloud-stepping boots', 'phantom boots']),
+        'a': ('accessory', ['fragrant sachet', 'bamboo flute', 'leather wrist guard', 'prayer beads', 'jade bracelet', 'bagua mirror', 'universe mirror',
+                            'leopard-fang bracelet', 'longevity gourd', 'golden vajra pearl'])}
+for slot, (kind, items) in GEAR.items():
+    for i, it in enumerate(items, 1):
+        add('icons', 'icon_%s%d' % (slot, i), ICON + '%s: %s. %s' % (kind.capitalize(), it, tier(i, len(items))) + SPRITE)
+for i, it in enumerate(['candied fruit in a small paper wrap', 'a jar of golden wound ointment', 'a ginseng root', 'a snow lotus seed pod', 'a glowing red revival pill in an open box'], 1):
+    add('icons', 'icon_u%d' % i, ICON + 'Healing item: %s.' % it + SPRITE)
+add('icons', 'icon_home', ICON + 'A rolled magic scroll with a blue wax seal stamped with a little house symbol (teleport home scroll).' + SPRITE)
+add('icons', 'icon_blink', ICON + 'A rolled magic scroll with a purple wax seal stamped with a lightning symbol (blink teleport scroll).' + SPRITE)
+add('icons', 'icon_coin', ICON + 'A round shiny gold coin, front view, ancient Chinese style with a square hole in the middle.' + SPRITE)
+for n, d in [('wheat', 'a tied bundle of golden wheat'), ('carrot', 'a carrot with leaves'), ('corn', 'an ear of corn with husk'), ('cabbage', 'a green cabbage'),
+             ('tomato', 'a red tomato'), ('strawberry', 'a red strawberry'), ('melon', 'half a watermelon'), ('apple', 'a red apple with a leaf')]:
+    add('icons', 'icon_' + n, ICON + 'Harvested crop: %s.' % d + SPRITE)
+
+# 5 terrain
+for n, d in [('grass', 'lush green grass'), ('flowers', 'green grass dotted with small colorful flowers'), ('path', 'packed brown dirt path'),
+             ('cobble', 'rounded cobblestones'), ('sand', 'fine warm sand'), ('mud', 'dark wet sticky mud with puddles, clearly different from dirt'),
+             ('gravel', 'coarse grey gravel and pebbles, clearly bumpy'), ('water', 'shallow clear water with small ripples')]:
+    add('terrain', 'ground_' + n, 'Ground texture: %s.' % d + TILE)
+add('terrain', 'cliff_rock', 'Rock cliff wall texture seen from the side: layered brown-grey stone.' + TILE)
+for v, d in [('green', 'green leaves'), ('autumn', 'orange and red autumn leaves'), ('teal', 'teal crystal-tinted leaves'), ('stone', 'grey petrified stone leaves and trunk')]:
+    add('terrain', 'tree_' + v, 'A round fantasy tree with %s. Same tree shape for every variant.' % d + SPRITE, '4:5')
+    add('terrain', 'bush_' + v, 'A round low bush with %s. Same bush shape for every variant.' % d + SPRITE, '5:4')
+add('terrain', 'rock_0', 'A mossy boulder.' + SPRITE, '3:2')
+add('terrain', 'rock_1', 'A small cluster of rocks.' + SPRITE, '3:2')
+add('terrain', 'tuft_0', 'A small tuft of grass.' + SPRITE, '5:4')
+add('terrain', 'tuft_1', 'A small tuft of grass with tiny flowers.' + SPRITE, '5:4')
+add('terrain', 'fence_wood', 'One section of rustic log fence, front view, wider than tall.' + SPRITE, '21:9')
+add('terrain', 'crystal', 'A tall glowing cyan rift crystal growing out of a rock.' + SPRITE, '2:3')
+
+# 6 optional poses
+add('poses', 'hero_attack', 'The SAME boy as the first attached image (identical hair, outfit, red cape and colors), mid sword swing forward, facing right.' + SPRITE, '1:1')
+add('poses', 'hero_dead', 'The SAME boy as the first attached image (identical outfit and colors), lying knocked out on his back, eyes drawn as X, facing right.' + SPRITE, '3:2')
+
+
+def key():
+    k = os.environ.get('GEMINI_API_KEY')
+    p = pathlib.Path.home() / '.config' / 'gemini' / 'api_key'
+    if not k and p.exists(): k = p.read_text().strip()
+    if not k: sys.exit('No API key: save it to %s (or set GEMINI_API_KEY)' % p)
+    return k
+
+def call(url, body=None, k=None):
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers={'Content-Type': 'application/json', 'x-goog-api-key': k})
+    with urllib.request.urlopen(req, timeout=180) as r: return json.load(r)
+
+def pick_model(k):
+    ms = call(API + '/models?pageSize=1000', k=k).get('models', [])
+    ms = [m['name'].split('/')[-1] for m in ms if 'image' in m['name'] and 'generateContent' in m.get('supportedGenerationMethods', []) and 'imagen' not in m['name']]
+    if not ms: sys.exit('This key has no Gemini image model available')
+    rank = lambda n: ('preview' not in n, 'lite' not in n, 'flash' in n, n)  # stable, not lite, flash (cheaper), newest name
+    return sorted(ms, key=rank)[-1], ms
+
+def existing(name):
+    return [p for p in ASSETS.glob(name + '.*') if p.stem == name]
+
+def ref_parts():
+    out = []
+    for f in REFS:
+        p = ASSETS / f
+        out.append({'inline_data': {'mime_type': 'image/png' if p.suffix == '.png' else 'image/jpeg', 'data': base64.b64encode(p.read_bytes()).decode()}})
+    return out
+
+def gen(name, k, model, refs):
+    _, prompt, ar = JOBS[name]
+    body = {'contents': [{'parts': refs + [{'text': STYLE + prompt}]}],
+            'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': ar}}}
+    for attempt in range(4):
+        try:
+            r = call('%s/models/%s:generateContent' % (API, model), body, k)
+            for part in r.get('candidates', [{}])[0].get('content', {}).get('parts', []):
+                d = part.get('inlineData') or part.get('inline_data')
+                if d:
+                    ext = '.png' if 'png' in d.get('mimeType', d.get('mime_type', '')) else '.jpg'
+                    for old in existing(name): old.unlink()
+                    (ASSETS / (name + ext)).write_bytes(base64.b64decode(d['data']))
+                    return name + ext
+            raise RuntimeError('no image in reply: ' + json.dumps(r)[:300])
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()[:400]
+            if e.code in (429, 500, 503) and attempt < 3: time.sleep(20 * (attempt + 1)); continue
+            raise RuntimeError('HTTP %d %s' % (e.code, msg))
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    redo = '--redo' in sys.argv
+    model = sys.argv[sys.argv.index('--model') + 1] if '--model' in sys.argv else None
+    if model in args: args.remove(model)
+    batches = sorted({b for b, _, _ in JOBS.values()})
+    if not args or '--list' in sys.argv:
+        for b in batches:
+            ns = [n for n, j in JOBS.items() if j[0] == b]; miss = [n for n in ns if not existing(n)]
+            print('%-8s %3d total, %3d missing' % (b, len(ns), len(miss)))
+        print(__doc__.split('Usage:')[1]); return
+    names = [n for n, j in JOBS.items() if 'all' in args or j[0] in args or n in args]
+    unknown = [a for a in args if a != 'all' and a not in batches and a not in JOBS]
+    if unknown: sys.exit('unknown: ' + ', '.join(unknown))
+    todo = [n for n in names if redo or not existing(n)]
+    if not todo: print('nothing to do'); return
+    k = key()
+    if not model:
+        model, avail = pick_model(k); print('image models:', ', '.join(avail))
+    print('model:', model, '| generating', len(todo))
+    refs, fails = ref_parts(), []
+    for i, n in enumerate(todo, 1):
+        try: print('[%d/%d] %s' % (i, len(todo), gen(n, k, model, refs)), flush=True)
+        except Exception as e: fails.append(n); print('[%d/%d] %s FAILED: %s' % (i, len(todo), n, e), flush=True)
+    if fails: print('failed:', ' '.join(fails))
+    print('done. next: python3 tools/build_assets.py')
+
+if __name__ == '__main__':
+    main()
