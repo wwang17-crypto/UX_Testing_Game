@@ -124,6 +124,20 @@ add('dungeon', 'prop_ore', 'A pile of ore rocks with a few glowing blue crystals
 add('dungeon', 'prop_boulder', 'A large jagged grey boulder.' + SPRITE, '4:3')
 add('dungeon', 'mobs_foreman_0', 'A big goblin boss, the mine foreman: muscular green goblin wearing a miner hard hat with a head lamp, carrying a huge pickaxe on his shoulder, menacing grin, facing right, standing idle. Same goblin style as a game goblin enemy but larger and tougher.' + SPRITE, '1:1')
 add('dungeon', 'mobs_foreman_0_atk', 'A big muscular green goblin boss, the mine foreman: yellow miner hard hat with a head lamp, iron shoulder pads, leather harness, ragged brown loincloth, in a DRAMATICALLY different attack pose: both arms stretched fully straight UP, the huge pickaxe held high ABOVE his head with the pick head pointing up at the sky, body leaning back, mouth wide open roaring, wide stance, about to smash the ground. The pose must be clearly different from the idle pose at a glance, facing right.' + SPRITE, '1:1')
+# 8 treasures (unique gear found in chests and dropped by monsters) and the chest itself
+TREASURE = ' LEGENDARY unique treasure: ornate, a soft magical glow and a few small sparkles around it, clearly more special than shop gear.'
+for n, d in [('t1', 'Weapon: the goblin foreman\'s huge rock-breaking pickaxe, iron head with glowing orange cracks, wrapped leather handle'),
+             ('t2', 'Weapon: a sword whose blade is a single purple-cyan rift crystal, golden guard'),
+             ('t3', 'Helmet: a dented yellow miner hard hat with a glowing blue crystal head lamp'),
+             ('t4', 'Armour: a chest plate made of translucent blue slime jelly with a glowing core'),
+             ('t5', 'Cloak: a flowing pale green wind cloak with swirling wind patterns and feathers'),
+             ('t6', 'Boots: bone-plated war boots made from skeleton bones, purple ghost flames at the heels'),
+             ('t7', 'Amulet: a heart-shaped red gem amulet on a gold chain, with an afterimage glow'),
+             ('t8', 'Amulet: a small golden apple pendant on a chain, shining')]:
+    add('treasure', 'icon_' + n, ICON + d + '.' + TREASURE + SPRITE)
+add('treasure', 'prop_chest', 'A closed wooden treasure chest with gold metal corners and a lock, 3/4 view.' + SPRITE, '4:3')
+add('treasure', 'prop_chest_open', 'The SAME wooden treasure chest, lid wide open, golden light glowing out of it, 3/4 view.' + SPRITE, '4:3')
+EXTRA_REFS['prop_chest_open'] = ['prop_chest']
 EXTRA_REFS['mobs_foreman_0'] = ['mobs_goblin_0.jfif']
 EXTRA_REFS['mobs_foreman_0_atk'] = ['mobs_goblin_0.jfif']  # the idle image as reference made Gemini copy its pose
 

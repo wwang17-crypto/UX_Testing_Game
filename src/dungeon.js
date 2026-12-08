@@ -76,7 +76,7 @@
   function clearMobs() { for (const g of mobs) if (!g.dead) g.remove(); mobs.length = 0; if (S.boss && !S.boss.dead) S.boss.remove(); S.boss = null; for (const c of carts) scene.remove(c.m); carts.length = 0; for (const m of mines) scene.remove(m.m); mines.length = 0; RW.combat.extra = mobs; }
   function spawnMob(kind, x, z, room) { const g = new RW.Golem(scene, x, z, Math.floor(Math.random() * 3), kind); g.flat = true; g.dungeon = true; g.bounds = roomB(room, 1.2); g.hx = x; g.hz = z; g.sync(); mobs.push(g); return g; }
   function enter(affix) {
-    S.affix = affix || 'none'; S.t = 0; S.hits = 0; S.deaths = 0; S.perfects = 0; S.done = false;
+    RW.treasure.clearDungeon(); S.affix = affix || 'none'; S.t = 0; S.hits = 0; S.deaths = 0; S.perfects = 0; S.done = false;
     RW.rec.log('dungeon_enter', { affix: S.affix, lvl: RW.rpg.lvl, dmgMul: +RW.rpg.dmgMul().toFixed(2) });
     fade(() => { S.active = true; RW.player.dungeon = S; startRoom(0); });
   }
@@ -122,7 +122,7 @@
     }
   }
   function leave(toPortal) {
-    clearMobs(); RW.audio.rumble(0); $('tut').hidden = true; S.active = false; $('bossbar').hidden = true; $('hpulse').style.opacity = 0; fb.OnTelegraph(0);
+    clearMobs(); RW.treasure.clearDungeon(); RW.audio.rumble(0); $('tut').hidden = true; S.active = false; $('bossbar').hidden = true; $('hpulse').style.opacity = 0; fb.OnTelegraph(0);
     const p = RW.player; p.dungeon = null; p.bounds = null; p.camFix = null; light.intensity = 0;
     if (toPortal !== null) { const R = C.RIFT; p.x = R.x; p.z = R.z + 3; p.kx = p.kz = 0; p.inv = 1; p.camSnap(); p.sync(); }
     RW.rec.log('dungeon_leave', { cleared: S.done });
@@ -131,6 +131,7 @@
     if (S.cleared) return; S.cleared = true; RW.rec.log('room_clear', { room: S.room, t: +S.t.toFixed(1) });
     if (S.room === ROOMS.length - 1) return finish();
     S.exitOpen = true; RW.rpg.toast(RW.t('dg_exit')); fb.OnReward(); RW.audio.reward();
+    const c = roomC(S.room); RW.treasure.dungeonChest(c.x + 7, c.z - 3, S.room === 0 ? 't3' : 't7'); // room chest: a treasure the first time, gold after
   }
   function rank() {
     const T = D.rankTime * (S.affix === 'none' ? 1 : 1.15);
@@ -141,6 +142,9 @@
   }
   function finish() {
     S.done = true; const rk = rank(), first = RW.quests.onDungeonClear(rk, S.affix);
+    // boss treasure: the Rockbreaker on the first clear, the Rift Crystal Blade on an S rank (or 1 in 4 later clears)
+    const own = RW.shop.owned, drop = !own.has('t1') ? 't1' : !own.has('t2') && (rk === 'S' || Math.random() < 0.25) ? 't2' : null;
+    if (drop) setTimeout(() => RW.treasure.give(drop, 'boss'), 900);
     const bonus = { S: 120, A: 80, B: 50, C: 30 }[rk]; RW.rpg.gold += bonus; RW.rpg.inv.blink = (RW.rpg.inv.blink || 0) + (rk === 'S' || rk === 'A' ? 1 : 0); RW.rpg.render();
     fb.OnReward(); RW.audio.reward(); RW.audio.rumble(0); $('bossbar').hidden = true; RW.rec.log('dungeon_clear', { rank: rk, t: +S.t.toFixed(1), hits: S.hits, deaths: S.deaths, perfects: S.perfects, affix: S.affix });
     setTimeout(() => {

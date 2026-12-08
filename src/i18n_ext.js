@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter · C: stats · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -30,6 +30,12 @@ Object.assign(RW.I18N.en, {
   perfect: "PERFECT DODGE!",
   tut_dodge: "The foreman is winding up!<br>Feel the rumble / see the red circle → press <kbd>Space</kbd> to roll away<br><small>Roll just before the blow lands for a PERFECT dodge</small>",
   test_noshop: "Test mode: equipment is fixed",
+  eq_btn: "Gear", eq_title: "Equipment", eqtab_weapon: "Weapons", eqtab_armor: "Armour", eqtab_book: "Treasures", unequip: "Remove", eq_empty: "Nothing here yet - buy gear from the merchant or find treasure chests",
+  p_chest: "E / Right-click · Open the treasure chest", chest_gold: "The chest held {n} gold and a bandage", tr_new: "★ TREASURE FOUND ★", tr_equip_now: "Equip now", tr_open_panel: "Press I to open your equipment", tr_dup: "Already owned · +{n} gold",
+  perk_roll: "Dodge roll cooldown -30%", perk_perfectHeal: "Perfect dodge heals 15 HP",
+  it_t1: "Foreman's Rockbreaker", it_t2: "Rift Crystal Blade", it_t3: "Miner's Lamp Helm", it_t4: "Slime Jelly Plate", it_t5: "Gale Cloak", it_t6: "Bonewalker Boots", it_t7: "Heart of Afterimage", it_t8: "Golden Apple Pendant",
+  src_boss: "Goblin Foreman · first clear", src_bossS: "Goblin Foreman · S rank (or 1 in 4 clears)", src_mine0: "Rubble Mine · Mine Entrance chest", src_mine1: "Rubble Mine · Cart Tracks chest",
+  src_skel: "Skeletons · rare drop", src_w1: "A chest just east of the village", src_w2: "A chest in the western marsh", src_w3: "A chest in the eastern rock field",
   boss_name: "Goblin Foreman", stagger: "STAGGERED · ×2 damage",
   dg_room_waves: "Mine Entrance · defeat the goblins", dg_room_carts: "Cart Tracks · watch for carts!", dg_room_boss: "The Foreman's Pit",
   dg_exit: "The way forward is open ↑", dg_summon: "The foreman calls for help!",
@@ -37,7 +43,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入 · C 能力 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入 · C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",
@@ -67,6 +73,12 @@ Object.assign(RW.I18N.zh, {
   perfect: "完美閃避！",
   tut_dodge: "工頭正在蓄力！<br>感覺到震動／看到紅圈 → 按 <kbd>空白鍵</kbd> 翻滾閃開<br><small>在攻擊落下前的瞬間翻滾＝完美閃避</small>",
   test_noshop: "測試模式：裝備固定，無法購買",
+  eq_btn: "裝備", eq_title: "裝備欄", eqtab_weapon: "武器", eqtab_armor: "防具", eqtab_book: "寶物圖鑑", unequip: "卸下", eq_empty: "這裡還是空的——去商人那裡買裝備，或找找寶箱",
+  p_chest: "E／右鍵 · 打開寶箱", chest_gold: "寶箱裡有 {n} 金幣和一個繃帶", tr_new: "★ 獲得寶物 ★", tr_equip_now: "立即裝備", tr_open_panel: "按 I 打開裝備欄", tr_dup: "已經擁有 · +{n} 金幣",
+  perk_roll: "翻滾冷卻 -30%", perk_perfectHeal: "完美閃避回復 15 HP",
+  it_t1: "工頭的破岩鎬", it_t2: "裂隙晶刃", it_t3: "礦工頭燈盔", it_t4: "史萊姆凝膠甲", it_t5: "疾風披風", it_t6: "骸骨戰靴", it_t7: "殘影之心", it_t8: "金蘋果墜飾",
+  src_boss: "哥布林工頭 · 首次通關", src_bossS: "哥布林工頭 · S 評級（或每次通關 1/4 機率）", src_mine0: "碎石礦坑 · 入口房寶箱", src_mine1: "碎石礦坑 · 礦車軌道房寶箱",
+  src_skel: "骷髏 · 稀有掉落", src_w1: "村莊東邊的寶箱", src_w2: "西邊沼澤裡的寶箱", src_w3: "東邊碎石原的寶箱",
   boss_name: "哥布林工頭", stagger: "破防中 · 傷害 ×2",
   dg_room_waves: "礦坑入口 · 擊倒哥布林", dg_room_carts: "礦車軌道 · 小心礦車！", dg_room_boss: "工頭的礦坑",
   dg_exit: "前方的通道開啟了 ↑", dg_summon: "工頭呼叫了幫手！",

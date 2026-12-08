@@ -64,7 +64,7 @@
       if (this.dead || this.frozen || this.rollCd > 0 || this.rollT > 0) return false;
       let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), mz = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0); const l = Math.hypot(mx, mz);
       if (l) { mx /= l; mz /= l; } else { mx = Math.sin(this.aimFace); mz = Math.cos(this.aimFace); }
-      this.rollDx = mx; this.rollDz = mz; this.rollT = D.dur; this.rollCd = D.cd; this.iframe = D.iframe;
+      this.rollDx = mx; this.rollDz = mz; this.rollT = D.dur; this.rollCd = D.cd * (RW.shop.perk('roll') ? 0.7 : 1); this.iframe = D.iframe;
       if (Math.abs(mx) > 0.1) this.sp.facing = mx > 0 ? 1 : -1;
       this.dodgeAt = performance.now() / 1000; this.dodgeFrom = { x: this.x, z: this.z }; this.perfectUsed = false;
       RW.fx.sparks(new THREE.Vector3(this.x, this.y + 0.3, this.z), { x: -mx, z: -mz }, 10);

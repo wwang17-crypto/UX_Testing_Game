@@ -99,6 +99,35 @@
     #dres .btns{justify-content:center}
     #tut{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;background:rgba(18,20,36,.92);border:2px solid var(--gold);border-radius:10px;padding:14px 22px;font-size:18px;line-height:1.6;text-align:center;pointer-events:none;box-shadow:0 0 30px rgba(232,180,90,.4)}
     #tut kbd{font:inherit;font-weight:800;color:#1a1208;background:var(--gold);border-radius:4px;padding:0 8px}
+    #equip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:640px;max-width:96vw;z-index:16;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+    #equip .trc{color:#ffd860;font-weight:700}
+    .eq-body{display:flex;gap:12px;align-items:flex-start}
+    .eq-left{width:230px;flex:none}
+    .eq-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .eq-hero{grid-column:2;grid-row:1;height:118px;justify-self:center;image-rendering:pixelated}
+    .eslot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;min-height:58px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.2);border-radius:6px;font-size:11px}
+    .eslot.big{grid-column:1;grid-row:1;min-height:118px;border-color:var(--gold)}
+    .eslot.tr{border:1px solid #ffd860;box-shadow:0 0 8px rgba(255,216,96,.45) inset}
+    .eslot img{width:40px;height:40px;object-fit:contain}
+    .eslot.big img{width:72px;height:72px}
+    .eslot i{font-style:normal;opacity:.45;margin-top:12px}
+    .eslot span{opacity:.85;line-height:1.2;text-align:center}
+    .eq-tot{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12px}
+    .eq-tot b{color:var(--gold)}
+    .eq-right{flex:1;min-width:0}
+    #equip .sh-tabs{margin-top:0}
+    b.tr{color:#ffd860}
+    .perk{color:#9fe0ff!important;opacity:1!important}
+    .src{opacity:.5!important;font-style:italic}
+    .irow.unk img.ico{filter:brightness(0) opacity(.5)}
+    i.up{font-style:normal;color:#7ae07a} i.dn{font-style:normal;color:#ff7a6a}
+    p.empty{opacity:.6;text-align:center;padding:20px 0}
+    #loot{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:17;display:grid;grid-template-columns:72px auto;gap:4px 12px;align-items:center;background:rgba(30,22,10,.95);border:2px solid #ffd860;border-radius:10px;padding:10px 16px;box-shadow:0 0 30px rgba(255,216,96,.45);min-width:300px;animation:lootin .35s ease-out}
+    #loot>small{grid-column:1/3;color:#ffd860;font-weight:800;font-size:15px;letter-spacing:1px}
+    #loot img{width:72px;height:72px;object-fit:contain}
+    #loot button{grid-column:1/3;justify-self:center}
+    #loot em{grid-column:1/3;text-align:center;font-size:11px;opacity:.6;font-style:normal}
+    @keyframes lootin{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
     #blind{position:fixed;inset:0;pointer-events:none;z-index:3}
     #hpulse{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 120px 40px rgba(200,20,20,.9)}
     #hint{position:fixed;left:12px;bottom:10px;opacity:.6;font-size:12px;z-index:5;pointer-events:none;max-width:60vw}
@@ -132,11 +161,11 @@
     </div>
   </aside>
   <div id="hp"><span data-i18n="hp"></span><div class="bar"><i id="hp-fill"></i></div><b id="hp-num">100</b></div>
-  <div id="rpg"><div class="r1"><b id="rpg-lv"></b><span id="rpg-gold"></span><button id="btn-stats"></button></div><div class="bar"><i id="rpg-xp"></i></div><span id="rpg-xpn"></span></div>
+  <div id="rpg"><div class="r1"><b id="rpg-lv"></b><span id="rpg-gold"></span><span><button id="btn-equip"></button> <button id="btn-stats"></button></span></div><div class="bar"><i id="rpg-xp"></i></div><span id="rpg-xpn"></span></div>
   <aside id="stats" hidden><h3 id="stats-title"></h3><div id="stats-body"></div></aside>
   <aside id="shop" hidden></aside>
   <div id="hotbar"></div><div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
-  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div><div id="tut" hidden></div>
+  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div><div id="tut" hidden></div><aside id="equip" hidden></aside><div id="loot" hidden></div>
   <div id="bossbar" hidden><span data-i18n="boss_name"></span> <span class="st" data-i18n="stagger"></span><div class="bar"><i id="bossfill"></i></div></div>
   <aside id="dres" hidden></aside>
   <div id="fade"></div>
@@ -158,6 +187,7 @@
   <script src="src/rpg.js"></script>
   <script src="src/shop_data.js"></script>
   <script src="src/gear_art.js"></script>
+  <script src="src/treasure.js"></script>
   <script src="src/shop.js"></script>
   <script src="src/house.js"></script>
   <script src="src/monsters.js"></script>

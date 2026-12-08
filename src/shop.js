@@ -4,7 +4,8 @@
   const C = RW.C, $ = id => document.getElementById(id);
   const SLOTS = ['weapon', 'head', 'body', 'cloak', 'feet', 'acc'], STATS = ['atk', 'def', 'agi', 'luck', 'spr'];
   // [id, slot, price, atk, def, agi, luck, spr] -- names live in i18n.js as it_<id>
-  const ITEMS = RW.SHOP_DATA.map(r => ({ id: r[0], slot: r[1], price: r[2], s: { atk: r[3], def: r[4], agi: r[5], luck: r[6], spr: r[7] } }));
+  const ITEMS = RW.SHOP_DATA.map(r => ({ id: r[0], slot: r[1], price: r[2], s: { atk: r[3], def: r[4], agi: r[5], luck: r[6], spr: r[7] } }))
+    .concat(RW.TREASURE_DATA.map(r => ({ id: r[0], slot: r[1], price: 0, tr: true, perk: r[7], s: { atk: r[2], def: r[3], agi: r[4], luck: r[5], spr: r[6] } }))); // treasures: never sold, only found
   const SELL = { wheat: 4, carrot: 5, corn: 6, cabbage: 6, tomato: 7, strawberry: 9, melon: 12, apple: 10 };
   const MX = -6, MZ = 4, REACH = 3.6;
   const owned = new Set(), eq = {};
@@ -28,7 +29,7 @@
   function recompute() {
     const g = { atk: 0, def: 0, agi: 0, luck: 0, spr: 0 };
     for (const sl of SLOTS) if (eq[sl]) { const it = ITEMS.find(i => i.id === eq[sl]); for (const k of STATS) g[k] += it.s[k]; }
-    Object.assign(RW.rpg.gear, g); RW.hero.apply(eq); RW.rpg.render();
+    Object.assign(RW.rpg.gear, g); RW.hero.apply(eq); RW.rpg.render(); RW.treasure && RW.treasure.render();
   }
 
   RW.shop = {
@@ -44,6 +45,10 @@
       });
       addEventListener('keydown', e => { if (e.code === 'Escape' && open) this.toggle(false); });
     },
+    items: ITEMS, owned, eq,
+    perk(k) { return SLOTS.some(sl => eq[sl] && ITEMS.find(i => i.id === eq[sl]).perk === k); },
+    addOwned(id) { owned.add(id); this.render(); },
+    unequip(sl) { delete eq[sl]; recompute(); this.render(); },
     dump() { return { owned: [...owned], eq }; },
     restore(d) {
       if (!d || !Array.isArray(d.owned)) return;
@@ -62,7 +67,7 @@
     // quest reward: own and wear an item for free
     grant(id) { const it = ITEMS.find(i => i.id === id); if (!it) return; owned.add(id); eq[it.slot] = id; recompute(); this.render(); },
     buy(id) {
-      const it = ITEMS.find(i => i.id === id), R = RW.rpg; if (!it || owned.has(id)) return;
+      const it = ITEMS.find(i => i.id === id), R = RW.rpg; if (!it || it.tr || owned.has(id)) return;
       if (RW.MODE === 'test') return R.toast(RW.t('test_noshop'));
       if (R.gold < it.price) return R.toast(RW.t('nogold'));
       R.gold -= it.price; owned.add(id); eq[it.slot] = id; R.toast(RW.t('bought').replace('{n}', name(it))); recompute(); this.render();
@@ -90,10 +95,10 @@
       } else {
         const cur = eq[tab] && ITEMS.find(i => i.id === eq[tab]);
         h += '<div class="irow cur"><img class="hero" src="' + RW.hero.canvas.toDataURL() + '"><small>' + T('equipped') + ': <b>' + (cur ? name(cur) : T('none_eq')) + '</b></small></div>';
-        h += ITEMS.filter(i => i.slot === tab).map(i => {
+        h += ITEMS.filter(i => i.slot === tab && (!i.tr || owned.has(i.id))).map(i => {
           const on = eq[i.slot] === i.id, has = owned.has(i.id);
           const btn = on ? '<button disabled>' + T('equipped') + '</button>' : has ? '<button data-a="equip" data-id="' + i.id + '">' + T('equip') + '</button>' : '<button data-a="buy" data-id="' + i.id + '"' + (R.gold < i.price ? ' class="poor"' : '') + '>💰 ' + i.price + '</button>';
-          return '<div class="irow' + (on ? ' cur' : '') + '"><img class="ico" src="' + RW.gearArt.icon(i.id, i.slot) + '"><div class="nm"><b>' + name(i) + '</b><br><small>' + statsTxt(i.s) + '</small></div>' + btn + '</div>';
+          return '<div class="irow' + (on ? ' cur' : '') + '"><img class="ico" src="' + RW.gearArt.icon(i.id, i.slot) + '"><div class="nm"><b' + (i.tr ? ' class="tr">★ ' : '>') + name(i) + '</b><br><small>' + statsTxt(i.s) + '</small></div>' + btn + '</div>';
         }).join('');
       }
       const old = $('shop').querySelector('.sh-list'), sc = old && lastTab === tab ? old.scrollTop : 0; lastTab = tab;
