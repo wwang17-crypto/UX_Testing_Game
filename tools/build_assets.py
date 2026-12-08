@@ -8,7 +8,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets'
 EXT = {'.png', '.jfif', '.jpg', '.jpeg', '.webp'}
 CHROMES = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
-           r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Microsoft\Edge\Application\msedge.exe']
+           r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
+           '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+           '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
 
 PAGE = """<html><body><pre id="out"></pre><script>
 const FILES = %s, MAXD = {house: 640, npc: 480, icon: 128, ground: 256, floor: 256, wall: 256, cliff: 256, default: 320}, TILE = /^(ground|floor|wall|cliff)_/;
