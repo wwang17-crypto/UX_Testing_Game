@@ -33,7 +33,7 @@
     #dbg-int-bar{background:linear-gradient(90deg,#5aa8f0,#ff6a5a)}
     #dbg .head b{color:var(--gold)}
     .meter{display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:center;margin-top:5px;font-size:12px}
-    #m-resistance{background:#5aa8f0}#m-bump{background:#f0b45a}#m-impact{background:#ff6a5a}
+    #m-resistance{background:#5aa8f0}#m-bump{background:#f0b45a}#m-impact{background:#ff6a5a}#m-telegraph{background:#c07aff}
     #wave{display:block;width:260px;height:108px;margin-top:6px;background:rgba(0,0,0,.35);border-radius:4px}
     .cap{opacity:.55;font-size:11px;margin-top:8px}
     .btns{display:flex;gap:6px;margin-top:10px}
@@ -78,6 +78,27 @@
     .irow button:disabled{opacity:.4;cursor:default}
     #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s;z-index:20}
     #fade.on{opacity:1}
+    #quest{position:fixed;left:12px;top:88px;z-index:5;width:250px;font-size:12px;line-height:1.5;background:rgba(18,20,36,.6);border-left:3px solid var(--gold);border-radius:4px;padding:5px 9px;pointer-events:none;text-shadow:0 1px 2px #000}
+    #quest b{color:var(--gold)}
+    #qarrow{position:fixed;z-index:6;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;color:#ffd040;text-shadow:0 1px 3px #000;font-weight:700}
+    #qarrow i{font-style:normal;font-size:22px;display:block}
+    #qarrow span{font-size:11px}
+    #dlg{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);width:460px;max-width:92vw;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px;line-height:1.6;pointer-events:none}
+    #dlg b{color:var(--gold)}
+    #bossbar{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:420px;max-width:70vw;z-index:6;text-align:center;font-weight:700;color:#ffd9a0;text-shadow:0 1px 3px #000;pointer-events:none}
+    #bossbar .bar{height:12px;border:1px solid #c8a85a;background:rgba(10,10,20,.7);border-radius:3px;margin-top:4px}
+    #bossfill{display:block;height:100%;width:100%;background:linear-gradient(#e05a3a,#902818);transition:width .1s}
+    #bossbar.stagger #bossfill{background:linear-gradient(#ffe070,#c89020)}
+    #bossbar.stagger .st{opacity:1}
+    #bossbar .st{opacity:0;font-size:11px;color:#ffe070}
+    #dres{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;z-index:16;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center}
+    #dres h3{margin:0;color:var(--gold)}
+    #dres .rank{font-size:64px;font-weight:900;line-height:1.1;margin:6px 0}
+    #dres .rS{color:#ffd040}#dres .rA{color:#7ae07a}#dres .rB{color:#6ac0ff}#dres .rC{color:#c0c0c0}
+    #dres .first{color:#ffd040;margin:8px 0 0}
+    #dres .btns{justify-content:center}
+    #blind{position:fixed;inset:0;pointer-events:none;z-index:3}
+    #hpulse{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 120px 40px rgba(200,20,20,.9)}
     #hint{position:fixed;left:12px;bottom:10px;opacity:.6;font-size:12px;z-index:5;pointer-events:none;max-width:60vw}
   </style>
 </head>
@@ -100,10 +121,12 @@
       <div class="meter"><span data-i18n="ch_resistance"></span><div class="bar"><i id="m-resistance"></i></div></div>
       <div class="meter"><span data-i18n="ch_bump"></span><div class="bar"><i id="m-bump"></i></div></div>
       <div class="meter"><span data-i18n="ch_impact"></span><div class="bar"><i id="m-impact"></i></div></div>
+      <div class="meter"><span data-i18n="ch_telegraph"></span><div class="bar"><i id="m-telegraph"></i></div></div>
       <canvas id="wave" width="260" height="108"></canvas>
       <div class="cap" data-i18n="wave"></div>
       <div class="row"><span data-i18n="kills"></span><span id="dbg-kills">0</span></div>
-      <div class="btns"><button id="btn-reset" data-i18n="reset"></button></div>
+      <div class="row"><span data-i18n="mode"></span><span id="dbg-mode"></span></div>
+      <div class="btns"><button id="btn-reset" data-i18n="reset"></button><button id="btn-export" data-i18n="export"></button></div>
     </div>
   </aside>
   <div id="hp"><span data-i18n="hp"></span><div class="bar"><i id="hp-fill"></i></div><b id="hp-num">100</b></div>
@@ -111,12 +134,16 @@
   <aside id="stats" hidden><h3 id="stats-title"></h3><div id="stats-body"></div></aside>
   <aside id="shop" hidden></aside>
   <div id="hotbar"></div><div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
+  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div>
+  <div id="bossbar" hidden><span data-i18n="boss_name"></span> <span class="st" data-i18n="stagger"></span><div class="bar"><i id="bossfill"></i></div></div>
+  <aside id="dres" hidden></aside>
   <div id="fade"></div>
   <div id="hint" data-i18n="hint"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script src="sprites_data.js"></script>
   <script src="i18n.js"></script>
+  <script src="src/i18n_ext.js"></script>
   <script src="assets_data.js"></script>
   <script src="src/config.js"></script>
   <script src="src/art.js"></script>
@@ -132,6 +159,9 @@
   <script src="src/shop.js"></script>
   <script src="src/house.js"></script>
   <script src="src/monsters.js"></script>
+  <script src="src/boss.js"></script>
+  <script src="src/quests.js"></script>
+  <script src="src/dungeon.js"></script>
   <script src="src/player.js"></script>
   <script src="src/combat.js"></script>
   <script src="src/debughud.js"></script>

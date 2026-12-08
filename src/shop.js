@@ -59,8 +59,11 @@
       if (open && !near) this.toggle(false);
       if (near && !open) { RW.rpg.prompt(RW.t('p_shop')); promptOn = true; } else if (promptOn) { RW.rpg.prompt(null); promptOn = false; }
     },
+    // quest reward: own and wear an item for free
+    grant(id) { const it = ITEMS.find(i => i.id === id); if (!it) return; owned.add(id); eq[it.slot] = id; recompute(); this.render(); },
     buy(id) {
       const it = ITEMS.find(i => i.id === id), R = RW.rpg; if (!it || owned.has(id)) return;
+      if (RW.MODE === 'test') return R.toast(RW.t('test_noshop'));
       if (R.gold < it.price) return R.toast(RW.t('nogold'));
       R.gold -= it.price; owned.add(id); eq[it.slot] = id; R.toast(RW.t('bought').replace('{n}', name(it))); recompute(); this.render();
     },

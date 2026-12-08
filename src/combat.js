@@ -28,12 +28,12 @@
         }
       }
       // the sprite leans into the swing
-      p.sp.tilt = this.active ? -0.3 * p.sp.facing * Math.sin(Math.min(1, this.t / S.dur) * Math.PI) : 0;
+      if (p.rollT <= 0 && !p.dead) p.sp.tilt = this.active ? -0.3 * p.sp.facing * Math.sin(Math.min(1, this.t / S.dur) * Math.PI) : 0;
     },
     strike(S) {
       const p = RW.player, fx = Math.sin(p.face), fz = Math.cos(p.face);
       let any = false;
-      for (const g of this.golems) {
+      for (const g of this.extra ? this.golems.concat(this.extra) : this.golems) {
         if (g.dead) continue;
         const dx = g.x - p.x, dz = g.z - p.z, dist = Math.hypot(dx, dz);
         if (dist > C.SWORD.reach + g.radius) continue;

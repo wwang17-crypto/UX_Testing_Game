@@ -54,3 +54,27 @@ RW.C = {
     }
   }
 })();
+
+// ---------- dungeon & quests (DESIGN_DUNGEON_QUEST.md v0.2) ----------
+// URL parameters: ?mode=test  -> research mode (linear, locked stats, scaled boss HP, own save slot)
+//                 ?affix=noise|speed|blind|none -> fixed dungeon modifier (test mode default: none; free mode: random per entry)
+(function () {
+  const q = new URLSearchParams(location.search);
+  RW.MODE = q.get('mode') === 'test' ? 'test' : 'free';
+  RW.AFFIX_PARAM = ['noise', 'speed', 'blind', 'none'].includes(q.get('affix')) ? q.get('affix') : null;
+  RW.ASSIST = q.get('assist') !== '0'; // ?assist=0 turns off the visual stand-in for haptic-only cues (screen-edge pulse)
+})();
+Object.assign(RW.C, {
+  ELDER: { x: 5, z: 4 },
+  RIFT: { x: 70, z: -6, r: 5 },          // quest 3 target; the mine portal stands here
+  DODGE: { dist: 4, dur: 0.3, iframe: 0.4, cd: 1.0, perfect: 0.25, grace: 0.05, breakT: 2, slowmo: 0.35 },
+  DUNGEON: { x: 3000, z: 0, rankTime: 300 },   // rooms are built far outside the map (like the cottage interior)
+  FOREMAN: { hp: 5000, speed: 3.0, height: 3.4, radius: 1.2,
+    swing: { windup: 0.6, reach: 2.8, dmg: 18, cd: 1.4 },
+    slam: { windup: 1.2, radius: 8, waveT: 0.7, dmg: 25, every: 10, stagger: 3 },
+    summonAt: 0.5, staggerMul: 1.5 },
+  CART: { every: 4, speed: 16, dmg: 15, warn: 14 },
+  AFFIX: { speed: { mul: 1.4, windup: 0.6, dmg: 1.5 }, noise: { level: 0.2, freq: 30 }, blind: { fogNear: 2, fogFar: 7, mines: 3, mineR: 2, boomR: 0.9, dmg: 15 } },
+  QUEST_XP: [80, 150, 100, 200]
+});
+RW.C.REWARD.foreman = { gold: 150, xp: 120 };

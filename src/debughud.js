@@ -1,8 +1,8 @@
 /* Debug HUD: zone, current haptic event + intensity, per-channel meters, waveform, kills, reset. */
 RW.hud = (function () {
   const $ = id => document.getElementById(id);
-  const W = 260, ROW = 36, buf = { resistance: [], bump: [], impact: [] };
-  const COLORS = { resistance: '#5aa8f0', bump: '#f0b45a', impact: '#ff6a5a' };
+  const W = 260, ROW = 27, CH = ['resistance', 'bump', 'impact', 'telegraph'], buf = { resistance: [], bump: [], impact: [], telegraph: [] };
+  const COLORS = { resistance: '#5aa8f0', bump: '#f0b45a', impact: '#ff6a5a', telegraph: '#c07aff' };
   let ctx, phase = 0;
 
   function applyLang() {
@@ -20,6 +20,7 @@ RW.hud = (function () {
     $('btn-reset').onclick = e => { e.target.blur(); onReset(); };
     $('btn-lang').onclick = e => { e.target.blur(); RW.setLang(RW.lang === 'en' ? 'zh' : 'en'); applyLang(); };
     $('btn-toggle').onclick = e => { e.target.blur(); toggle(); };
+    $('btn-export').onclick = e => { e.target.blur(); RW.rec.export(); };
     addEventListener('keydown', e => { if (e.code === 'F1') { e.preventDefault(); toggle(); } });
     applyLang();
   }
@@ -29,16 +30,18 @@ RW.hud = (function () {
     $('dbg-int').textContent = display.intensity.toFixed(2);
     $('dbg-int-bar').style.width = (display.intensity * 100) + '%';
     $('dbg-kills').textContent = kills;
-    for (const k of ['resistance', 'bump', 'impact']) $('m-' + k).style.width = (display.levels[k] * 100) + '%';
+    $('dbg-mode').textContent = RW.t('mode_' + RW.MODE) + (RW.dungeon && RW.dungeon.affix ? ' · ' + RW.t('affix_' + RW.dungeon.affix) : '');
+    for (const k of CH) $('m-' + k).style.width = (display.levels[k] * 100) + '%';
     // waveform: one sample per frame per channel
     phase += dt;
     const L = display.levels;
     buf.resistance.push(L.resistance * Math.sin(phase * 2 * Math.PI * 1.5));
     buf.bump.push(L.bump * (Math.random() * 2 - 1));
     buf.impact.push(L.impact * Math.sin(phase * 2 * Math.PI * 9));
-    ctx.clearRect(0, 0, W, ROW * 3);
+    buf.telegraph.push(L.telegraph * Math.sin(phase * 2 * Math.PI * 4));
+    ctx.clearRect(0, 0, W, ROW * 4);
     let r = 0;
-    for (const k of ['resistance', 'bump', 'impact']) {
+    for (const k of CH) {
       const b = buf[k]; if (b.length > W) b.shift();
       ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(0, r * ROW + ROW / 2); ctx.lineTo(W, r * ROW + ROW / 2); ctx.stroke();
       ctx.strokeStyle = COLORS[k]; ctx.lineWidth = 1.5; ctx.beginPath();

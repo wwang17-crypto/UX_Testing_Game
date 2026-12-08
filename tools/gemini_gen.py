@@ -111,6 +111,22 @@ add('terrain', 'crystal', 'A tall glowing cyan rift crystal growing out of a roc
 add('poses', 'hero_attack', 'The SAME boy as the first attached image (identical hair, outfit, red cape and colors), mid sword swing forward, facing right.' + SPRITE, '1:1')
 add('poses', 'hero_dead', 'The SAME boy as the first attached image (identical outfit and colors), lying knocked out on his back, eyes drawn as X, facing right.' + SPRITE, '3:2')
 
+# 7 dungeon MVP (DESIGN_DUNGEON_QUEST.md section 7)
+EXTRA_REFS = {}  # name -> more reference images from assets/ (e.g. the idle pose for an attack pose)
+add('dungeon', 'npc_elder', 'A friendly old village chief: long white beard, wooden walking staff, straw hat, simple cloth robe, facing right.' + SPRITE, '3:4')
+add('dungeon', 'prop_portal', 'A rift portal: a glowing purple tear in space standing between jagged rocks, small crystal shards floating around it.' + SPRITE, '3:4')
+add('dungeon', 'floor_mine', 'Mine floor texture: packed dirt with scattered gravel and small stones, top-down.' + TILE)
+add('dungeon', 'wall_mine', 'Mine cave wall texture: layered brown-grey rock strata seen from the side.' + TILE)
+add('dungeon', 'prop_minecart', 'A rusty iron mine cart full of ore, side view, on small wheels.' + SPRITE, '4:3')
+add('dungeon', 'prop_rail', 'One straight section of mine cart rail track: wooden sleepers with two iron rails, front view slightly from above, much wider than tall.' + SPRITE, '21:9')
+add('dungeon', 'prop_support', 'A mine tunnel wooden support frame: two upright posts and one cross beam, a small oil lantern hanging from the beam, front view.' + SPRITE, '3:4')
+add('dungeon', 'prop_ore', 'A pile of ore rocks with a few glowing blue crystals sticking out.' + SPRITE, '1:1')
+add('dungeon', 'prop_boulder', 'A large jagged grey boulder.' + SPRITE, '4:3')
+add('dungeon', 'mobs_foreman_0', 'A big goblin boss, the mine foreman: muscular green goblin wearing a miner hard hat with a head lamp, carrying a huge pickaxe on his shoulder, menacing grin, facing right, standing idle. Same goblin style as a game goblin enemy but larger and tougher.' + SPRITE, '1:1')
+add('dungeon', 'mobs_foreman_0_atk', 'A big muscular green goblin boss, the mine foreman: yellow miner hard hat with a head lamp, iron shoulder pads, leather harness, ragged brown loincloth, in a DRAMATICALLY different attack pose: both arms stretched fully straight UP, the huge pickaxe held high ABOVE his head with the pick head pointing up at the sky, body leaning back, mouth wide open roaring, wide stance, about to smash the ground. The pose must be clearly different from the idle pose at a glance, facing right.' + SPRITE, '1:1')
+EXTRA_REFS['mobs_foreman_0'] = ['mobs_goblin_0.jfif']
+EXTRA_REFS['mobs_foreman_0_atk'] = ['mobs_goblin_0.jfif']  # the idle image as reference made Gemini copy its pose
+
 
 def key():
     k = os.environ.get('GEMINI_API_KEY')
@@ -142,6 +158,9 @@ def ref_parts():
 
 def gen(name, k, model, refs):
     _, prompt, ar = JOBS[name]
+    for f in EXTRA_REFS.get(name, []):  # a stem (any extension) or a file name in assets/
+        p = ASSETS / f if (ASSETS / f).exists() else existing(f)[0]
+        refs = refs + [{'inline_data': {'mime_type': 'image/png' if p.suffix == '.png' else 'image/jpeg', 'data': base64.b64encode(p.read_bytes()).decode()}}]
     body = {'contents': [{'parts': refs + [{'text': STYLE + prompt}]}],
             'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': ar}}}
     for attempt in range(4):

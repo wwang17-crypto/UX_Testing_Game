@@ -5,7 +5,7 @@
   const SCROLLS = [['home', '📜', 'F9'], ['blink', '🌀', 'F10']]; // dropped by monsters, used with F9 / F10
   const need = l => 40 * l + 10 * l * l;
   let scene, coinTex, toastT = 0, statsOpen = false;
-  const coins = [], KEY = 'rw_save_v1';
+  const coins = [], KEY = RW.MODE === 'test' ? 'rw_save_test' : 'rw_save_v1'; // test mode keeps its own save slot
   let ready = false; // nothing is written until the saved game has been read
 
   const R = RW.rpg = {
@@ -29,11 +29,12 @@
       const gold = Math.round(r.gold * (1 + this.gear.luck * K.luckGold));
       const drops = SCROLLS.filter(([k]) => Math.random() < C.DROP[k] * (g.kind === 'golem' ? C.DROP.golemMul : 1) * (1 + this.gear.luck * K.luckGold));
       for (const [k] of drops) this.inv[k] = (this.inv[k] || 0) + 1;
+      RW.quests && RW.quests.onKill(g.kind);
       this.spawnCoins(g.x, y, g.z, gold); this.addXp(r.xp, '+' + gold + ' 💰' + drops.map(([k, ic]) => '  ' + ic + ' ' + RW.t('it_' + k)).join(''));
     },
     addXp(n, extra) {
       this.xp += n; let up = false;
-      while (this.xp >= need(this.lvl)) { this.xp -= need(this.lvl); this.lvl++; this.pts += K.ptsPerLevel; up = true; }
+      while (this.xp >= need(this.lvl)) { this.xp -= need(this.lvl); this.lvl++; up = true; if (RW.MODE === 'test') { this.stats.str++; this.stats.vit++; this.stats.agi++; } else this.pts += K.ptsPerLevel; } // test mode: locked, identical build for everyone
       if (up) { RW.player.hp = RW.player.maxHp; this.toast(RW.t('levelup').replace('{n}', this.lvl)); }
       else this.toast('+' + n + ' XP' + (extra ? '  ' + extra : ''));
       this.render();
@@ -49,7 +50,8 @@
     home() {
       const p = RW.player; if (p.dead || p.frozen) return;
       if (this.count('home') <= 0) return this.toast(RW.t('no_item').replace('{n}', RW.t('it_home')));
-      if (p.inside || Math.hypot(p.x, p.z) < 6) return this.toast(RW.t('home_already'));
+      if (!p.dungeon && (p.inside || Math.hypot(p.x, p.z) < 6)) return this.toast(RW.t('home_already'));
+      if (p.dungeon) RW.dungeon.leave();
       this.take('home'); p.frozen = true; $('fade').classList.add('on');
       setTimeout(() => { p.x = 0; p.z = 3; p.kx = p.kz = 0; p.inv = 1; p.camSnap(); p.sync(); $('fade').classList.remove('on'); setTimeout(() => { p.frozen = false; }, 250); }, 280);
     },
@@ -75,7 +77,7 @@
     // progress (level, gold, stats, food, gear) survives a page refresh via localStorage
     save() {
       if (!ready) return;
-      try { localStorage.setItem(KEY, JSON.stringify({ lvl: this.lvl, xp: this.xp, gold: this.gold, pts: this.pts, stats: this.stats, inv: this.inv, shop: RW.shop.dump() })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ lvl: this.lvl, xp: this.xp, gold: this.gold, pts: this.pts, stats: this.stats, inv: this.inv, shop: RW.shop.dump(), q: RW.quests && RW.quests.dump() })); } catch (e) {}
     },
     load() {
       try {
@@ -84,7 +86,7 @@
           this.lvl = Math.max(1, n(d.lvl, 1)); this.xp = n(d.xp, 0); this.gold = n(d.gold, 0); this.pts = n(d.pts, 0);
           for (const k in this.stats) this.stats[k] = n(d.stats && d.stats[k], 0);
           for (const k of Object.keys(FOOD).concat(RW.USE_DATA.map(u => u[0]), SCROLLS.map(s => s[0]))) if (d.inv && n(d.inv[k], 0)) this.inv[k] = n(d.inv[k], 0);
-          RW.shop.restore(d.shop);
+          RW.shop.restore(d.shop); RW.quests && RW.quests.restore(d.q);
         }
       } catch (e) {}
       ready = true; RW.player.hp = RW.player.maxHp; this.render();

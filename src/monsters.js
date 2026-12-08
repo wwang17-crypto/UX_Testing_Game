@@ -126,7 +126,7 @@
   RW.mobKinds = {
     bat: kind(48, 32, 1.5, 20, 4.6, 0.9, BAT, batDraw, { fly: true, lift: 1.1, frameFn: t => Math.floor(t * 9) % 4, chase: { aggro: 16, mul: 1.1, reach: 1.1, windup: 0.3, cd: 1.2, dmg: 8, retreat: true } }),
     slime: kind(40, 28, 1.5, 40, 1.7, 1.1, SLIME, slimeDraw),
-    skeleton: kind(40, 56, 2.5, 50, 3.0, 1.0, SKEL, skelDraw),
+    skeleton: kind(40, 56, 2.5, 50, 3.0, 1.0, SKEL, skelDraw, { chase: { aggro: 13, mul: 1, reach: 1.3, windup: 0.5, cd: 1.4, dmg: 15 } }),
     goblin: kind(40, 52, 2.1, 40, 3.6, 0.9, GOB, gobDraw, { chase: { aggro: 14, mul: 1, reach: 1.2, windup: 0.4, cd: 1.3, dmg: 12 } })
   };
 })();

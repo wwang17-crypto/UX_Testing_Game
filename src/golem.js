@@ -111,7 +111,10 @@
       this.sp = art ? RW.sprite.make(art.u, this.hgt, art.w / art.h, 1, true) : RW.sprite.make(atlas, this.hgt, aspect, NF); this.group = this.sp.root;
       scene.add(this.group); this.sync();
     }
-    sync() { this.group.position.set(this.x, RW.heightAt(this.x, this.z), this.z); }
+    // flat: monster lives in a dungeon room (y = 0); bounds: [x0, x1, z0, z1] it may not leave
+    gy() { return this.flat ? 0 : RW.heightAt(this.x, this.z); }
+    sync() { this.group.position.set(this.x, this.gy(), this.z); }
+    clampPos() { const L = RW.C.LIMIT - 1, b = this.bounds || [-L, L, -L, L]; this.x = Math.max(b[0], Math.min(b[1], this.x)); this.z = Math.max(b[2], Math.min(b[3], this.z)); }
     pickTarget() {
       for (let i = 0; i < 12; i++) {
         const a = rnd(0, 6.28), r = rnd(4, G.patrolR), x = this.hx + Math.cos(a) * r, z = this.hz + Math.sin(a) * r;
@@ -129,8 +132,7 @@
       this.t += dt;
       if (this.k && this.k.lift) this.sp.lift = (this.k.lift + Math.sin(this.t * 3 + this.hx) * 0.15) * this.S; // flyers hover; shadow stays on the ground
       if (Math.abs(this.kx) + Math.abs(this.kz) > 0.05) {
-        const nx = this.x + this.kx * dt, nz = this.z + this.kz * dt;
-        if (Math.abs(nx) < RW.C.LIMIT - 1) this.x = nx; if (Math.abs(nz) < RW.C.LIMIT - 1) this.z = nz;
+        this.x += this.kx * dt; this.z += this.kz * dt; this.clampPos();
         const d = Math.exp(-6 * dt); this.kx *= d; this.kz *= d;
       }
       this.sp.state = 'idle';
@@ -154,22 +156,23 @@
       if (Math.abs(pdx) > 0.05) this.sp.facing = pdx > 0 ? 1 : -1;
       if (this.windup > 0) {
         this.windup -= dt;
-        if (this.windup <= 0) { this.cool = ch.cd; if (pd <= ch.reach + 0.7) p.hurt(ch.dmg, pdx / pd, pdz / pd); }
+        if (this.windup <= 0) { this.cool = ch.cd; if (!p.checkPerfect(this.x, this.z, ch.reach + 0.7, this.kind) && pd <= ch.reach + 0.7) p.hurt(ch.dmg, pdx / pd, pdz / pd, this.kind); }
         return true;
       }
       if (pd <= ch.reach && this.cool <= 0) { this.windup = ch.windup; RW.sprite.flash(this.sp, 0xff5020); return true; }
       const s = this.speed * (ch.mul || 1) * dt;
       if (this.cool > 0 && ch.retreat && pd < 4) { this.x -= pdx / pd * s * 0.7; this.z -= pdz / pd * s * 0.7; this.sp.state = 'walk'; }
       else if (pd > ch.reach * 0.7) { this.x += pdx / pd * s; this.z += pdz / pd * s; this.sp.state = 'walk'; }
-      const L = RW.C.LIMIT - 1; this.x = Math.max(-L, Math.min(L, this.x)); this.z = Math.max(-L, Math.min(L, this.z));
+      this.clampPos();
       return true;
     }
     hit(dmg, dx, dz, knock) {
       this.hp -= dmg; this.stun = 0.4; this.windup = 0; RW.sprite.flash(this.sp, 0xffffff);
-      const l = Math.hypot(dx, dz) || 1; this.kx = dx / l * knock * 2.2; this.kz = dz / l * knock * 2.2;
+      const l = Math.hypot(dx, dz) || 1, kr = this.kind === 'golem' ? 0.25 : 1; // golems barely budge (super armour)
+      this.kx = dx / l * knock * 2.2 * kr; this.kz = dz / l * knock * 2.2 * kr;
       return this.hp <= 0;
     }
-    center() { return new THREE.Vector3(this.x, RW.heightAt(this.x, this.z) + this.hgt * 0.5 + (this.sp.lift || 0), this.z); }
+    center() { return new THREE.Vector3(this.x, this.gy() + this.hgt * 0.5 + (this.sp.lift || 0), this.z); }
     shatter() { this.dead = true; const c = this.center(); RW.fx.shatter(c, this.v.hex); RW.fx.shatter(c, this.v.cryHex); this.remove(); }
     remove() { RW.sprite.drop(this.sp); }
   }

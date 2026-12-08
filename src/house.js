@@ -337,7 +337,7 @@
   function interact() {
     if (!near || busy) return; const t = RW.t, K = RW.C.RPG;
     if (near.type === 'crop') {
-      const c = near.o; c.sp.root.visible = false; c.regrow = K.regrow; RW.rpg.addItem(c.plant); RW.rpg.addXp(K.harvestXp, RW.rpg.FOOD[c.plant] + ' ' + t('crop_' + c.plant)); RW.audio.step && RW.audio.step();
+      const c = near.o; c.sp.root.visible = false; c.regrow = K.regrow; RW.rpg.addItem(c.plant); RW.quests && RW.quests.onHarvest(c.plant); RW.rpg.addXp(K.harvestXp, RW.rpg.FOOD[c.plant] + ' ' + t('crop_' + c.plant)); RW.audio.step && RW.audio.step();
     } else {
       const q = near.o, f = pickFood(q); if (!f) return;
       const fav = f === FAV[q.kind], name = t('pet_' + q.kind); RW.rpg.take(f);
@@ -361,7 +361,7 @@
   RW.house = {
     build, interact,
     update(dt) {
-      const p = RW.player; RW.terrain.indoor = p.inside;
+      const p = RW.player; RW.terrain.indoor = p.inside || !!p.dungeon;
       for (const c of crops) if (c.regrow > 0 && (c.regrow -= dt) <= 0) c.sp.root.visible = true;
       for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.t += dt; h.m.position.y += dt * 1.1; h.m.material.opacity = Math.max(0, 1 - h.t / 1.1); if (h.t > 1.1) { roomGrp.remove(h.m); hearts.splice(i, 1); } }
       updatePrompt();
