@@ -107,10 +107,10 @@
     const ang = Math.atan2(sx * innerWidth, sy * innerHeight) * 180 / Math.PI; // clockwise from screen-up
     ar.innerHTML = '<i style="transform:rotate(' + (on ? 180 : ang) + 'deg)">▲</i><span>' + dist + 'm</span>';
   }
-  function dump() { return { stage: st.stage, accepted: st.accepted, prog: st.prog, ready: st.ready, best: st.best, clears: st.clears }; }
+  function dump() { return { stage: st.stage, accepted: st.accepted, prog: st.prog, ready: st.ready, best: st.best, clears: st.clears, tutDodge: !!st.tutDodge }; }
   function restore(d) {
     if (!d) return; const n = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
-    st.stage = Math.min(Q.length, n(d.stage)); st.accepted = !!d.accepted; st.prog = n(d.prog); st.ready = !!d.ready; st.clears = n(d.clears);
+    st.stage = Math.min(Q.length, n(d.stage)); st.accepted = !!d.accepted; st.prog = n(d.prog); st.ready = !!d.ready; st.clears = n(d.clears); st.tutDodge = !!d.tutDodge;
     st.best = {}; if (d.best) for (const k of ['none', 'noise', 'speed', 'blind']) if ('SABC'.includes(d.best[k]) && d.best[k]) st.best[k] = d.best[k];
   }
   RW.quests = { build, update, interact, onKill, onHarvest, onDungeonClear, portalOpen, dump, restore, state: st };

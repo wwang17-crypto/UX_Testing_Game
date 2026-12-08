@@ -31,6 +31,16 @@ RW.audio = (function () {
     shatter() { for (let i = 0; i < 6; i++) setTimeout(() => { noise({ dur: 0.1, type: 'highpass', f: 2500 + Math.random() * 3000, gain: 0.35 }); tone({ f: 1800 + Math.random() * 2500, f2: 600, dur: 0.08, gain: 0.12, type: 'triangle' }); }, i * 35); },
     squelch() { noise({ dur: 0.28, type: 'lowpass', f: 420, f2: 120, q: 3, gain: 0.55 }); },
     gravel() { for (let i = 0; i < 3; i++) setTimeout(() => noise({ dur: 0.05, type: 'highpass', f: 1800 + Math.random() * 2500, gain: 0.22 }), i * 28); },
-    step() { noise({ dur: 0.07, type: 'lowpass', f: 700, gain: 0.12 }); }
+    step() { noise({ dur: 0.07, type: 'lowpass', f: 700, gain: 0.12 }); },
+    dodge() { noise({ dur: 0.18, f: 900, f2: 300, q: 0.7, gain: 0.22 }); },
+    perfect() { tone({ f: 1320, dur: 0.12, gain: 0.18, type: 'triangle' }); setTimeout(() => tone({ f: 1980, dur: 0.22, gain: 0.18, type: 'triangle' }), 70); },
+    slam() { tone({ f: 90, f2: 30, dur: 0.6, gain: 0.55, type: 'sawtooth' }); noise({ dur: 0.5, type: 'lowpass', f: 600, f2: 80, q: 1, gain: 0.6 }); },
+    reward() { [660, 880, 1100].forEach((f, i) => setTimeout(() => tone({ f, dur: 0.18, gain: 0.16, type: 'triangle' }), i * 90)); },
+    // looping low rumble that follows the haptic telegraph level (0 = silent): boss wind-up, cart approaching, mine nearby
+    rumble(level, pitch = 55) {
+      if (!ctx) return;
+      if (!this._rb) { const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 220; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(master); o.start(); this._rb = { o, g }; }
+      const t = ctx.currentTime; this._rb.g.gain.setTargetAtTime(Math.min(1, level) * 0.22, t, 0.04); this._rb.o.frequency.setTargetAtTime(pitch * (1 + level * 0.6), t, 0.05);
+    }
   };
 })();

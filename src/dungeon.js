@@ -88,13 +88,15 @@
     r.exit.material.opacity = 0;
     if (r.kind === 'waves') spawnWave();
     if (r.kind === 'carts') {
-      for (const [dx, dz] of [[-7, -5.6], [6, -5.6], [-3, 0], [8, 4.6]]) spawnMob('skeleton', c.x + dx, c.z + dz, i);
-      lanes(i).forEach((lz, k) => carts.push(makeCart(lz, k ? -1 : 1, k * C.CART.every * 0.5 + 1.5)));
-      if (S.affix === 'blind') placeMines(i);
+      const blind = S.affix === 'blind'; // blind: a pure navigation test - no carts, fewer skeletons, hidden mines
+      for (const [dx, dz] of (blind ? [[-7, -5.6], [8, -5.6]] : [[-7, -5.6], [6, -5.6], [-3, 0], [8, 4.6]])) spawnMob('skeleton', c.x + dx, c.z + dz, i);
+      if (!blind) lanes(i).forEach((lz, k) => carts.push(makeCart(lz, k ? -1 : 1, k * C.CART.every * 0.5 + 1.5)));
+      else placeMines(i);
     }
     if (r.kind === 'boss') {
-      S.boss = new RW.Foreman(scene, c.x, c.z - 3, { bounds: roomB(i, 1.5), affix: S.affix, onSummon: (x, z) => { for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; spawnMob('goblin', x + Math.cos(a) * 3, z + Math.sin(a) * 3, i); } RW.rpg.toast(RW.t('dg_summon')); } });
+      S.boss = new RW.Foreman(scene, c.x, c.z - 3, { bounds: roomB(i, 1.5), affix: S.affix, onSummon: (x, z) => { for (let k = 0; k < 2; k++) { const a = k * Math.PI; spawnMob('goblin', x + Math.cos(a) * 3, z + Math.sin(a) * 3, i); } RW.rpg.toast(RW.t('dg_summon')); } });
       S.boss.onSlam = () => fb.OnShockwave();
+      S.boss.onWindup = () => tutorial();
       RW.combat.extra = mobs.concat(S.boss); $('bossbar').hidden = false;
     } else $('bossbar').hidden = true;
     RW.combat.extra = S.boss ? mobs.concat(S.boss) : mobs;
@@ -120,7 +122,7 @@
     }
   }
   function leave(toPortal) {
-    clearMobs(); S.active = false; $('bossbar').hidden = true; $('hpulse').style.opacity = 0; fb.OnTelegraph(0);
+    clearMobs(); RW.audio.rumble(0); $('tut').hidden = true; S.active = false; $('bossbar').hidden = true; $('hpulse').style.opacity = 0; fb.OnTelegraph(0);
     const p = RW.player; p.dungeon = null; p.bounds = null; p.camFix = null; light.intensity = 0;
     if (toPortal !== null) { const R = C.RIFT; p.x = R.x; p.z = R.z + 3; p.kx = p.kz = 0; p.inv = 1; p.camSnap(); p.sync(); }
     RW.rec.log('dungeon_leave', { cleared: S.done });
@@ -128,7 +130,7 @@
   function roomCleared() {
     if (S.cleared) return; S.cleared = true; RW.rec.log('room_clear', { room: S.room, t: +S.t.toFixed(1) });
     if (S.room === ROOMS.length - 1) return finish();
-    S.exitOpen = true; RW.rpg.toast(RW.t('dg_exit')); fb.OnReward();
+    S.exitOpen = true; RW.rpg.toast(RW.t('dg_exit')); fb.OnReward(); RW.audio.reward();
   }
   function rank() {
     const T = D.rankTime * (S.affix === 'none' ? 1 : 1.15);
@@ -140,7 +142,7 @@
   function finish() {
     S.done = true; const rk = rank(), first = RW.quests.onDungeonClear(rk, S.affix);
     const bonus = { S: 120, A: 80, B: 50, C: 30 }[rk]; RW.rpg.gold += bonus; RW.rpg.inv.blink = (RW.rpg.inv.blink || 0) + (rk === 'S' || rk === 'A' ? 1 : 0); RW.rpg.render();
-    fb.OnReward(); $('bossbar').hidden = true; RW.rec.log('dungeon_clear', { rank: rk, t: +S.t.toFixed(1), hits: S.hits, deaths: S.deaths, perfects: S.perfects, affix: S.affix });
+    fb.OnReward(); RW.audio.reward(); RW.audio.rumble(0); $('bossbar').hidden = true; RW.rec.log('dungeon_clear', { rank: rk, t: +S.t.toFixed(1), hits: S.hits, deaths: S.deaths, perfects: S.perfects, affix: S.affix });
     setTimeout(() => {
       const T = RW.t, mm = Math.floor(S.t / 60), ss = String(Math.floor(S.t % 60)).padStart(2, '0');
       $('dres').innerHTML = '<h3>' + T('dg_clear') + '</h3><div class="rank r' + rk + '">' + rk + '</div>' +
@@ -194,8 +196,9 @@
       if (d < B.boomR) { m.live = false; scene.remove(m.m); RW.fx.sparks(new THREE.Vector3(m.x, 0.4, m.z), { x: 0, z: 0 }, 40); RW.audio.shatter(); p.hurt(B.dmg, 0, 1, 'mine'); RW.rec.log('mine', {}); }
     }
     const period = pulse > 0 ? 0.6 - 0.48 * pulse : 1; $('hpulse').style.opacity = pulse > 0 && RW.ASSIST ? (0.2 + 0.6 * pulse) * (0.5 + 0.5 * Math.cos(performance.now() / 1000 / period * Math.PI * 2)) : 0;
-    fb.OnTelegraph(tg, tgSrc || 'boss');
-    fb.TickDungeonFloor(keysMoving, dt, S.affix === 'noise' ? C.AFFIX.noise : null);
+    fb.OnTelegraph(tg, tgSrc || 'boss'); RW.audio.rumble(tg, tgSrc === 'cart' ? 70 : tgSrc === 'trap' ? 110 : 45);
+    // haptic priority: while a warning plays, the faint floor texture is muted so it cannot mask the telegraph (the noise affix stays on purpose)
+    fb.TickDungeonFloor(keysMoving && tg < 0.05, dt, S.affix === 'noise' ? C.AFFIX.noise : null);
     // exit
     r.exit.material.opacity = S.exitOpen ? 0.45 + 0.25 * Math.sin(performance.now() / 200) : 0;
     if (S.exitOpen && !p.frozen && Math.abs(p.x - c.x) < 1.6 && p.z < c.z - r.hd + 1.6) { S.exitOpen = false; fade(() => startRoom(S.room + 1)); }
@@ -219,6 +222,12 @@
     if (S.active || p.inside || Math.hypot(p.x - C.RIFT.x, p.z - C.RIFT.z) >= C.RIFT.r || !portal.visible) return false;
     if (!unlocked()) { RW.rpg.toast(RW.t('p_portal_locked')); return true; }
     enter(pendingAffix || rollAffix()); pendingAffix = null; return true;
+  }
+  // first boss wind-up ever: freeze-frame tutorial for the dodge roll (once per save)
+  function tutorial() {
+    if (RW.quests.state.tutDodge) return; RW.quests.state.tutDodge = true; RW.rpg.save();
+    RW.slowmo = 2.2; $('tut').innerHTML = RW.t('tut_dodge'); $('tut').hidden = false; RW.rec.log('tutorial', { id: 'dodge' });
+    setTimeout(() => { $('tut').hidden = true; }, 3200);
   }
   // death inside: restart the current room (checkpoint)
   function onRespawn() { if (!S.active) return; S.deaths++; RW.rec.log('death', { room: S.room }); startRoom(S.room); }

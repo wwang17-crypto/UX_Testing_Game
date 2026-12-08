@@ -67,10 +67,10 @@ RW.C = {
 Object.assign(RW.C, {
   ELDER: { x: 5, z: 4 },
   RIFT: { x: 70, z: -6, r: 5 },          // quest 3 target; the mine portal stands here
-  DODGE: { dist: 4, dur: 0.3, iframe: 0.4, cd: 1.0, perfect: 0.25, grace: 0.05, breakT: 2, slowmo: 0.35 },
+  DODGE: { dist: 4, dur: 0.3, iframe: 0.4, cd: 1.0, perfect: 0.2, grace: 0.05, breakT: 2, slowmo: 0.35 },
   DUNGEON: { x: 3000, z: 0, rankTime: 300 },   // rooms are built far outside the map (like the cottage interior)
   FOREMAN: { hp: 5000, speed: 3.0, height: 3.4, radius: 1.2,
-    swing: { windup: 0.6, reach: 2.8, dmg: 18, cd: 1.4 },
+    swing: { windup: 0.8, reach: 2.8, dmg: 18, cd: 1.4 },
     slam: { windup: 1.2, radius: 8, waveT: 0.7, dmg: 25, every: 10, stagger: 3 },
     summonAt: 0.5, staggerMul: 1.5 },
   CART: { every: 4, speed: 16, dmg: 15, warn: 14 },

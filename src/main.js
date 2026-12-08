@@ -19,8 +19,8 @@
   RW.combat.fb = fb; RW.combat.golems = golems; RW.combat.onKill = g => { kills++; RW.rpg.onKill(g); if (!g.dungeon) respawnQ.push({ t: C.RESPAWN, kind: g.kind }); };
   let hurtShake = 0;
   RW.player.onHurt = (dmg, dir) => { fb.OnPlayerHurt({ dmg, dir }); RW.audio.hurt(); hurtShake = 0.25; RW.dungeon.onHurt(); };
-  RW.player.onDodge = () => fb.OnDodge();
-  RW.player.onPerfect = src => { fb.OnPerfectDodge(); RW.slowmo = C.DODGE.slowmo; RW.rpg.toast(RW.t('perfect')); RW.dungeon.onPerfect(src); RW.fx.sparks(new THREE.Vector3(RW.player.x, RW.player.y + 1, RW.player.z), { x: 0, z: 0 }, 30); };
+  RW.player.onDodge = () => { fb.OnDodge(); RW.audio.dodge(); };
+  RW.player.onPerfect = src => { fb.OnPerfectDodge(); RW.audio.perfect(); RW.slowmo = C.DODGE.slowmo; RW.rpg.toast(RW.t('perfect')); RW.dungeon.onPerfect(src); RW.fx.sparks(new THREE.Vector3(RW.player.x, RW.player.y + 1, RW.player.z), { x: 0, z: 0 }, 30); };
   RW.slowmo = 0; RW.slamShake = 0;
 
   // falling leaves around the player (same ambience as the town)
@@ -79,7 +79,7 @@
   function loop() {
     requestAnimationFrame(loop);
     const rdt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
-    if (RW.slowmo > 0) RW.slowmo -= rdt; const dt = RW.slowmo > 0 ? rdt * 0.35 : rdt; // perfect dodge: brief slow motion
+    if (RW.slowmo > 0) RW.slowmo -= rdt; const dt = RW.slowmo > 0 ? rdt * (RW.slowmo > 1 ? 0.08 : 0.35) : rdt; // perfect dodge: brief slow motion; tutorial: near freeze
     const stopped = RW.combat.hitstop > 0; // hit-stop freezes the world, not the renderer
     if (stopped) RW.combat.hitstop -= dt;
     const wdt = stopped ? 0 : dt, p = RW.player;

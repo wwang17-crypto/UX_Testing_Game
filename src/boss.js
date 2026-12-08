@@ -25,12 +25,19 @@
       this.disc.rotation.x = -Math.PI / 2; this.disc.position.y = 0.05; scene.add(this.disc);
       this.ring = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 64), new THREE.MeshBasicMaterial({ color: 0xffb050, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
       this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.08; scene.add(this.ring);
+      // visual warning while winding up (stand-in for the haptic telegraph): a red "!" overhead
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
+      g.font = 'bold 56px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#2a0808'; g.strokeText('!', 32, 34); g.fillStyle = '#ff3a2a'; g.fillText('!', 32, 34);
+      this.warn = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false })); this.warn.scale.set(1.2, 1.2, 1); this.warn.visible = false; scene.add(this.warn);
       this.sync();
     }
     get stagger() { return this.staggerT > 0 || this.breakT > 0; }
     pose(atk) { this.spAtk.root.visible = atk; this.spIdle.root.visible = !atk; this.sp = atk ? this.spAtk : this.spIdle; }
     face(dx) { if (Math.abs(dx) > 0.05) this.spIdle.facing = this.spAtk.facing = dx > 0 ? 1 : -1; }
-    sync() { this.root.position.set(this.x, 0, this.z); this.disc.position.x = this.x; this.disc.position.z = this.z; }
+    sync() {
+      this.root.position.set(this.x, 0, this.z); this.disc.position.x = this.x; this.disc.position.z = this.z;
+      this.warn.visible = this.tg > 0; if (this.warn.visible) { const s = 1 + this.tg * 0.6; this.warn.scale.set(s, s, 1); this.warn.position.set(this.x, this.hgt + 0.9, this.z); this.spAtk.mat.emissive.setRGB(0.55 * this.tg * (0.6 + 0.4 * Math.sin(performance.now() / 45)), 0, 0); } else if (this.spAtk.flash <= 0) this.spAtk.mat.emissive.setRGB(0, 0, 0);
+    }
     clampPos() { const b = this.bounds; this.x = Math.max(b[0], Math.min(b[1], this.x)); this.z = Math.max(b[2], Math.min(b[3], this.z)); }
     log(ev, extra) { RW.rec && RW.rec.log('boss', { ev, hp: Math.round(this.hp), ...extra }); }
 
@@ -45,6 +52,7 @@
       this.spIdle.tilt = 0;
       if (!this.summoned && this.hp <= this.maxHp * F.summonAt) { this.summoned = true; this.onSummon && this.onSummon(this.x, this.z); this.log('summon'); }
       if (p.dead) { this.state = 'chase'; this.pose(false); this.sync(); return; }
+      if (this.state === 'swing' || this.state === 'slam') this.onWindup && this.onWindup(this.state);
       this.cd -= dt; this.slamIn -= dt;
       const S = F.swing, SL = F.slam;
       if (this.state === 'chase') {
@@ -68,7 +76,7 @@
         this.spAtk.lift = Math.sin(Math.min(1, this.t / W) * Math.PI * 0.5) * 0.6;
         if (this.t >= W) {
           this.spAtk.lift = 0; this.wave = { r: 0, speed: SL.radius / (SL.waveT / this.mul.mul) }; this.hitThisWave = false;
-          RW.fx.sparks(new THREE.Vector3(this.x, 0.3, this.z), { x: 0, z: 0 }, 40); RW.audio.shatter(); RW.slamShake = 0.45;
+          RW.fx.sparks(new THREE.Vector3(this.x, 0.3, this.z), { x: 0, z: 0 }, 40); RW.audio.slam(); RW.slamShake = 0.45;
           this.onSlam && this.onSlam(); this.log('slam_land');
           this.state = 'stagger'; this.staggerT = SL.stagger; this.slamIn = SL.every; this.pose(false);
         }
@@ -96,7 +104,7 @@
     }
     center() { return new THREE.Vector3(this.x, this.hgt * 0.5, this.z); }
     shatter() { this.dead = true; const c = this.center(); for (let i = 0; i < 3; i++) { RW.fx.shatter(c, this.v.hex); RW.fx.shatter(c, this.v.cryHex); } RW.fx.sparks(c, { x: 0, z: 0 }, 60); this.log('dead'); this.remove(); }
-    remove() { RW.sprite.drop(this.spIdle); RW.sprite.drop(this.spAtk); this.scene.remove(this.root, this.disc, this.ring); }
+    remove() { RW.sprite.drop(this.spIdle); RW.sprite.drop(this.spAtk); this.scene.remove(this.root, this.disc, this.ring, this.warn); }
   }
   RW.Foreman = Foreman;
 })();

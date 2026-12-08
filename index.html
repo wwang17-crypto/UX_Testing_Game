@@ -97,6 +97,8 @@
     #dres .rS{color:#ffd040}#dres .rA{color:#7ae07a}#dres .rB{color:#6ac0ff}#dres .rC{color:#c0c0c0}
     #dres .first{color:#ffd040;margin:8px 0 0}
     #dres .btns{justify-content:center}
+    #tut{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:8;background:rgba(18,20,36,.92);border:2px solid var(--gold);border-radius:10px;padding:14px 22px;font-size:18px;line-height:1.6;text-align:center;pointer-events:none;box-shadow:0 0 30px rgba(232,180,90,.4)}
+    #tut kbd{font:inherit;font-weight:800;color:#1a1208;background:var(--gold);border-radius:4px;padding:0 8px}
     #blind{position:fixed;inset:0;pointer-events:none;z-index:3}
     #hpulse{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 120px 40px rgba(200,20,20,.9)}
     #hint{position:fixed;left:12px;bottom:10px;opacity:.6;font-size:12px;z-index:5;pointer-events:none;max-width:60vw}
@@ -134,7 +136,7 @@
   <aside id="stats" hidden><h3 id="stats-title"></h3><div id="stats-body"></div></aside>
   <aside id="shop" hidden></aside>
   <div id="hotbar"></div><div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
-  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div>
+  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div><div id="tut" hidden></div>
   <div id="bossbar" hidden><span data-i18n="boss_name"></span> <span class="st" data-i18n="stagger"></span><div class="bar"><i id="bossfill"></i></div></div>
   <aside id="dres" hidden></aside>
   <div id="fade"></div>
