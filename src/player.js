@@ -89,7 +89,7 @@
       // where did the blow come from, relative to the way the hero faces? (dx, dz) points from the attacker to the hero
       const fx = Math.sin(this.face), fz = Math.cos(this.face), l = Math.hypot(dx, dz) || 1, dot = -(dx * fx + dz * fz) / l;
       const dir = dot > 0.5 ? 'front' : dot < -0.5 ? 'back' : 'side';
-      RW.rec && RW.rec.log('hurt', { dmg, dir, src: src || 'mob', hp: this.hp });
+      RW.rec && RW.rec.log('hurt', { dmg, dir, src: src || 'mob', hp: this.hp }); this.lastSrc = src || 'mob';
       this.onHurt && this.onHurt(dmg, dir);
       if (this.hp <= 0) { this.dead = true; this.deadT = P.respawn; this.onDeath && this.onDeath(); }
       return true;

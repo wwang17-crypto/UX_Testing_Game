@@ -4,14 +4,15 @@
   const $ = id => document.getElementById(id);
   // [id, slot, atk, def, agi, luck, spr, perk, source]
   RW.TREASURE_DATA = [
-    ['t1', 'weapon', 50, 5, 0, 0, 0, null, 'boss'],
-    ['t2', 'weapon', 80, 0, 6, 6, 0, null, 'bossS'],
-    ['t3', 'head', 0, 8, 0, 6, 0, null, 'mine0'],
-    ['t4', 'body', 0, 12, 0, 0, 15, null, 'w2'],
-    ['t5', 'cloak', 0, 0, 10, 0, 0, 'roll', 'w3'],
-    ['t6', 'feet', 0, 5, 6, 0, 0, null, 'skel'],
-    ['t7', 'acc', 0, 0, 0, 0, 10, 'perfectHeal', 'mine1'],
-    ['t8', 'acc', 0, 0, 0, 20, 0, null, 'w1']
+    // about 1.3x the shop gear a player can buy when the treasure is usually found (shop tiers unlock with level)
+    ['t1', 'weapon', 55, 5, 0, 0, 0, null, 'boss'],
+    ['t2', 'weapon', 100, 0, 6, 6, 0, null, 'bossS'],
+    ['t3', 'head', 0, 16, 0, 8, 0, null, 'mine0'],
+    ['t4', 'body', 0, 30, 0, 0, 20, null, 'w2'],
+    ['t5', 'cloak', 0, 18, 10, 0, 0, 'roll', 'w3'],
+    ['t6', 'feet', 0, 14, 12, 0, 0, null, 'skel'],
+    ['t7', 'acc', 0, 10, 0, 0, 14, 'perfectHeal', 'mine1'],
+    ['t8', 'acc', 0, 0, 0, 20, 6, null, 'w1']
   ];
   Object.assign(RW.gearArt.COL, { // colour ramps for the hero preview and fallback icons
     t1: ['#3a2a20', '#8a5a30', '#ff9a40'], t2: ['#3a1a6a', '#8a5ae8', '#a8f0ff'], t3: ['#6a4a08', '#e8b820', '#fff0a0'],
@@ -59,7 +60,7 @@
     RW.combat.fb && RW.combat.fb.OnReward(); RW.audio.reward(); RW.rpg.save();
     const T = RW.t, perk = it.perk ? '<br><span class="perk">' + T('perk_' + it.perk) + '</span>' : '';
     $('loot').innerHTML = '<small>' + T('tr_new') + '</small><img src="' + RW.gearArt.icon(it.id, it.slot) + '"><div>' + nameHtml(it) + '<br><small>' + T('slot_' + it.slot) + ' · ' + statsTxt(it.s) + '</small>' + perk + '</div>' +
-      (RW.MODE === 'test' ? '' : '<button data-eq="' + id + '">' + T('tr_equip_now') + '</button>') + '<em>' + T('tr_open_panel') + '</em>';
+      (RW.MODE === 'test' ? '' : '<button data-eq="' + id + '">' + T('tr_equip_now') + '</button>') + '<em>' + T('tr_lore_hint') + '</em>';
     $('loot').hidden = false; lootT = 5;
   }
   function openChest(c) {
@@ -88,14 +89,14 @@
       (it ? '<img src="' + RW.gearArt.icon(it.id, it.slot) + '">' : '<i>' + T('slot_' + sl) + '</i>') + '<span>' + (it ? T('it_' + it.id) : T('none_eq')) + '</span></button>'; };
     const tot = ['atk', 'def', 'agi', 'luck', 'spr'].map(k => '<span>' + T('s_' + k) + ' <b>' + g[k] + '</b></span>').join('');
     const found = RW.TREASURE_DATA.filter(r => S.owned.has(r[0])).length;
-    let h = '<div class="sh-head"><b>' + T('eq_title') + '</b><span class="trc">★ ' + found + '/' + RW.TREASURE_DATA.length + '</span><button data-close="1">✕</button></div>' +
+    let h = '<div class="sh-head"><b>' + T('eq_title') + '</b><span class="trc">★ ' + found + '/' + RW.TREASURE_DATA.length + ' &nbsp; ✧ ' + RW.spirits.count() + '/' + RW.spirits.total() + '</span><button data-close="1">✕</button></div>' +
       '<div class="eq-body"><div class="eq-left"><div class="eq-slots">' + slot('weapon') + '<img class="eq-hero" src="' + RW.hero.canvas.toDataURL() + '">' + SLOTS.slice(1).map(slot).join('') + '</div><div class="eq-tot">' + tot + '</div></div>' +
       '<div class="eq-right"><div class="sh-tabs">' + ['weapon', 'armor', 'book'].map(k => '<button data-tab="' + k + '"' + (k === tab ? ' class="on"' : '') + '>' + T('eqtab_' + k) + '</button>').join('') + '</div><div class="sh-list">';
     if (tab === 'book') {
       h += RW.TREASURE_DATA.map(r => {
         const it = item(r[0]), has = S.owned.has(r[0]);
         return '<div class="irow' + (has ? '' : ' unk') + '"><img class="ico" src="' + RW.gearArt.icon(it.id, it.slot) + '"><div class="nm">' + (has ? nameHtml(it) : '<b>???</b>') + '<br><small>' + T('slot_' + it.slot) + (has ? ' · ' + statsTxt(it.s) : '') + '</small>' +
-          (has && it.perk ? '<br><small class="perk">' + T('perk_' + it.perk) + '</small>' : '') + '<br><small class="src">' + T('src_' + r[8]) + '</small></div></div>';
+          (has && it.perk ? '<br><small class="perk">' + T('perk_' + it.perk) + '</small>' : '') + (has ? '<small class="lore">' + T('lore_' + it.id) + '</small>' : '<br>') + '<small class="src">' + T('src_' + r[8]) + '</small></div></div>';
       }).join('');
     } else {
       const list = S.items.filter(i => S.owned.has(i.id) && (tab === 'weapon' ? i.slot === 'weapon' : i.slot !== 'weapon')).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || (b.tr ? 1 : 0) - (a.tr ? 1 : 0));

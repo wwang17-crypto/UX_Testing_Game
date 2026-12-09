@@ -10,7 +10,7 @@
   const camera = new THREE.PerspectiveCamera(C.CAM.fov, innerWidth / innerHeight, 0.1, 400);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
-  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene); RW.house.build(scene); RW.rpg.init(scene); RW.shop.build(scene); RW.quests.build(scene); RW.treasure.build(scene); RW.rpg.load();
+  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene); RW.house.build(scene); RW.rpg.init(scene); RW.shop.build(scene); RW.quests.build(scene); RW.treasure.build(scene); RW.spirits.build(scene); RW.rpg.load();
   const fb = new RW.ImmersionFeedbackManager();
   fb.registerBackend(new RW.ConsoleBackend());
   fb.registerBackend(new RW.ExternalBackend()); // placeholder for the real mouse device
@@ -69,8 +69,8 @@
   const FKEY = { F4: 0, F5: 1, F6: 2, F7: 3, F8: 4, F9: 'home', F10: 'blink' }; // quick-use: healing items, Home Scroll, Blink Scroll
   addEventListener('keydown', e => { if (e.code in FKEY) { e.preventDefault(); if (!e.repeat && !RW.player.dead && $('overlay').hidden) { const k = FKEY[e.code]; typeof k === 'number' ? RW.rpg.use(k) : RW.rpg[k](); } } });
   addEventListener('mousedown', e => {
-    if (e.button === 2 && $('overlay').hidden && !e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot') && !RW.player.dead) { interact(); return; } // right click = harvest / feed / talk
-    if (e.button !== 0 || !$('overlay').hidden || e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot') || RW.player.dead) return;
+    if (e.button === 2 && $('overlay').hidden && !e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') && !RW.player.dead) { interact(); return; } // right click = harvest / feed / talk
+    if (e.button !== 0 || !$('overlay').hidden || e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') || RW.player.dead) return;
     RW.audio.init(); RW.combat.click();
   });
 
@@ -86,7 +86,7 @@
     p.updateAim(camera, ndc);
     if (wdt > 0) {
       p.update(wdt, keys); RW.combat.update(wdt); RW.house.update(wdt); RW.rpg.update(wdt); RW.shop.update(); RW.dungeon.update(wdt, p.moving); fb.TickLowHp(p.dead ? 0 : p.hp / p.maxHp, wdt);
-      if (p.dead) { p.sp.tilt = Math.PI / 2 * p.sp.facing; p.deadT -= wdt; if (p.deadT <= 0) { p.reset(); lastZone = 'normal'; fb.reset(); RW.dungeon.onRespawn(); } }
+      if (p.dead) { p.sp.tilt = Math.PI / 2 * p.sp.facing; p.deadT -= wdt; if (p.deadT <= 0) { const src = p.lastSrc; p.reset(); lastZone = 'normal'; fb.reset(); RW.dungeon.onRespawn(); RW.quests.onDeath(src); } }
       for (const g of golems) g.update(wdt);
       tickRespawn(wdt);
       RW.sprite.update(t, wdt); RW.fx.update(wdt);
@@ -107,7 +107,7 @@
     leaves.position.set(Math.round(p.x), p.y, Math.round(p.z));
     leaves.visible = !p.inside && !p.dungeon; // no falling leaves indoors
     RW.terrain.applyEnv(scene, p.x, p.z, dt); RW.dungeon.applyEnv(scene, dt, camera);
-    RW.quests.update(dt, camera); RW.treasure.update(dt);
+    RW.quests.update(dt, camera); RW.treasure.update(dt); RW.spirits.update(dt);
     p.updateCamera(camera, dt, shakeAmp);
     RW.hud.update(dt, p.zone, fb.getDisplay(), kills);
     $('hp-fill').style.width = (p.hp / p.maxHp * 100) + '%'; $('hp-num').textContent = Math.ceil(p.hp);

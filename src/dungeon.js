@@ -96,6 +96,8 @@
     if (r.kind === 'boss') {
       S.boss = new RW.Foreman(scene, c.x, c.z - 3, { bounds: roomB(i, 1.5), affix: S.affix, onSummon: (x, z) => { for (let k = 0; k < 2; k++) { const a = k * Math.PI; spawnMob('goblin', x + Math.cos(a) * 3, z + Math.sin(a) * 3, i); } RW.rpg.toast(RW.t('dg_summon')); } });
       S.boss.onSlam = () => fb.OnShockwave();
+      S.boss.onBark = k => RW.quests.say(k, 'boss_name', 5);
+      S.boss.onYield = () => { RW.quests.say('fm_yield', 'boss_name', 12); fb.OnTelegraph(0); };
       S.boss.onWindup = () => tutorial();
       RW.combat.extra = mobs.concat(S.boss); $('bossbar').hidden = false;
     } else $('bossbar').hidden = true;
@@ -141,12 +143,12 @@
     return 'C';
   }
   function finish() {
-    S.done = true; const rk = rank(), first = RW.quests.onDungeonClear(rk, S.affix);
+    S.done = true; const rk = rank(), first = RW.quests.onDungeonClear(rk, S.affix, S.foreman);
     // boss treasure: the Rockbreaker on the first clear, the Rift Crystal Blade on an S rank (or 1 in 4 later clears)
     const own = RW.shop.owned, drop = !own.has('t1') ? 't1' : !own.has('t2') && (rk === 'S' || Math.random() < 0.25) ? 't2' : null;
     if (drop) setTimeout(() => RW.treasure.give(drop, 'boss'), 900);
     const bonus = { S: 120, A: 80, B: 50, C: 30 }[rk]; RW.rpg.gold += bonus; RW.rpg.inv.blink = (RW.rpg.inv.blink || 0) + (rk === 'S' || rk === 'A' ? 1 : 0); RW.rpg.render();
-    fb.OnReward(); RW.audio.reward(); RW.audio.rumble(0); $('bossbar').hidden = true; RW.rec.log('dungeon_clear', { rank: rk, t: +S.t.toFixed(1), hits: S.hits, deaths: S.deaths, perfects: S.perfects, affix: S.affix });
+    fb.OnReward(); RW.audio.reward(); RW.audio.rumble(0); $('bossbar').hidden = true; RW.rec.log('dungeon_clear', { foreman: S.foreman, rank: rk, t: +S.t.toFixed(1), hits: S.hits, deaths: S.deaths, perfects: S.perfects, affix: S.affix });
     setTimeout(() => {
       const T = RW.t, mm = Math.floor(S.t / 60), ss = String(Math.floor(S.t % 60)).padStart(2, '0');
       $('dres').innerHTML = '<h3>' + T('dg_clear') + '</h3><div class="rank r' + rk + '">' + rk + '</div>' +
@@ -176,7 +178,8 @@
     if (S.boss) {
       S.boss.update(dt); if (S.boss.tg > 0) put(S.boss.tg, 'boss');
       const B = S.boss; $('bossfill').style.width = Math.max(0, B.hp / B.maxHp * 100) + '%'; $('bossbar').classList.toggle('stagger', B.stagger);
-      if (B.dead && !S.cleared) roomCleared();
+      if (B.yielded && !B.dead && !p.dead && Math.hypot(p.x - B.x, p.z - B.z) < 5) { RW.rpg.prompt(RW.t('p_spare')); promptOn = true; } else if (B.yielded && promptOn) { RW.rpg.prompt(null); promptOn = false; }
+      if (B.dead && !S.cleared) { if (promptOn) { RW.rpg.prompt(null); promptOn = false; } S.foreman = B.spared ? 'spared' : 'killed'; roomCleared(); }
     }
     if (r.kind === 'waves' && !S.cleared && !mobs.length) { if (S.wave < 2) spawnWave(); else roomCleared(); }
     if (r.kind === 'carts') {
@@ -222,7 +225,8 @@
     el.hidden = false; el.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent ' + r * 1.2 + 'px, rgba(4,3,2,.97) ' + r * B.fogFar / B.fogNear + 'px)';
   }
   function interact() {
-    const p = RW.player;
+    const p = RW.player, B = S.boss;
+    if (S.active && B && B.yielded && !B.dead && Math.hypot(p.x - B.x, p.z - B.z) < 5) { B.spare(); RW.rpg.onKill(B); RW.quests.say('fm_spared', 'boss_name', 8); return true; }
     if (S.active || p.inside || Math.hypot(p.x - C.RIFT.x, p.z - C.RIFT.z) >= C.RIFT.r || !portal.visible) return false;
     if (!unlocked()) { RW.rpg.toast(RW.t('p_portal_locked')); return true; }
     enter(pendingAffix || rollAffix()); pendingAffix = null; return true;

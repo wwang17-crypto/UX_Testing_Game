@@ -24,10 +24,12 @@
     elder = a ? RW.sprite.make(a.u, 2.1, a.w / a.h, 1, true) : RW.sprite.make(RW.art.paint(16, 24, '#2a1608', T => { T.P(4, 4, 8, 8, '#f0d0a8'); T.P(3, 12, 10, 12, '#8a6a4a'); T.P(4, 9, 8, 6, '#f4f4f4'); }, 1), 2.1, 16 / 24);
     elder.root.position.set(E.x, RW.heightAt(E.x, E.z), E.z); scene.add(elder.root);
     RW.colliders.push({ x0: E.x - 0.5, x1: E.x + 0.5, z0: E.z - 0.4, z1: E.z + 0.2 });
+    $('dlg').addEventListener('click', () => { $('dlg').hidden = true; dlgT = 0; }); // click to skip (never force reading)
+    addEventListener('keydown', e => { if (e.code === 'Escape') $('dlg').hidden = true; });
     mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTexture('!', '#ffd040'), transparent: true, depthTest: false })); mark.scale.set(0.9, 0.9, 1); scene.add(mark);
   }
   const portalOpen = () => st.stage >= 3;
-  function say(key) { const el = $('dlg'); el.innerHTML = '<b>' + RW.t('elder') + '</b><br>' + RW.t(key); el.hidden = false; dlgT = 9; }
+  function say(key, who = 'elder', secs = 9) { const el = $('dlg'); el.innerHTML = '<b>' + RW.t(who) + '</b><br>' + RW.t(key) + '<small class="skip">✕</small>'; el.hidden = false; dlgT = secs; RW.rec.log('dialogue', { key }); }
   function complete() {
     const q = cur(), T = RW.t, xp = C.QUEST_XP[st.stage] || 0;
     RW.rec.log('quest_done', { id: q.id }); RW.combat.fb && RW.combat.fb.OnReward();
@@ -38,7 +40,7 @@
     if (q.id === 'q4') { R.gold += 150; R.addItem('blink', 2); }
     st.stage++; st.prog = 0; st.ready = false; st.accepted = st.stage > 0; // later quests start right away
     R.addXp(xp, T('q_done').replace('{q}', T(q.id + '_t')));
-    if (q.id === 'q1') say('dlg_q2'); if (q.id === 'q2') say('dlg_q3'); if (q.id === 'q3') say('dlg_q4'); if (q.id === 'q4') say('dlg_end');
+    if (q.id === 'q1') say('dlg_q2'); if (q.id === 'q2') say('dlg_q3'); if (q.id === 'q3') say('dlg_q4'); if (q.id === 'q4') setTimeout(() => say(st.foreman === 'spared' ? 'dlg_end_spared' : 'dlg_end_killed'), 6000);
     R.render();
   }
   function advance(n = 1) {
@@ -50,8 +52,9 @@
   // hooks from the rest of the game
   function onKill(kind) { const q = cur(); if (q && q.type === 'kill' && q.kind === kind) advance(); }
   function onHarvest() { const q = cur(); if (q && q.type === 'harvest') advance(); }
-  function onDungeonClear(rank, affix) {
-    st.clears++; const order = 'CBAS', prev = st.best[affix]; let first = false;
+  function onDungeonClear(rank, affix, foreman) {
+    st.clears++; if (foreman && !st.foreman) st.foreman = foreman; // the first choice is the one the story remembers
+    const order = 'CBAS', prev = st.best[affix]; let first = false;
     if (!prev || order.indexOf(rank) > order.indexOf(prev)) st.best[affix] = rank;
     const q = cur(); if (q && q.type === 'clear') { first = true; complete(); }
     RW.rpg.render(); return first;
@@ -59,7 +62,7 @@
   function interact() {
     const p = RW.player; if (p.inside || p.dungeon || Math.hypot(p.x - E.x, p.z - E.z) > 3) return false;
     const q = cur();
-    if (!q) say('dlg_end');
+    if (!q) say(st.foreman === 'spared' ? 'dlg_end_spared' : st.foreman ? 'dlg_end_killed' : 'dlg_end');
     else if (!st.accepted) { st.accepted = true; say('dlg_q1'); RW.rec.log('quest_accept', { id: q.id }); RW.rpg.render(); }
     else if (st.ready) complete();
     else say('dlg_' + q.id + '_hint');
@@ -107,11 +110,20 @@
     const ang = Math.atan2(sx * innerWidth, sy * innerHeight) * 180 / Math.PI; // clockwise from screen-up
     ar.innerHTML = '<i style="transform:rotate(' + (on ? 180 : ang) + 'deg)">▲</i><span>' + dist + 'm</span>';
   }
-  function dump() { return { stage: st.stage, accepted: st.accepted, prog: st.prog, ready: st.ready, best: st.best, clears: st.clears, tutDodge: !!st.tutDodge }; }
+  function dump() { return { stage: st.stage, accepted: st.accepted, prog: st.prog, ready: st.ready, best: st.best, clears: st.clears, tutDodge: !!st.tutDodge, foreman: st.foreman || null, deaths: st.deaths || 0, causes: st.causes || {} }; }
   function restore(d) {
     if (!d) return; const n = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
-    st.stage = Math.min(Q.length, n(d.stage)); st.accepted = !!d.accepted; st.prog = n(d.prog); st.ready = !!d.ready; st.clears = n(d.clears); st.tutDodge = !!d.tutDodge;
+    st.stage = Math.min(Q.length, n(d.stage)); st.accepted = !!d.accepted; st.prog = n(d.prog); st.ready = !!d.ready; st.clears = n(d.clears); st.tutDodge = !!d.tutDodge; st.foreman = ['spared', 'killed'].includes(d.foreman) ? d.foreman : null; st.deaths = n(d.deaths); st.causes = {}; if (d.causes) for (const k in d.causes) st.causes[k] = n(d.causes[k]);
     st.best = {}; if (d.best) for (const k of ['none', 'noise', 'speed', 'blind']) if ('SABC'.includes(d.best[k]) && d.best[k]) st.best[k] = d.best[k];
   }
-  RW.quests = { build, update, interact, onKill, onHarvest, onDungeonClear, portalOpen, dump, restore, state: st };
+  // death as story (Hades): when the hero falls, the elder (or the rift) speaks; the line depends on what killed them and how often
+  const CAUSE = { slime: 'slime', bat: 'bat', skeleton: 'skeleton', goblin: 'goblin', golem: 'golem', boss_swing: 'boss', boss_slam: 'boss', cart: 'cart', mine: 'mine' };
+  function onDeath(src) {
+    st.deaths = (st.deaths || 0) + 1; st.causes = st.causes || {}; const c = CAUSE[src] || 'other'; st.causes[c] = (st.causes[c] || 0) + 1;
+    const n = st.deaths, k = ({ 1: 'death_first', 5: 'death_5', 10: 'death_10', 25: 'death_25' })[n] || (st.causes[c] >= 3 && st.causes[c] % 3 === 0 ? 'death_' + c + '_again' : 'death_' + c + '_' + (n % 2));
+    RW.rec.log('death_story', { n, cause: c, line: k });
+    setTimeout(() => say(RW.I18N.en[k] ? k : 'death_other_' + (n % 2), RW.player.dungeon ? 'rift_voice' : 'elder', 7), 400);
+    RW.rpg.save();
+  }
+  RW.quests = { build, update, interact, onDeath, say, onKill, onHarvest, onDungeonClear, portalOpen, dump, restore, state: st };
 })();

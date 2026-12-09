@@ -13,7 +13,7 @@
       this.maxHp = Math.round(F.hp * (RW.MODE === 'test' ? Math.max(1, RW.rpg.dmgMul()) : 1)); // test mode: same fight length whatever the build
       this.hp = this.maxHp; this.radius = F.radius; this.hgt = F.height; this.dead = false; this.v = { hex: 0x5a8a3a, cryHex: 0xc8a040 };
       this.state = 'chase'; this.t = 0; this.cd = 1.5; this.slamIn = 5; this.stun = 0; this.breakT = 0; this.staggerT = 0; this.summoned = false; this.tg = 0;
-      this.wave = null; this.hitThisWave = false;
+      this.wave = null; this.hitThisWave = false; this.said = {}; this.yielded = false;
       // two painted poses; fall back to a big tinted goblin if the art is missing
       const idle = RW.asset('mobs_foreman_0') || RW.asset('mobs_goblin_0'), atk = RW.asset('mobs_foreman_0_atk') || idle;
       this.root = new THREE.Group(); scene.add(this.root);
@@ -50,7 +50,12 @@
       if (this.staggerT > 0) { this.staggerT -= dt; this.spIdle.tilt = Math.sin(this.staggerT * 9) * 0.12; if (this.staggerT <= 0) { this.spIdle.tilt = 0; this.state = 'chase'; this.cd = 0.8; } this.sync(); return; }
       if (this.breakT > 0 && this.state === 'chase') { this.spIdle.tilt = Math.sin(this.breakT * 12) * 0.1; this.sync(); return; }
       this.spIdle.tilt = 0;
-      if (!this.summoned && this.hp <= this.maxHp * F.summonAt) { this.summoned = true; this.onSummon && this.onSummon(this.x, this.z); this.log('summon'); }
+      const hr = this.hp / this.maxHp;
+      if (hr <= 0.75 && !this.said.a) { this.said.a = true; this.onBark && this.onBark('fm_bark1'); }
+      if (hr <= 0.3 && !this.said.b) { this.said.b = true; this.onBark && this.onBark('fm_bark3'); }
+      if (this.yielded) { this.tg = 0; this.wave = null; this.pose(false); this.spIdle.state = 'idle'; this.spIdle.tilt = 0.25 * this.spIdle.facing; this.sync(); return; }
+      if (hr <= 0.1) { this.yielded = true; this.state = 'yield'; this.breakT = 0; this.staggerT = 0; this.log('yield'); this.onYield && this.onYield(); this.sync(); return; }
+      if (!this.summoned && this.hp <= this.maxHp * F.summonAt) { this.summoned = true; this.onSummon && this.onSummon(this.x, this.z); this.log('summon'); this.onBark && this.onBark('fm_bark2'); }
       if (p.dead) { this.state = 'chase'; this.pose(false); this.sync(); return; }
       if (this.state === 'swing' || this.state === 'slam') this.onWindup && this.onWindup(this.state);
       this.cd -= dt; this.slamIn -= dt;
@@ -98,12 +103,15 @@
     }
     guardBreak() { this.breakT = RW.C.DODGE.breakT; this.state = 'chase'; this.pose(false); RW.sprite.flash(this.spIdle, 0x80c0ff); this.log('guard_break'); }
     hit(dmg, dx, dz, knock) {
+      if (this.yielded) { this.hp = 0; this.log('finished'); return true; } // he has given up: one more blow ends it
       const m = this.stagger ? F.staggerMul : 1; this.hp -= dmg * m; this.stun = 0.12;
       RW.sprite.flash(this.sp, this.stagger ? 0xffe060 : 0xffffff);
       this.lastHitMul = m; return this.hp <= 0;
     }
     center() { return new THREE.Vector3(this.x, this.hgt * 0.5, this.z); }
     shatter() { this.dead = true; const c = this.center(); for (let i = 0; i < 3; i++) { RW.fx.shatter(c, this.v.hex); RW.fx.shatter(c, this.v.cryHex); } RW.fx.sparks(c, { x: 0, z: 0 }, 60); this.log('dead'); this.remove(); }
+    // spared: he walks away into the dark (no shatter)
+    spare() { this.dead = true; this.spared = true; this.log('spared'); RW.fx.sparks(this.center(), { x: 0, z: 0 }, 20); this.remove(); }
     remove() { RW.sprite.drop(this.spIdle); RW.sprite.drop(this.spAtk); this.scene.remove(this.root, this.disc, this.ring, this.warn); }
   }
   RW.Foreman = Foreman;

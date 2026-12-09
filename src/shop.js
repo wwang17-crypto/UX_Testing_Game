@@ -6,6 +6,8 @@
   // [id, slot, price, atk, def, agi, luck, spr] -- names live in i18n.js as it_<id>
   const ITEMS = RW.SHOP_DATA.map(r => ({ id: r[0], slot: r[1], price: r[2], s: { atk: r[3], def: r[4], agi: r[5], luck: r[6], spr: r[7] } }))
     .concat(RW.TREASURE_DATA.map(r => ({ id: r[0], slot: r[1], price: 0, tr: true, perk: r[7], s: { atk: r[2], def: r[3], agi: r[4], luck: r[5], spr: r[6] } }))); // treasures: never sold, only found
+  // higher tiers unlock with level: the first 3 of each slot at once, then Lv 5, 7, 9 ... (owned gear always stays usable)
+  { const n = {}; for (const i of ITEMS) if (!i.tr) { const k = n[i.slot] = (n[i.slot] || 0) + 1; i.lv = k <= 3 ? 1 : 2 * (k - 1) - 1; } }
   const SELL = { wheat: 4, carrot: 5, corn: 6, cabbage: 6, tomato: 7, strawberry: 9, melon: 12, apple: 10 };
   const MX = -6, MZ = 4, REACH = 3.6;
   const owned = new Set(), eq = {};
@@ -69,6 +71,7 @@
     buy(id) {
       const it = ITEMS.find(i => i.id === id), R = RW.rpg; if (!it || it.tr || owned.has(id)) return;
       if (RW.MODE === 'test') return R.toast(RW.t('test_noshop'));
+      if (R.lvl < it.lv) return R.toast(RW.t('shop_lv').replace('{n}', it.lv));
       if (R.gold < it.price) return R.toast(RW.t('nogold'));
       R.gold -= it.price; owned.add(id); eq[it.slot] = id; R.toast(RW.t('bought').replace('{n}', name(it))); recompute(); this.render();
     },
@@ -97,7 +100,7 @@
         h += '<div class="irow cur"><img class="hero" src="' + RW.hero.canvas.toDataURL() + '"><small>' + T('equipped') + ': <b>' + (cur ? name(cur) : T('none_eq')) + '</b></small></div>';
         h += ITEMS.filter(i => i.slot === tab && (!i.tr || owned.has(i.id))).map(i => {
           const on = eq[i.slot] === i.id, has = owned.has(i.id);
-          const btn = on ? '<button disabled>' + T('equipped') + '</button>' : has ? '<button data-a="equip" data-id="' + i.id + '">' + T('equip') + '</button>' : '<button data-a="buy" data-id="' + i.id + '"' + (R.gold < i.price ? ' class="poor"' : '') + '>💰 ' + i.price + '</button>';
+          const btn = on ? '<button disabled>' + T('equipped') + '</button>' : has ? '<button data-a="equip" data-id="' + i.id + '">' + T('equip') + '</button>' : (R.lvl < i.lv ? '<button disabled>🔒 Lv ' + i.lv + '</button>' : '<button data-a="buy" data-id="' + i.id + '"' + (R.gold < i.price ? ' class="poor"' : '') + '>💰 ' + i.price + '</button>');
           return '<div class="irow' + (on ? ' cur' : '') + '"><img class="ico" src="' + RW.gearArt.icon(i.id, i.slot) + '"><div class="nm"><b' + (i.tr ? ' class="tr">★ ' : '>') + name(i) + '</b><br><small>' + statsTxt(i.s) + '</small></div>' + btn + '</div>';
         }).join('');
       }
