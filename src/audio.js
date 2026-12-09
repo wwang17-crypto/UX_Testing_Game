@@ -27,7 +27,15 @@ RW.audio = (function () {
     init,
     whoosh(stage) { noise({ dur: 0.22, f: 500 + stage * 150, f2: 2600, q: 0.8, gain: 0.25 }); },
     hurt() { tone({ f: 220, f2: 80, dur: 0.2, gain: 0.35, type: 'sawtooth' }); noise({ dur: 0.1, f: 700, f2: 200, q: 1, gain: 0.2 }); },
-    hit() { noise({ dur: 0.12, type: 'highpass', f: 3000, gain: 0.5 }); tone({ f: 2400, f2: 900, dur: 0.09, gain: 0.25, type: 'triangle' }); },
+    // crisp blade crack + a low body thump (heavier on the finisher and on a kill)
+    hit(stage = 0, kill = false) {
+      const big = stage === 2 || kill;
+      noise({ dur: 0.12, type: 'highpass', f: 3000, gain: 0.5 }); tone({ f: 2400, f2: 900, dur: 0.09, gain: 0.25, type: 'triangle' });
+      tone({ f: big ? 150 : 190, f2: big ? 42 : 70, dur: big ? 0.22 : 0.13, gain: big ? 0.55 : 0.4, type: 'sine' }); noise({ dur: big ? 0.16 : 0.08, type: 'lowpass', f: 900, f2: 150, gain: big ? 0.45 : 0.3 });
+    },
+    beat(strong = true) { tone({ f: strong ? 75 : 62, f2: 38, dur: 0.16, gain: 0.6, type: 'sine' }); noise({ dur: 0.07, type: 'lowpass', f: 260, gain: 0.35 }); },
+    tick() { tone({ f: 1600, dur: 0.04, gain: 0.12, type: 'triangle' }); },
+    buzz() { tone({ f: 140, f2: 90, dur: 0.25, gain: 0.25, type: 'square' }); },
     shatter() { for (let i = 0; i < 6; i++) setTimeout(() => { noise({ dur: 0.1, type: 'highpass', f: 2500 + Math.random() * 3000, gain: 0.35 }); tone({ f: 1800 + Math.random() * 2500, f2: 600, dur: 0.08, gain: 0.12, type: 'triangle' }); }, i * 35); },
     squelch() { noise({ dur: 0.28, type: 'lowpass', f: 420, f2: 120, q: 3, gain: 0.55 }); },
     gravel() { for (let i = 0; i < 3; i++) setTimeout(() => noise({ dur: 0.05, type: 'highpass', f: 1800 + Math.random() * 2500, gain: 0.22 }), i * 28); },

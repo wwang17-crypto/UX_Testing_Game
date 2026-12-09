@@ -21,9 +21,9 @@ RW.C = {
   GOLEM: { hp: 60, speed: 2.2, patrolR: 14, radius: 1.5 },
   // 3-hit combo
   COMBO: [
-    { dmg: 20, dur: 0.34, hitAt: 0.12, knock: 5 },
-    { dmg: 20, dur: 0.34, hitAt: 0.12, knock: 5 },
-    { dmg: 30, dur: 0.46, hitAt: 0.18, knock: 9 }
+    { dmg: 20, dur: 0.36, hitAt: 0.13, knock: 5, stop: 0.06 },
+    { dmg: 20, dur: 0.36, hitAt: 0.13, knock: 5, stop: 0.06 },
+    { dmg: 30, dur: 0.5, hitAt: 0.2, knock: 9, stop: 0.11 }   // finisher: longer wind-up, heavier hit-stop
   ],
   COMBO_WINDOW: 0.55,
   SWORD: { reach: 3.4, cos: 0.3 },
@@ -38,7 +38,8 @@ RW.C = {
     resistance: { intensity: 0.6, freqHz: 20, heartbeatMs: 200 },
     bump: { min: 0.2, max: 0.5, freqMin: 90, freqMax: 220, gapMin: 0.05, gapMax: 0.11 },
     whiff: { intensity: 0.15, freqHz: 40, durationMs: 150 },
-    hit: { intensity: 1.0, freqHz: 150, durationMs: 80 }
+    hit: { intensity: 1.0, freqHz: 150, durationMs: 80 },
+    hitHeavy: { intensity: 1.0, freqHz: 110, durationMs: 120 }
   }
 };
 // the larger map gets more hazard zones: 8 extra slow + 12 extra bumpy, placed with a seeded generator (no overlaps, clear of the safe zone)
@@ -75,6 +76,6 @@ Object.assign(RW.C, {
     summonAt: 0.5, staggerMul: 1.5 },
   CART: { every: 4, speed: 16, dmg: 15, warn: 14 },
   AFFIX: { speed: { mul: 1.4, windup: 0.6, dmg: 1.5 }, noise: { level: 0.2, freq: 30 }, blind: { fogNear: 2, fogFar: 7, mines: 3, mineR: 2, boomR: 0.9, dmg: 15 } },
-  QUEST_XP: [80, 150, 100, 200]
+  QUEST_XP: [80, 150, 100, 200, 220]
 });
 RW.C.REWARD.foreman = { gold: 150, xp: 120 };

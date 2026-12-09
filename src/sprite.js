@@ -36,6 +36,7 @@ RW.sprite = (function () {
         s.mesh.position.y = s.lift || 0; s.mesh.rotation.z = s.tilt;
         s.mesh.scale.set(s.facing * (1 - 0.01 * k), 1 + 0.03 * k, 1);
       }
+      if (s.punch > 0) { s.punch = Math.max(0, s.punch - dt * 7); const q = Math.sin(s.punch * Math.PI) * 0.22; s.mesh.scale.x *= 1 + q; s.mesh.scale.y *= 1 - q * 0.8; } // hit squash
       if (s.flash > 0) { s.flash = Math.max(0, s.flash - dt * 4); s.mat.emissive.copy(s.flashCol).multiplyScalar(s.flash); }
     }
   }

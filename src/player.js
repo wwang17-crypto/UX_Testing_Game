@@ -11,6 +11,13 @@
     build(scene) {
       this.sp = RW.sprite.make(SPRITE_DATA_URLS['assets/hero_hunter.png'], 1.9, 139 / 220);
       this.group = this.sp.root; scene.add(this.group);
+      // sword swing poses (Gemini art): wind-up, horizontal slash, overhead chop. pxm = pixels per metre of the trimmed art, ox = shift so the feet stay under the hero
+      this.poses = {}; this.pose = null;
+      for (const [k, pxm, ox] of [['wind', 169, -0.11], ['slash', 165, 0.02], ['slam', 140, 0]]) {
+        const a = RW.asset('hero_swing_' + k); if (!a) continue;
+        const ps = RW.sprite.make(a.u, a.h / pxm, a.w / a.h, 1, true); ps.root.children[0].visible = false; ps.mesh.geometry.translate(ox, 0, 0); ps.mesh.visible = false;
+        this.group.add(ps.root); this.poses[k] = ps;
+      }
       this.light = new THREE.PointLight(0xffa94d, 1.3, 10); scene.add(this.light); // lantern glow, as in the town
       this.reset();
     },
@@ -54,9 +61,16 @@
         const d = Math.exp(-8 * dt); this.kx *= d; this.kz *= d;
       }
       if (this.inv > 0) this.inv -= dt;
-      this.sp.mesh.visible = this.inv <= 0 || Math.floor(this.inv * 20) % 2 === 0; // blink while invulnerable
-      this.sp.state = this.moving ? 'walk' : 'idle';
+      this.showPose();
+      this.sp.state = this.moving && !this.poses[this.pose] ? 'walk' : 'idle';
       this.sync();
+    },
+    // which sprite is drawn: the idle / walk art, or one of the sword swing poses (called again by combat after it picks the pose)
+    showPose() {
+      const vis = this.inv <= 0 || Math.floor(this.inv * 20) % 2 === 0; // blink while invulnerable
+      const ps = !this.dead && this.rollT <= 0 && this.poses[this.pose];
+      this.sp.mesh.visible = vis && !ps;
+      for (const k in this.poses) { const o = this.poses[k]; o.mesh.visible = vis && o === ps; if (o === ps) { o.facing = this.sp.facing; o.tilt = this.sp.tilt; o.flash = this.sp.flash; o.flashCol.copy(this.sp.flashCol); } }
     },
     // Space: dodge roll toward the move direction (or the cursor when standing still). Short i-frames.
     dodge(keys) {
@@ -75,7 +89,7 @@
     // reach = blow radius around (ax, az); ring = [r0, r1] for a shockwave band instead of a disc
     checkPerfect(ax, az, reach, src, ring) {
       const D = RW.C.DODGE, since = performance.now() / 1000 - this.dodgeAt;
-      if (this.perfectUsed || !this.dodgeFrom || since > D.perfect + D.grace || since < 0) return false;
+      if (this.perfectUsed || !this.dodgeFrom || since > D.perfect * (RW.shop.perk('rhythm') ? 1.4 : 1) + D.grace || since < 0) return false;
       const d = Math.hypot(this.dodgeFrom.x - ax, this.dodgeFrom.z - az);
       if (ring ? (d < ring[0] || d > ring[1]) : d > reach) return false;
       this.perfectUsed = true; RW.rec && RW.rec.log('perfect_dodge', { src, since: +since.toFixed(3) });

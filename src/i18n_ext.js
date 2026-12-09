@@ -185,3 +185,40 @@ Object.assign(RW.I18N.zh, {
   dg_clear: "碎石礦坑 通關", dg_time: "時間", dg_hits: "被擊中", dg_perfects: "完美閃避", dg_deaths: "死亡", dg_affix: "詞條", dg_reward: "獎勵",
   dg_first: "首次通關！任務完成", dg_again: "再挑戰一次", dg_out: "回到荒原"
 });
+// v0.6: heartbeat stones (quest 5), sword feel
+Object.assign(RW.I18N.en, {
+  q5_t: "The Rift's Heartbeat", q5_o: "Answer the heartbeat stones",
+  dlg_q5: "Did you feel that? Since the mine went quiet, the ground has a pulse. Three old standing stones out in the Wastes are beating like hearts. Put your hand on them and answer their rhythm. ...I have heard that rhythm before.",
+  dlg_q5_hint: "Find the three heartbeat stones (follow the arrow). Press E, listen, then tap the rhythm back with left click or Space.",
+  dlg_q5_end: "That last rhythm... Mira used to tap it on the table when she couldn't sleep. Forty years, and it is still beating. She is alive in there. Take this, the stones left it for you. When you are ready, we go deeper into the rift.",
+  mira_voice: "A girl's voice in the stone",
+  hs_voice_h1: "...is someone there? I can feel a hand on the stone. Keep the beat with me. Please don't let go.",
+  hs_voice_h2: "...the old village is still here, on the other side. Everyone is asleep. Only I can hear the heartbeat.",
+  hs_voice_h3: "...is that you? Your hand feels so old now. How long has it been? Come and find me. Follow the beat.",
+  hs_title: "Heartbeat Stone", hs_h1: "Steady", hs_h2: "Off-beat", hs_h3: "Quickening", hs_round: "Rhythm {r}/{n}",
+  hs_listen: "Listen...", hs_answer: "Your turn: tap the rhythm back (left click / Space)", hs_perfect: "Perfect! The stone beats with you", hs_good: "Good! The stone answers",
+  hs_miss: "Out of step. Listen again...", hs_short: "Too few beats. Listen again...", hs_keys: "Left click / Space: tap · Esc: let go",
+  hs_solved: "Heartbeat stone answered ({n}/{t})", hs_dormant: "A cold standing stone. It feels asleep... for now.", hs_hurt: "You were hit and let go of the stone",
+  p_stone: "E · Put your hand on the heartbeat stone", p_stone_done: "E · The stone beats calmly (listen again)", p_stone_dormant: "E · A cold standing stone",
+  it_t9: "Mira's Heartbeat", perk_rhythm: "Perfect dodge window +40%", src_q5: "Quest: The Rift's Heartbeat",
+  lore_t9: "A crimson crystal that beats about seventy times a minute. Hold it and your own heart falls into step with it, and the rift's blows seem to come a little slower.",
+  ev_rhythm: "OnRhythmBeat · heartbeat stone", ev_hit_heavy: "OnSwordHit · finisher (heavy)", ev_kill: "OnSwordHit · finishing blow"
+});
+Object.assign(RW.I18N.zh, {
+  q5_t: "裂隙的心跳", q5_o: "回應心跳石",
+  dlg_q5: "你感覺到了嗎？礦坑安靜下來之後，大地開始有了脈搏。荒原上有三塊古老的立石，像心臟一樣在跳。把手放上去，回應它們的節奏。……那個節奏，我以前聽過。",
+  dlg_q5_hint: "找到三塊心跳石（跟著箭頭走）。按 E，先聽，再用左鍵或空白鍵把節奏敲回去。",
+  dlg_q5_end: "最後那個節奏……米菈睡不著的時候，總是在桌上這樣敲。四十年了，它還在跳。她還活在裡面。拿著吧，這是石頭留給你的。等你準備好，我們就往裂隙更深處去。",
+  mira_voice: "石頭裡的少女聲音",
+  hs_voice_h1: "……有人在嗎？我感覺到有一隻手放在石頭上。跟著我的節拍，拜託，不要放開。",
+  hs_voice_h2: "……舊村子還在這裡，在另一邊。大家都睡著了，只有我聽得到心跳。",
+  hs_voice_h3: "……是你嗎？你的手摸起來好老了。過了多久了？來找我，跟著心跳走。",
+  hs_title: "心跳石", hs_h1: "平穩", hs_h2: "切分", hs_h3: "漸快", hs_round: "節奏 {r}/{n}",
+  hs_listen: "仔細聽……", hs_answer: "換你了：把節奏敲回去（左鍵／空白鍵）", hs_perfect: "完美！石頭跟著你一起跳", hs_good: "不錯！石頭回應了你",
+  hs_miss: "節拍對不上，再聽一次……", hs_short: "敲的次數不夠，再聽一次……", hs_keys: "左鍵／空白鍵：敲擊 · Esc：放手",
+  hs_solved: "回應了心跳石（{n}/{t}）", hs_dormant: "一塊冰冷的立石，好像睡著了……暫時。", hs_hurt: "你被攻擊，手離開了石頭",
+  p_stone: "E · 把手放上心跳石", p_stone_done: "E · 石頭平穩地跳著（再聽一次）", p_stone_dormant: "E · 冰冷的立石",
+  it_t9: "米菈的心跳", perk_rhythm: "完美閃避判定時間 +40%", src_q5: "任務：裂隙的心跳",
+  lore_t9: "一顆每分鐘跳七十下的緋紅晶石。握著它，你的心跳會不知不覺跟上它的節拍，裂隙裡的攻擊彷彿也慢了一點。",
+  ev_rhythm: "OnRhythmBeat · 心跳石", ev_hit_heavy: "OnSwordHit · 終結重擊", ev_kill: "OnSwordHit · 擊殺"
+});

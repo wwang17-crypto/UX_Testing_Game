@@ -129,6 +129,10 @@
     #loot button{grid-column:1/3;justify-self:center}
     #loot em{grid-column:1/3;text-align:center;font-size:11px;opacity:.6;font-style:normal}
     @keyframes lootin{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+    #hsui{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:7;background:var(--panel);border:1px solid #c02840;border-radius:10px;padding:12px 20px;text-align:center;min-width:320px;pointer-events:none;box-shadow:0 0 24px rgba(255,60,90,.35)}
+    #hsui b{color:#ff8aa0;display:block;margin-bottom:8px}#hsui small{display:block;opacity:.6;margin-top:6px;font-size:12px}
+    #hs-dots{display:flex;gap:10px;justify-content:center;margin:6px 0 8px}#hs-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #ff8aa0;transition:background .08s}
+    #hs-dots i.cue{background:#ff4060;box-shadow:0 0 10px #ff4060}#hs-dots i.tap{background:#fff}#hs-dots i.ok{background:#7ae07a;border-color:#7ae07a}#hs-dots i.bad{background:#ff6040;border-color:#ff6040}
     #spcue{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:5;font-size:30px;color:#bff8ff;text-shadow:0 0 12px #6ef0ff,0 0 24px #6ef0ff;opacity:0;pointer-events:none}
     .lore{display:block;margin-top:3px;color:#e8d8b0;opacity:.8!important;font-style:italic;line-height:1.45}
     #blind{position:fixed;inset:0;pointer-events:none;z-index:3}
@@ -168,7 +172,7 @@
   <aside id="stats" hidden><h3 id="stats-title"></h3><div id="stats-body"></div></aside>
   <aside id="shop" hidden></aside>
   <div id="hotbar"></div><div id="inv"></div><div id="toast"></div><div id="prompt" hidden></div>
-  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div><div id="tut" hidden></div><aside id="equip" hidden></aside><div id="spcue">✧</div><div id="loot" hidden></div>
+  <div id="quest"></div><div id="qarrow" hidden></div><div id="dlg" hidden></div><div id="hpulse"></div><div id="blind" hidden></div><div id="tut" hidden></div><aside id="equip" hidden></aside><div id="spcue">✧</div><div id="hsui" hidden><b id="hs-title"></b><div id="hs-dots"></div><span id="hs-msg"></span><small data-i18n="hs_keys"></small></div><div id="loot" hidden></div>
   <div id="bossbar" hidden><span data-i18n="boss_name"></span> <span class="st" data-i18n="stagger"></span><div class="bar"><i id="bossfill"></i></div></div>
   <aside id="dres" hidden></aside>
   <div id="fade"></div>
@@ -192,6 +196,7 @@
   <script src="src/gear_art.js"></script>
   <script src="src/treasure.js"></script>
   <script src="src/spirits.js"></script>
+  <script src="src/heartstone.js"></script>
   <script src="src/shop.js"></script>
   <script src="src/house.js"></script>
   <script src="src/monsters.js"></script>

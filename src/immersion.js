@@ -64,11 +64,17 @@
       }
       return this.ch.bump.level;
     }
-    OnSwordHit({ hit }) {
-      const d = hit ? H.hit : H.whiff;
-      this.ch.impact.level = d.intensity; this.ch.impact.ev = hit ? 'ev_hit' : 'ev_whiff';
-      this._send({ event: 'OnSwordHit', channel: 'impact', mode: 'pulse', intensity: d.intensity, freqHz: d.freqHz, durationMs: d.durationMs, hit });
+    // stage 0/1 = normal hit (unchanged since v0.1), stage 2 = finisher: lower, longer thud; kill adds a second beat
+    OnSwordHit({ hit, stage = 0, kill = false }) {
+      const d = !hit ? H.whiff : stage === 2 ? H.hitHeavy : H.hit;
+      this.ch.impact.level = d.intensity; this.ch.impact.ev = !hit ? 'ev_whiff' : kill ? 'ev_kill' : stage === 2 ? 'ev_hit_heavy' : 'ev_hit';
+      const p = { event: 'OnSwordHit', channel: 'impact', mode: 'pulse', intensity: d.intensity, freqHz: d.freqHz, durationMs: d.durationMs, hit, stage, kill };
+      if (hit && kill) p.pattern = [d.durationMs, 30, 60];
+      this._send(p);
     }
+    // heartbeat stones: one beat of the stone's rhythm (cue) / the player's own tap (confirmation)
+    OnRhythmBeat(i, n) { this.ch.impact.level = 0.85; this.ch.impact.ev = 'ev_rhythm'; this._send({ event: 'OnRhythmBeat', channel: 'impact', mode: 'pulse', intensity: 0.85, freqHz: 60, durationMs: 90, beat: i, of: n }); }
+    OnRhythmTap(i) { this.ch.impact.level = Math.max(this.ch.impact.level, 0.3); this._send({ event: 'OnRhythmTap', channel: 'impact', mode: 'pulse', intensity: 0.3, freqHz: 200, durationMs: 25, tap: i }); }
 
     // the player took a hit. dir = where the blow came from, relative to the hero's facing: front | side | back.
     // pattern = single-motor fallback as [on ms, off ms, on ms, ...] (direction told apart by rhythm, not by side)

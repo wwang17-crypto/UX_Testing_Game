@@ -138,6 +138,14 @@ for n, d in [('t1', 'Weapon: the goblin foreman\'s huge rock-breaking pickaxe, i
 add('treasure', 'prop_chest', 'A closed wooden treasure chest with gold metal corners and a lock, 3/4 view.' + SPRITE, '4:3')
 add('treasure', 'prop_chest_open', 'The SAME wooden treasure chest, lid wide open, golden light glowing out of it, 3/4 view.' + SPRITE, '4:3')
 EXTRA_REFS['prop_chest_open'] = ['prop_chest']
+# 9 sword swing frames + chapter 2 heartbeat stones
+POSE = (' The SAME boy as the first attached image: identical face, brown hair, silver armour, blue tunic, red cape, brown boots, same sword and colors, '
+        'same pixel size and proportions, FULL BODY with both feet visible at the bottom, facing right. ')
+add('swing', 'hero_swing_wind', POSE + 'Anticipation pose just before a sword slash: torso twisted back, the sword pulled far back behind him over his left shoulder with both hands, knees bent, weight on the back foot.' + SPRITE, '1:1')
+add('swing', 'hero_swing_slash', POSE + 'Mid horizontal sword slash: lunging forward on the front foot, sword arm fully extended to the right, the blade held straight out horizontally pointing right, cape flying out behind. NO grass or ground under his feet, NO slash trail or motion effect, only the character.' + SPRITE, '1:1')
+add('swing', 'hero_swing_slam', POSE + 'Finished overhead chop: both hands on the hilt, the sword just brought down hard in front of him so the blade points diagonally down to the right with its tip near the ground, deep knee bend, cape flaring up.' + SPRITE, '1:1')
+add('swing', 'prop_heartstone', 'An ancient standing stone monolith carved with spiral runes, a glowing crimson heart-shaped crystal embedded in its centre, thin purple rift light leaking from cracks, moss at the base.' + SPRITE, '2:3')
+add('swing', 'icon_t9', ICON + 'Amulet: a small pulsing crimson crystal heart held in a cage of ancient carved stone fragments, hanging on a braided cord.' + TREASURE + SPRITE)
 EXTRA_REFS['mobs_foreman_0'] = ['mobs_goblin_0.jfif']
 EXTRA_REFS['mobs_foreman_0_atk'] = ['mobs_goblin_0.jfif']  # the idle image as reference made Gemini copy its pose
 

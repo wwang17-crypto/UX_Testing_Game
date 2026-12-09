@@ -78,7 +78,7 @@
     // progress (level, gold, stats, food, gear) survives a page refresh via localStorage
     save() {
       if (!ready) return;
-      try { localStorage.setItem(KEY, JSON.stringify({ lvl: this.lvl, xp: this.xp, gold: this.gold, pts: this.pts, stats: this.stats, inv: this.inv, shop: RW.shop.dump(), q: RW.quests && RW.quests.dump(), tr: RW.treasure && RW.treasure.dump(), sp: RW.spirits && RW.spirits.dump() })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ lvl: this.lvl, xp: this.xp, gold: this.gold, pts: this.pts, stats: this.stats, inv: this.inv, shop: RW.shop.dump(), q: RW.quests && RW.quests.dump(), tr: RW.treasure && RW.treasure.dump(), sp: RW.spirits && RW.spirits.dump(), hs: RW.heartstone && RW.heartstone.dump() })); } catch (e) {}
     },
     load() {
       try {
@@ -87,7 +87,7 @@
           this.lvl = Math.max(1, n(d.lvl, 1)); this.xp = n(d.xp, 0); this.gold = n(d.gold, 0); this.pts = n(d.pts, 0);
           for (const k in this.stats) this.stats[k] = n(d.stats && d.stats[k], 0);
           for (const k of Object.keys(FOOD).concat(RW.USE_DATA.map(u => u[0]), SCROLLS.map(s => s[0]))) if (d.inv && n(d.inv[k], 0)) this.inv[k] = n(d.inv[k], 0);
-          RW.shop.restore(d.shop); RW.quests && RW.quests.restore(d.q); RW.treasure && RW.treasure.restore(d.tr); RW.spirits && RW.spirits.restore(d.sp);
+          RW.shop.restore(d.shop); RW.quests && RW.quests.restore(d.q); RW.treasure && RW.treasure.restore(d.tr); RW.spirits && RW.spirits.restore(d.sp); RW.heartstone && RW.heartstone.restore(d.hs);
         }
       } catch (e) {}
       ready = true; RW.player.hp = RW.player.maxHp; this.render();

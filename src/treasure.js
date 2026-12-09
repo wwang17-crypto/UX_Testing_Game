@@ -12,12 +12,13 @@
     ['t5', 'cloak', 0, 18, 10, 0, 0, 'roll', 'w3'],
     ['t6', 'feet', 0, 14, 12, 0, 0, null, 'skel'],
     ['t7', 'acc', 0, 10, 0, 0, 14, 'perfectHeal', 'mine1'],
-    ['t8', 'acc', 0, 0, 0, 20, 6, null, 'w1']
+    ['t8', 'acc', 0, 0, 0, 20, 6, null, 'w1'],
+    ['t9', 'acc', 0, 12, 10, 8, 16, 'rhythm', 'q5']
   ];
   Object.assign(RW.gearArt.COL, { // colour ramps for the hero preview and fallback icons
     t1: ['#3a2a20', '#8a5a30', '#ff9a40'], t2: ['#3a1a6a', '#8a5ae8', '#a8f0ff'], t3: ['#6a4a08', '#e8b820', '#fff0a0'],
     t4: ['#103a6a', '#3a9ae8', '#b8f0ff'], t5: ['#2a6a3a', '#7ad88a', '#e0ffe0'], t6: ['#3a3040', '#c8c0b0', '#e8d8ff'],
-    t7: ['#6a0818', '#e02848', '#ffc0c8'], t8: ['#6a4a08', '#f0c020', '#fff8b0']
+    t7: ['#6a0818', '#e02848', '#ffc0c8'], t8: ['#6a4a08', '#f0c020', '#fff8b0'], t9: ['#4a1018', '#c02840', '#ff9aa8']
   });
   // overworld chests: [key, x, z, treasure]
   const WORLD = [['w1', 16, 12, 't8'], ['w2', -66, 40, 't4'], ['w3', 70, 58, 't5']];

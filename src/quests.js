@@ -7,7 +7,8 @@
     { id: 'q1', type: 'harvest', n: 1, report: true },
     { id: 'q2', type: 'kill', kind: 'slime', n: 5 },
     { id: 'q3', type: 'reach', n: 1 },
-    { id: 'q4', type: 'clear', n: 1 }
+    { id: 'q4', type: 'clear', n: 1 },
+    { id: 'q5', type: 'stones', n: 3 }   // chapter 2 opener: the heartbeat stones (heartstone.js)
   ];
   const st = { stage: 0, accepted: false, prog: 0, ready: false, best: {}, clears: 0 }; // ready = objective met, waiting to report (q1)
   let elder, mark, markTex = {}, promptOn = false, dlgT = 0;
@@ -38,9 +39,11 @@
     if (q.id === 'q2') RW.shop.grant('w2');
     if (q.id === 'q3') R.addItem('home', 1);
     if (q.id === 'q4') { R.gold += 150; R.addItem('blink', 2); }
+    if (q.id === 'q5') { R.gold += 200; setTimeout(() => RW.treasure.give('t9', 'q5'), 1200); }
     st.stage++; st.prog = 0; st.ready = false; st.accepted = st.stage > 0; // later quests start right away
     R.addXp(xp, T('q_done').replace('{q}', T(q.id + '_t')));
-    if (q.id === 'q1') say('dlg_q2'); if (q.id === 'q2') say('dlg_q3'); if (q.id === 'q3') say('dlg_q4'); if (q.id === 'q4') setTimeout(() => say(st.foreman === 'spared' ? 'dlg_end_spared' : 'dlg_end_killed'), 6000);
+    if (q.id === 'q1') say('dlg_q2'); if (q.id === 'q2') say('dlg_q3'); if (q.id === 'q3') say('dlg_q4'); if (q.id === 'q4') { setTimeout(() => say(st.foreman === 'spared' ? 'dlg_end_spared' : 'dlg_end_killed'), 6000); setTimeout(() => say('dlg_q5', 'elder', 11), 16000); }
+    if (q.id === 'q5') setTimeout(() => say('dlg_q5_end', 'elder', 12), 10500);
     R.render();
   }
   function advance(n = 1) {
@@ -51,6 +54,7 @@
   }
   // hooks from the rest of the game
   function onKill(kind) { const q = cur(); if (q && q.type === 'kill' && q.kind === kind) advance(); }
+  function onStone() { const q = cur(); if (q && q.type === 'stones') advance(); }
   function onHarvest() { const q = cur(); if (q && q.type === 'harvest') advance(); }
   function onDungeonClear(rank, affix, foreman) {
     st.clears++; if (foreman && !st.foreman) st.foreman = foreman; // the first choice is the one the story remembers
@@ -75,6 +79,7 @@
     if (!st.accepted || st.ready) return { x: E.x, z: E.z };
     if (q.type === 'harvest') return { x: C.HOUSE.x, z: C.HOUSE.z + 1.6 };
     if (q.type === 'kill') { let best = null, bd = 1e9; for (const g of RW.combat.golems) if (!g.dead && g.kind === q.kind) { const d = Math.hypot(g.x - p.x, g.z - p.z); if (d < bd) { bd = d; best = g; } } return best && { x: best.x, z: best.z }; }
+    if (q.type === 'stones') return RW.heartstone.target();
     return { x: C.RIFT.x, z: C.RIFT.z };
   }
   const v = new THREE.Vector3();
@@ -125,5 +130,5 @@
     setTimeout(() => say(RW.I18N.en[k] ? k : 'death_other_' + (n % 2), RW.player.dungeon ? 'rift_voice' : 'elder', 7), 400);
     RW.rpg.save();
   }
-  RW.quests = { build, update, interact, onDeath, say, onKill, onHarvest, onDungeonClear, portalOpen, dump, restore, state: st };
+  RW.quests = { build, update, interact, onDeath, say, onStone, onKill, onHarvest, onDungeonClear, portalOpen, dump, restore, state: st };
 })();
