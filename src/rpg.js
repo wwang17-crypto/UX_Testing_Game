@@ -51,6 +51,7 @@
     home() {
       const p = RW.player; if (p.dead || p.frozen) return;
       if (this.count('home') <= 0) return this.toast(RW.t('no_item').replace('{n}', RW.t('it_home')));
+      if (p.fishery) { this.take('home'); return RW.fishery.leave(true); }
       if (!p.dungeon && (p.inside || Math.hypot(p.x, p.z) < 6)) return this.toast(RW.t('home_already'));
       if (p.dungeon) RW.dungeon.leave();
       this.take('home'); p.frozen = true; $('fade').classList.add('on');

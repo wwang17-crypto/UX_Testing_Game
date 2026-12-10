@@ -1,4 +1,4 @@
-/* Fishing: stand on a pond shore and press E (rear side button in UX test) to cast.
+/* Fishing: inside the fishing lodge (fishery.js), stand on the pond's shore or the pier and press E (rear side button in UX test) to cast.
    Wait -> a few nibbles (weak cue, hooking now scares the fish) -> the bite (strong cue) -> hook inside the bite window -> reel -> catch.
    How you hook and reel depends on the input mode (RW.hw):
      mouse (UX test off): left click / Space hooks, reeling is automatic.
@@ -28,13 +28,13 @@
 
   // nearest pond water within reach of the hero (water = the slow zones), preferring the cursor direction
   function waterSpot() {
-    const p = RW.player; if (p.inside || p.dungeon || p.dead) return null;
+    const p = RW.player; if (!p.fishery || p.dead || RW.fishery.busy) return null;
     const dirs = [p.aimFace]; for (let k = 0; k < 16; k++) dirs.push(k / 16 * Math.PI * 2);
     for (const a of dirs) for (const r of [2.5, 3.5, 4.5]) {
       const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
-      if (RW.getZone(x, z) === 'slow') { // cast a little further in, if that is still water
+      if (RW.fishery.isWater(x, z)) { // cast a little further in, if that is still water
         const x2 = p.x + Math.sin(a) * (r + 2), z2 = p.z + Math.cos(a) * (r + 2);
-        return RW.getZone(x2, z2) === 'slow' ? { x: x2, z: z2, a } : { x, z, a };
+        return RW.fishery.isWater(x2, z2) ? { x: x2, z: z2, a } : { x, z, a };
       }
     }
     return null;
@@ -58,7 +58,7 @@
     const p = RW.player; p.frozen = true; RW.combat.reset(); p.pose = 'fish';
     p.face = w.a; p.sp.facing = Math.sin(w.a) >= 0 ? 1 : -1;
     const f = pick();
-    cur = { phase: 'wait', t: 0, x: w.x, z: w.z, wy: RW.heightAt(w.x, w.z) + 0.15, fish: f, nibbles: Math.floor(Math.random() * 4), biteAt: 0, mode: mode() };
+    cur = { phase: 'wait', t: 0, x: w.x, z: w.z, wy: 0.18, fish: f, nibbles: Math.floor(Math.random() * 4), biteAt: 0, mode: mode() };
     cur.wait = 2 + Math.random() * 4; // seconds until the first nibble (or the bite)
     bob.position.set(w.x, cur.wy, w.z); bob.visible = true; line.visible = true;
     RW.audio.dodge(); splash(false);
@@ -108,7 +108,7 @@
     if (a) { const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.TextureLoader().load(a.u), transparent: true, depthWrite: false })); spr.scale.set(1.2 * a.w / a.h, 1.2, 1); scene.add(spr); jump = { spr, t: 0, from: bob.position.clone(), to: new THREE.Vector3(RW.player.x, RW.player.y + 1.6, RW.player.z) }; }
     R.gold += f[3]; R.addXp(f[4], RW.t('fi_caught').replace('{f}', RW.t('fish_' + f[0])).replace('{s}', size) + (best && !first ? ' · ' + RW.t('fi_best') : ''));
     if (f[0] === 'f5' && first) setTimeout(() => RW.quests.say('fi_koi', 'elder', 9), 1500);
-    end(); R.render(); R.save(); RW.treasure && RW.treasure.render();
+    end(); R.render(); R.save(); RW.treasure && RW.treasure.render(); RW.fishery.drawBoard();
   }
   function update(dt) {
     const p = RW.player, now = performance.now() / 1000;
@@ -151,7 +151,7 @@
   }
   addEventListener('keydown', e => { if (!cur) return; if (e.code === 'Escape') { RW.rec.log('fish_hook', { mode: cur.mode, result: 'quit' }); end(); } if (e.code === 'Space' && !e.repeat && cur.mode !== 'click') { e.preventDefault(); action(); } });
   RW.fishing = {
-    build, update, interact, action, HINT, FISH,
+    build, update, interact, action, HINT, FISH, quit: () => { if (cur) { RW.rec.log('fish_hook', { mode: cur.mode, result: 'quit' }); end(); } },
     get active() { return !!cur; }, state: () => cur,
     kinds: () => Object.keys(st.caught).length, total: () => FISH.length,
     dump: () => ({ caught: st.caught }),

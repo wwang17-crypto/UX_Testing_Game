@@ -5,6 +5,7 @@
     active: false, stage: -1, t: 0, hitDone: false, comboT: 0, queued: false, hitstop: 0,
     onKill: null, golems: null, fb: null,
     click() {
+      if (RW.player.fishery) return; // no sword in the fishing lodge
       if (!this.active) this.start();
       else if (this.t > C.COMBO[this.stage].dur * 0.4) this.queued = true;
     },

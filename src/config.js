@@ -8,7 +8,8 @@ RW.C = {
   MOB_SCALE: 0.5,       // every monster is drawn and collides at this fraction of its design size
   CAM: { height: 25.8, back: 34.2, fov: 30 }, // fixed tilted follow camera (HD-2D)
   SAFE: { x: 0, z: 0, r: 24 },
-  HOUSE: { x: 0, z: -9, ix: 2000, iz: 2000 }, // cottage beside the spawn; ix/iz = where its interior room is built (far outside the map)
+  HOUSE: { x: 0, z: -9, ix: 2000, iz: 2000 },
+  FISHERY: { x: -42, z: 6, ix: 2400, iz: 2000 }, // fishing lodge on the west pond's south shore; ix/iz = its interior room // cottage beside the spawn; ix/iz = where its interior room is built (far outside the map)
   // Hazard zones (type: slow | bumpy). Everything else is Normal.
   ZONES: [
     { type: 'slow',  x: -55, z: 35,  r: 24 },

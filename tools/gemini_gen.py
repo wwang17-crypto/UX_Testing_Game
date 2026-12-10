@@ -159,6 +159,21 @@ for n, d in [('f1', 'Small silver-grey wasteland minnow, slim, plain'), ('f2', '
              ('f5', 'Legendary koi, white with crimson heart-shaped markings, flowing golden fins, soft magical glow and sparkles')]:
     add('fishing', 'icon_fish' + n[1:], ICON + d + '.' + FISH + SPRITE)
 
+# 11 fishing lodge (a separate room: walk into the hut beside the west pond)
+add('fishery', 'house_fishhut', 'A cozy lakeside fishing hut: weathered blue-grey wooden plank walls, a mossy shingle roof, a round wooden fish sign over an open doorway, fishing nets and a rod leaning on the wall, a bucket and a lantern by the door, front view.' + SPRITE, '4:3')
+add('fishery', 'floor_deck', 'Wooden boardwalk deck texture: long horizontal warm brown planks with nail heads and fine grain, top-down.' + TILE)
+add('fishery', 'wall_lodge', 'Log cabin interior wall texture: stacked horizontal round pine logs with chinking between them, seen from the side.' + TILE)
+add('fishery', 'prop_reeds', 'A clump of tall pond reeds and cattails with a few lily pads at the base.' + SPRITE, '3:4')
+add('fishery', 'prop_fishrack', 'A wooden drying rack with three small fish and a coiled rope hanging from it, front view.' + SPRITE, '4:3')
+add('fishery', 'prop_tackle', 'A fisherman\'s wooden tackle crate with a tin bucket, a folded net and two spare fishing rods leaning against it.' + SPRITE, '1:1')
+add('fishery', 'npc_angler', 'A friendly old fisherman NPC: wide straw hat, grey beard, yellow rain coat, rubber boots, holding a small fish proudly, facing right.' + SPRITE, '3:4')
+ANGLER = (' The SAME boy as the first attached image: identical face, brown hair, same pixel size and proportions, FULL BODY with both feet visible at the bottom, facing right. '
+          'But dressed as a fisherman instead of his armour: a wide woven straw hat, an olive green fishing vest with many pockets over a white shirt with rolled-up sleeves, '
+          'rolled-up dark blue trousers, tall yellow rubber boots, a small wicker fish basket on a strap at his hip. NO sword, NO cape, NO armour. ')
+add('fishery', 'hero_angler', ANGLER + 'Standing relaxed, idle pose, one hand on the strap of the basket.' + SPRITE, '3:4')
+add('fishery', 'hero_angler_fish', ANGLER + 'Standing on the shore fishing: holding a long bamboo fishing rod with both hands, the rod pointing up and forward to the right at about 45 degrees, a thin line hanging from its tip, relaxed but focused.' + SPRITE, '1:1')
+EXTRA_REFS['hero_angler_fish'] = ['hero_angler', 'hero_fish']
+
 def key():
     k = os.environ.get('GEMINI_API_KEY')
     p = pathlib.Path.home() / '.config' / 'gemini' / 'api_key'

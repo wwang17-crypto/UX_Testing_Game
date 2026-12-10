@@ -63,6 +63,7 @@
     if (!canFight()) return;
     if (RW.heartstone.active) { RW.heartstone.tap(); return; }
     if (RW.fishing.active) { RW.fishing.action({ adc: adcHeldMs() >= 0 }); return; } // ADC held + side button = hook / pull the fish up
+    if (RW.player.fishery) return; // fishing lodge: no attacks or ultimate
     RW.audio.init(); const h = adcHeldMs();
     if (h >= HOLD_MS) ultimate(); // ADC held 1 s
     else if (h >= 0) RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click(); // ADC pressed: roll toward the cursor, swing when the roll ends

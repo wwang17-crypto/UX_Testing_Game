@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish (fishing lodge by the west pond) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -93,7 +93,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚 · C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚（西邊池塘旁的釣魚場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",
@@ -245,4 +245,23 @@ Object.assign(RW.I18N.zh, {
   fish_f1: "荒原小鰷", fish_f2: "泥鯉", fish_f3: "晶鱒", fish_f4: "裂隙鰻", fish_f5: "米菈的錦鯉",
   fi_koi: "背上有紅色愛心的白錦鯉……米菈以前在村裡的池塘養過一模一樣的。牠一定是穿過裂隙游過來的。如果可以，就讓牠帶路吧。",
   ev_fish_nibble: "OnFishNibble · 輕咬（先別動）", ev_fish_bite: "OnFishBite · 上鉤（提竿！）", ev_fish_tug: "OnFishTug · 魚在拉扯"
+});
+// v0.8: fishing lodge
+Object.assign(RW.I18N.en, {
+  p_fishery: "E / Right-click · Enter the fishing lodge", p_angler: "E / Right-click · Talk to the old angler", angler: "Old Angler", fy_board: "Catch board",
+  fy_hello: "Welcome to my lodge, lad! I've lent you some proper fishing clothes; swords scare the fish. Cast from the shore or the end of the pier.",
+  fy_tip_mouse: "Watch the float. A little twitch is only a nibble, wait for it. When it goes right under, click or press Space at once!",
+  fy_tip_immersion: "Feel the rod in your hand. A faint flutter is a nibble, leave it. A heavy thump means bite: front side button, quick!",
+  fy_tip_click: "Hold the main buttons down first, then press the front side button when it bites. And don't let go while you reel, or the line snaps.",
+  fy_tip_rare: "The rarer the fish, the quicker it spits the hook and the longer it fights. They say a white koi with red hearts lives in here.",
+  fy_tip_board: "Every fish you land goes up on the board, with your biggest one. Five kinds live in this pond. Fill it up!"
+});
+Object.assign(RW.I18N.zh, {
+  p_fishery: "E／右鍵 · 進入釣魚場", p_angler: "E／右鍵 · 和老漁夫說話", angler: "老漁夫", fy_board: "漁獲榜",
+  fy_hello: "歡迎來到我的釣魚場，小夥子！借你一套像樣的漁夫裝，帶著劍會把魚嚇跑的。站在岸邊或棧橋盡頭拋竿吧。",
+  fy_tip_mouse: "盯著浮標。輕輕抖一下只是在試咬，先別動。整個沉下去時，馬上按左鍵或空白鍵！",
+  fy_tip_immersion: "用手去感覺釣竿。輕輕的顫動是試咬，別理它。重重一震就是上鉤了：快按前側鍵！",
+  fy_tip_click: "先把主按鍵壓住，魚上鉤時再按前側鍵。收線的時候也不能放開，不然線會斷。",
+  fy_tip_rare: "越稀有的魚，吐鉤越快、掙扎越久。聽說這池子裡住著一條背上有紅色愛心的白錦鯉。",
+  fy_tip_board: "釣到的每種魚都會掛上漁獲榜，還會記下你釣過最大的一條。這池子裡有五種魚，把榜掛滿吧！"
 });

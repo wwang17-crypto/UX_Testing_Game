@@ -350,7 +350,7 @@
     near = null;
   }
   function updatePrompt() {
-    if (!RW.player.inside) { near = null; return; }
+    if (!RW.player.inside || RW.player.fishery) { near = null; return; }
     const t = RW.t; near = RW.player.inside && !busy && !RW.player.dead ? findNear() : null;
     if (!near) return RW.rpg.prompt(null);
     if (near.type === 'crop') return RW.rpg.prompt(t('p_harvest').replace('{c}', RW.rpg.FOOD[near.o.plant] + ' ' + t('crop_' + near.o.plant)));
@@ -373,7 +373,7 @@
       }
       if (busy) return;
       if (!p.inside && Math.hypot(p.x - HS.x, p.z - (HS.z + 1.6)) < 1.4) go(true);
-      else if (p.inside && p.z > IZ + 8.3 && Math.abs(p.x - IX) < 2.4) go(false);
+      else if (p.inside && !p.fishery && p.z > IZ + 8.3 && Math.abs(p.x - IX) < 2.4) go(false);
     }
   };
 })();
