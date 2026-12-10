@@ -1,12 +1,14 @@
 /* "UX test" mode: talks to the local haptic bridge (haptic_bridge.py, ws://127.0.0.1:8787) that drives the X4 Superstrike.
    When ticked: front side button (Forward, button 4) = attack, rear side button (Back, button 3) = talk / harvest,
    left/right buttons are inert in the world, and haptic events are forwarded to the bridge. Unticked: normal mouse, nothing is sent.
-   Mode (dropdown next to the tick): 'immersion' = as above; 'click' = the front button is the only combat button
-   (tap = roll then attack, hold 1 s = ultimate: hits every monster around the hero) and no haptics are sent. */
+   Mode (dropdown next to the tick): 'immersion' = as above; 'click' = no haptics, instead the bridge streams how deep the
+   X4 main buttons (ADC) are pressed and they act as a modifier for the front side button:
+   side = normal attack, ADC pressed + side = roll then attack, ADC held 1 s + side = ultimate (hits every monster around the hero). */
 (function () {
   const URL = 'ws://127.0.0.1:8787', KEY = 'rw_uxtest', MKEY = 'rw_uxmode', $ = id => document.getElementById(id);
-  const HOLD_MS = 1000, DEBOUNCE_MS = 120, ULT_DMG = 60, ULT_RADIUS = 22, ULT_CD = 5; // ultimate: damage per monster, reach (world units), cooldown (s)
-  let ws = null, state = 'off', retry = 0, holdT = 0, held = false, ultAt = -99, lastUp = -9e9, skipUp = false, evLog = []; // state: off | connecting | on
+  const HOLD_MS = 1000, DEBOUNCE_MS = 120, ADC_ON = 0.25, ADC_OFF = 0.15, ADC_STALE_MS = 600, ULT_DMG = 60, ULT_RADIUS = 22, ULT_CD = 5;
+  // ADC_ON/OFF = press depth (0..1) with hysteresis; ultimate: damage per monster, reach (world units), cooldown (s)
+  let ws = null, state = 'off', retry = 0, ultAt = -99, lastUp = -9e9, evLog = [], adcOn = false, adcSince = 0, adcAt = 0; // state: off | connecting | on
   const hw = RW.hw = {
     ux: false, mode: 'immersion', // mode: immersion | click
     // gameplay action for a mouse button: 0 = attack, 2 = interact, -1 = ignore (side buttons are remapped in UX test mode)
@@ -21,12 +23,19 @@
   function connect() {
     if (!hw.ux || ws) return; state = 'connecting'; show();
     try { ws = new WebSocket(URL); } catch (e) { ws = null; return again(); }
-    ws.onopen = () => { state = 'on'; show(); };
-    ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.type === 'status') hw.info = m; show(); } catch (x) { } };
+    ws.onopen = () => { state = 'on'; show(); sendMode(); };
+    ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.type === 'adc') adcUpdate(m.l, m.r); else if (m.type === 'status') { hw.info = m; show(); } } catch (x) { } };
     ws.onclose = () => { ws = null; state = 'connecting'; show(); again(); };
     ws.onerror = () => { };
   }
-  // --- click mode: the front side button is the only combat button ---
+  // --- click mode: X4 main-button press depth (ADC, streamed by the bridge) modifies the front side button ---
+  const sendMode = () => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'mode', adc: hw.ux && hw.mode === 'click' })); };
+  function adcUpdate(l, r) {
+    adcAt = performance.now(); const d = Math.max(l, r);
+    if (!adcOn && d >= ADC_ON) { adcOn = true; adcSince = adcAt; } else if (adcOn && d < ADC_OFF) adcOn = false;
+    const el = $('hw-adc'); if (el) { const h = adcHeldMs(); el.textContent = 'ADC L ' + Math.round(l * 100) + '% R ' + Math.round(r * 100) + '%' + (h >= HOLD_MS ? '  ULT READY' : h >= 0 ? '  ' + (h / 1000).toFixed(1) + 's' : ''); }
+  }
+  const adcHeldMs = () => adcOn && performance.now() - adcAt < ADC_STALE_MS ? performance.now() - adcSince : -1; // -1 = ADC not pressed (or bridge silent)
   const canFight = () => $('overlay').hidden && !RW.player.dead;
   function ultimate() {
     const now = performance.now() / 1000, C = RW.combat; if (now - ultAt < ULT_CD) return; ultAt = now;
@@ -49,20 +58,16 @@
   }
   function frontDown() {
     trace('↓');
-    if (performance.now() - lastUp < DEBOUNCE_MS) { skipUp = true; trace('(bounce ignored)'); return; } // contact bounce: down right after an up
+    if (performance.now() - lastUp < DEBOUNCE_MS) { trace('(bounce ignored)'); return; } // contact bounce: down right after an up
     if (!canFight()) return;
     if (RW.heartstone.active) { RW.heartstone.tap(); return; }
-    RW.audio.init(); held = true; clearTimeout(holdT);
-    holdT = setTimeout(() => { if (held) { held = false; ultimate(); } }, HOLD_MS);
-  }
-  function frontUp() {
-    trace('↑'); lastUp = performance.now(); if (skipUp) { skipUp = false; return; }
-    clearTimeout(holdT); if (!held) return; held = false; // short press: roll toward the cursor, then swing when the roll ends
-    if (!canFight() || RW.heartstone.active) return;
-    RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click();
+    RW.audio.init(); const h = adcHeldMs();
+    if (h >= HOLD_MS) ultimate(); // ADC held 1 s
+    else if (h >= 0) RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click(); // ADC pressed: roll toward the cursor, swing when the roll ends
+    else RW.combat.click(); // plain side button: normal attack
   }
   addEventListener('mousedown', e => { if (hw.ux && hw.mode === 'click' && e.button === 4 && !(e.target.closest && e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg'))) frontDown(); }, true);
-  addEventListener('mouseup', e => { if (hw.ux && hw.mode === 'click' && e.button === 4) frontUp(); }, true);
+  addEventListener('mouseup', e => { if (hw.ux && hw.mode === 'click' && e.button === 4) { trace('↑'); lastUp = performance.now(); } }, true);
   function again() { clearTimeout(retry); if (hw.ux) retry = setTimeout(connect, 2000); }
   function show() {
     const el = $('hw-status'); if (!el) return;
@@ -83,7 +88,7 @@
     const sel = $('hw-mode');
     try { const m = localStorage.getItem(MKEY); if (m === 'click' || m === 'immersion') hw.mode = m; } catch (e) { }
     sel.value = hw.mode; sel.hidden = true;
-    sel.onchange = () => { sel.blur(); hw.mode = sel.value; held = false; clearTimeout(holdT); try { localStorage.setItem(MKEY, hw.mode); } catch (e) { } if (ws) try { ws.send('{"type":"stop"}'); } catch (e) { } };
+    sel.onchange = () => { sel.blur(); hw.mode = sel.value; adcOn = false; try { localStorage.setItem(MKEY, hw.mode); } catch (e) { } if (ws) try { ws.send('{"type":"stop"}'); } catch (e) { } sendMode(); };
     cb.onchange = () => { cb.blur(); hw.set(cb.checked); sel.hidden = !cb.checked; };
     setInterval(show, 1000); // keeps the status text in step with a language switch
     let v = false; try { v = localStorage.getItem(KEY) === '1'; } catch (e) { }
