@@ -49,8 +49,9 @@
   function build(scene) {
     // ---- the hut on the overworld ----
     const hy = RW.heightAt(F.x, F.z);
-    if (!billboard(scene, 'house_fishhut', 5.4, F.x, F.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x5a6a7a })); b.position.set(F.x, hy + 1.75, F.z - 1); scene.add(b); }
-    RW.colliders.push({ x0: F.x - 3.4, x1: F.x + 3.4, z0: F.z - 2.4, z1: F.z + 0.4 });
+    if (RW.asset('facade_fishhut')) { RW.house3d(scene, { x: F.x, z: F.z + 0.4, w: 7.5, d: 3.4, h: 3.2, roofH: 1.9, facade: 'facade_fishhut', side: 'wall_side_fishhut', roof: 'roof_moss', ridgeCol: 0x3a3a34 }); billboard(scene, 'prop_tackle', 1.4, F.x - 4.6, F.z + 0.4, { y: hy }); }
+    else if (!billboard(scene, 'house_fishhut', 5.4, F.x, F.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x5a6a7a })); b.position.set(F.x, hy + 1.75, F.z - 1); scene.add(b); }
+    RW.colliders.push({ x0: F.x - 3.75, x1: F.x + 3.75, z0: F.z - 3.0, z1: F.z + 0.4 });
 
     // ---- the room ----
     const room = new THREE.Group(); room.position.set(IX, 0, IZ); scene.add(room);

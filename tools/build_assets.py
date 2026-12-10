@@ -13,7 +13,7 @@ CHROMES = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Progra
            '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
 
 PAGE = """<html><body><pre id="out"></pre><script>
-const FILES = %s, MAXD = {house: 640, npc: 480, icon: 128, ground: 256, floor: 256, wall: 256, cliff: 256, default: 320}, TILE = /^(ground|floor|wall|cliff)_/;
+const FILES = %s, MAXD = {house: 640, npc: 480, icon: 128, ground: 256, floor: 256, wall: 256, cliff: 256, roof: 256, facade: 640, default: 320}, TILE = /^(ground|floor|wall|cliff|roof|facade)_/;
 const out = {}; let left = FILES.length;
 const finish = () => { if (--left === 0) document.getElementById('out').textContent = JSON.stringify(out); };
 function key(c) { // flood-fill the green background from the border, then clean the fringe

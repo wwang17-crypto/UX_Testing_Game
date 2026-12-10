@@ -260,9 +260,9 @@
 
   function build(scn) {
     // exterior cottage next to the spawn point, with a solid footprint, plus village props: well, haystacks, flower bushes
-    const houseArt = RW.asset('house_exterior');
-    billboard(scn, houseArt ? artTex(houseArt) : tex(112, 100, houseDraw), houseArt ? 6.25 * houseArt.w / houseArt.h : 7.0, 6.25, HS.x, RW.heightAt(HS.x, HS.z), HS.z, 1, 0x1a1008);
-    RW.colliders.push({ x0: HS.x - 3.4, x1: HS.x + 3.4, z0: HS.z - 3, z1: HS.z + 0.6 });
+    if (RW.asset('facade_cottage')) RW.house3d(scn, { x: HS.x, z: HS.z + 0.6, w: 9.4, d: 4.4, h: 4.0, roofH: 2.6, facade: 'facade_cottage', side: 'wall_side_cottage', roof: 'roof_red', chimney: { x: 2.6, h: 2.0 } });
+    else { const houseArt = RW.asset('house_exterior'); billboard(scn, houseArt ? artTex(houseArt) : tex(112, 100, houseDraw), houseArt ? 6.25 * houseArt.w / houseArt.h : 7.0, 6.25, HS.x, RW.heightAt(HS.x, HS.z), HS.z, 1, 0x1a1008); }
+    RW.colliders.push({ x0: HS.x - 4.7, x1: HS.x + 4.7, z0: HS.z - 3.8, z1: HS.z + 0.6 });
     const prop = (name, w, h, x, z, col, flip = 1) => { const art = name !== 'bush' && RW.asset('prop_' + name); return art ? billboard(scn, artTex(art), h * art.w / art.h, h, x, RW.heightAt(x, z), z, flip, 0x100a04) : billboard(scn, A.nearest(new THREE.CanvasTexture(A.paint(name === 'hay' ? 36 : 32, name === 'hay' ? 36 : name === 'well' ? 36 : 28, OUT, (T, r, f) => propDraw[name](T, r, f, col)))), w, h, x, RW.heightAt(x, z), z, flip, 0x100a04); };
     prop('well', 2.3, 2.6, HS.x + 7.8, HS.z + 1.5); RW.colliders.push({ x0: HS.x + 6.8, x1: HS.x + 8.8, z0: HS.z + 0.8, z1: HS.z + 1.9 });
     prop('hay', 2.2, 2.2, HS.x - 6.6, HS.z - 1.2); prop('hay', 1.7, 1.7, HS.x - 8.4, HS.z - 0.2); prop('hay', 1.9, 1.9, HS.x + 6.2, HS.z - 2.2);

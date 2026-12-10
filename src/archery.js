@@ -50,8 +50,9 @@
     scene = s;
     // ---- the hall on the overworld ----
     const hy = RW.heightAt(A.x, A.z);
-    if (!billboard(scene, 'house_archery', 5.4, A.x, A.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x8a4a2a })); b.position.set(A.x, hy + 1.75, A.z - 1); scene.add(b); }
-    RW.colliders.push({ x0: A.x - 3.2, x1: A.x + 3.2, z0: A.z - 2.4, z1: A.z + 0.4 });
+    if (RW.asset('facade_archery')) { RW.house3d(scene, { x: A.x, z: A.z + 0.4, w: 7.5, d: 3.4, h: 3.2, roofH: 1.9, facade: 'facade_archery', side: 'wall_side_archery', roof: 'roof_green', ridgeCol: 0x1a3a1a }); billboard(scene, 'prop_haybale', 1.2, A.x + 4.6, A.z + 0.5, { y: hy }); }
+    else if (!billboard(scene, 'house_archery', 5.4, A.x, A.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x8a4a2a })); b.position.set(A.x, hy + 1.75, A.z - 1); scene.add(b); }
+    RW.colliders.push({ x0: A.x - 3.75, x1: A.x + 3.75, z0: A.z - 3.0, z1: A.z + 0.4 });
 
     // ---- the room ----
     room = new THREE.Group(); room.position.set(IX, 0, IZ); scene.add(room);

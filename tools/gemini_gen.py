@@ -184,6 +184,19 @@ add('archery', 'npc_archer', 'A calm female archery master NPC: short dark ponyt
 add('archery', 'hero_bow', POSE + 'But instead of the sword he holds a wooden longbow: standing side-on in an archery stance, the left arm fully extended straight to the right holding the bow vertically, the right hand pulling the string back to his cheek with an arrow nocked and pointing horizontally to the right. NO sword in his hands. NO motion effect, only the character.' + SPRITE, '1:1')
 EXTRA_REFS['hero_bow'] = ['hero_swing_slash']
 
+# 13 3D houses: the cottage, fishing hut and archery hall are built as boxes with a gable roof; these are their facades and tiles
+FACADE = (' Flat orthographic front elevation of ONE house wall only, seen perfectly straight on: NO roof, NO sky, NO ground, NO perspective, NO side walls. '
+          'The wall fills the entire image edge to edge. No text, no letters, no green screen.')
+add('house3d', 'facade_cottage', 'Front wall of a cozy fairy-tale village cottage: cream plaster with dark brown timber framing, a round-topped wooden door in the centre with a small lantern beside it, one window with blue shutters and a flower box on each side of the door.' + FACADE, '21:9')
+add('house3d', 'facade_fishhut', 'Front wall of a lakeside fishing hut: weathered blue-grey vertical wooden planks, an open dark doorway in the centre, a round wooden sign shaped like a fish above the doorway, a small square window on each side, a fishing net hanging on the wall.' + FACADE, '21:9')
+add('house3d', 'facade_archery', 'Front wall of an archery hall: red-brown timber planks with dark wooden beams, an open dark doorway in the centre, a round straw archery target with red and yellow rings mounted above the doorway, two crossed bows on the wall on one side and a small window on the other.' + FACADE, '21:9')
+add('house3d', 'wall_side_cottage', 'Cottage wall texture: cream plaster with dark brown timber framing beams, seen from the side.' + TILE)
+add('house3d', 'wall_side_fishhut', 'Weathered blue-grey vertical wooden plank wall texture, seen from the side.' + TILE)
+add('house3d', 'wall_side_archery', 'Red-brown horizontal timber plank wall texture with dark beams, seen from the side.' + TILE)
+add('house3d', 'roof_red', 'Roof texture: rows of overlapping orange-red clay roof tiles, seen from above.' + TILE)
+add('house3d', 'roof_moss', 'Roof texture: rows of weathered grey wooden shingles with patches of green moss, seen from above.' + TILE)
+add('house3d', 'roof_green', 'Roof texture: rows of overlapping dark green glazed roof tiles, seen from above.' + TILE)
+
 def key():
     k = os.environ.get('GEMINI_API_KEY')
     p = pathlib.Path.home() / '.config' / 'gemini' / 'api_key'

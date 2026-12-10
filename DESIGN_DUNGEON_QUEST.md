@@ -392,3 +392,14 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
     - **click**: no haptics. Holding the main buttons (ADC) is aiming. The view zooms in like a scope (up to 2.5×, about the spot the cursor was on when aiming began, with a vignette), so mouse movement is 2.5× finer. Sway 0.032 → 0.002 rad and spread 0.026 → 0.003 rad over 1 s. The ring turns from orange to yellow to green. The front side button shoots. Shooting without aiming is wild.
   - Normal (mouse / immersion) sway is 0.016 rad and spread 0.010 rad.
   - Logs: `archery_enter/leave`, `arrow_shot {mode, aimed, aimMs, target, dist}`, `arrow_hit {mode, target, ring, pts, err}`, `arrow_round {score, hits, best}`.
+
+## 18. 3D village buildings (v1.1)
+- The cottage, the fishing hut and the archery hall are no longer flat billboards. `src/house3d.js` builds each one in 3D:
+  - The body is a box. The front wall carries a Gemini facade texture (`facade_*`), and the sides and back use a tiled wall texture (`wall_side_*`).
+  - Each side has a gable end, and the two-slope roof (`roof_red` / `roof_moss` / `roof_green`) has a ridge, fascia boards and a stone footing. The cottage also has a chimney.
+  - The roof is raised so its eave sits at the wall top and never hides the facade.
+- Sizes:
+  - Cottage: 9.4 × 4.4 m, walls 4.0 m.
+  - Fishing hut and archery hall: 7.5 × 3.4 m, walls 3.2 m.
+  - Colliders were enlarged to match; the door spots are unchanged.
+- The old billboard art is still the fallback if a facade texture is missing.
