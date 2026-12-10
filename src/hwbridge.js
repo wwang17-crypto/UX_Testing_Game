@@ -5,8 +5,8 @@
    (tap = roll then attack, hold 1 s = ultimate: hits every monster around the hero) and no haptics are sent. */
 (function () {
   const URL = 'ws://127.0.0.1:8787', KEY = 'rw_uxtest', MKEY = 'rw_uxmode', $ = id => document.getElementById(id);
-  const HOLD_MS = 1000, ULT_DMG = 60, ULT_RADIUS = 22, ULT_CD = 5; // ultimate: damage per monster, reach (world units), cooldown (s)
-  let ws = null, state = 'off', retry = 0, holdT = 0, held = false, ultAt = -99; // state: off | connecting | on
+  const HOLD_MS = 1000, DEBOUNCE_MS = 120, ULT_DMG = 60, ULT_RADIUS = 22, ULT_CD = 5; // ultimate: damage per monster, reach (world units), cooldown (s)
+  let ws = null, state = 'off', retry = 0, holdT = 0, held = false, ultAt = -99, lastUp = -9e9, skipUp = false, evLog = []; // state: off | connecting | on
   const hw = RW.hw = {
     ux: false, mode: 'immersion', // mode: immersion | click
     // gameplay action for a mouse button: 0 = attack, 2 = interact, -1 = ignore (side buttons are remapped in UX test mode)
@@ -42,13 +42,21 @@
     }
     C.hitstop = 0.15 + (kill ? 0.04 : 0); RW.hitShake = 0.6; RW.audio.hit(2, kill); RW.rpg.toast(RW.t('hw_ult'));
   }
+  // live trace of the front button (shown under the mode dropdown): lets us see chatter / auto-repeat from the hardware
+  function trace(txt) {
+    const now = performance.now(); evLog.push((evLog.length ? '+' + Math.round(now - evLog.t) + 'ms ' : '') + txt); evLog.t = now; if (evLog.length > 6) evLog.shift();
+    const el = $('hw-btn'); if (el) el.textContent = evLog.join('  ');
+  }
   function frontDown() {
+    trace('↓');
+    if (performance.now() - lastUp < DEBOUNCE_MS) { skipUp = true; trace('(bounce ignored)'); return; } // contact bounce: down right after an up
     if (!canFight()) return;
     if (RW.heartstone.active) { RW.heartstone.tap(); return; }
     RW.audio.init(); held = true; clearTimeout(holdT);
     holdT = setTimeout(() => { if (held) { held = false; ultimate(); } }, HOLD_MS);
   }
   function frontUp() {
+    trace('↑'); lastUp = performance.now(); if (skipUp) { skipUp = false; return; }
     clearTimeout(holdT); if (!held) return; held = false; // short press: roll toward the cursor, then swing when the roll ends
     if (!canFight() || RW.heartstone.active) return;
     RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click();
