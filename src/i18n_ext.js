@@ -205,8 +205,8 @@ Object.assign(RW.I18N.en, {
   ev_rhythm: "OnRhythmBeat · heartbeat stone", ev_hit_heavy: "OnSwordHit · finisher (heavy)", ev_kill: "OnSwordHit · finishing blow"
 });
 // UX test (hardware mouse)
-Object.assign(RW.I18N.en, { hw_ux: "UX test (side buttons)", hw_on: "bridge connected", hw_dry: "bridge (dry run)", hw_wait: "waiting for bridge…" });
-Object.assign(RW.I18N.zh, { hw_ux: "UX test（側鍵）", hw_on: "橋接已連線", hw_dry: "橋接（模擬）", hw_wait: "等待橋接程式…" });
+Object.assign(RW.I18N.en, { hw_ux: "UX test (side buttons)", hw_on: "bridge connected", hw_dry: "bridge (dry run)", hw_wait: "waiting for bridge…", hw_m_imm: "Immersion (haptic feel)", hw_m_click: "Click (1 button: tap roll+hit / hold 1s ultimate)", hw_ult: "Ultimate!" });
+Object.assign(RW.I18N.zh, { hw_ux: "UX test（側鍵）", hw_on: "橋接已連線", hw_dry: "橋接（模擬）", hw_wait: "等待橋接程式…", hw_m_imm: "Immersion（觸覺回饋）", hw_m_click: "Click（單鍵：輕按翻滾攻擊／按住1秒大絕）", hw_ult: "大絕！" });
 Object.assign(RW.I18N.zh, {
   q5_t: "裂隙的心跳", q5_o: "回應心跳石",
   dlg_q5: "你感覺到了嗎？礦坑安靜下來之後，大地開始有了脈搏。荒原上有三塊古老的立石，像心臟一樣在跳。把手放上去，回應它們的節奏。……那個節奏，我以前聽過。",
