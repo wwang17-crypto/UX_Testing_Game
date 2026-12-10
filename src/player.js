@@ -9,14 +9,15 @@
     inside: false, dungeon: null, bounds: null, camFix: null, rollT: 0, rollCd: 0, iframe: 0, rollDx: 0, rollDz: 0, dodgeAt: -9, dodgeFrom: null, perfectUsed: true, frozen: false, hp: P.hp, dead: false, inv: 0, deadT: 0, kx: 0, kz: 0, onHurt: null, onDeath: null,
     x: 0, z: 0, y: 0, face: 0, aimFace: 0, moving: false, zone: 'normal', speedMul: 1, stepDist: 0, stepped: false,
     build(scene) {
-      this.sp = RW.sprite.make(SPRITE_DATA_URLS['assets/hero_hunter.png'], 1.9, 139 / 220);
+      const HS = RW.C.HERO_SCALE;
+      this.sp = RW.sprite.make(SPRITE_DATA_URLS['assets/hero_hunter.png'], 1.9 * HS, 139 / 220);
       this.group = this.sp.root; scene.add(this.group);
       // sword swing poses (Gemini art): wind-up, horizontal slash, overhead chop. pxm = pixels per metre of the trimmed art, ox = shift so the feet stay under the hero
       this.poses = {}; this.pose = null;
       // angler / angler_fish: the fisherman's outfit worn inside the fishing lodge (pxm null = fixed height in metres)
       for (const [k, pxm, ox, h] of [['wind', 169, -0.11], ['slash', 165, 0.02], ['slam', 140, 0], ['fish', 169, 0.19], ['angler', null, 0, 1.98], ['angler_fish', 169, 0.19]]) {
         const a = RW.asset(k === 'fish' || k.startsWith('angler') ? 'hero_' + k : 'hero_swing_' + k); if (!a) continue;
-        const ps = RW.sprite.make(a.u, pxm ? a.h / pxm : h, a.w / a.h, 1, true); ps.root.children[0].visible = false; ps.mesh.geometry.translate(ox, 0, 0); ps.mesh.visible = false;
+        const ps = RW.sprite.make(a.u, (pxm ? a.h / pxm : h) * HS, a.w / a.h, 1, true); ps.root.children[0].visible = false; ps.mesh.geometry.translate(ox * HS, 0, 0); ps.mesh.visible = false;
         this.group.add(ps.root); this.poses[k] = ps;
       }
       this.light = new THREE.PointLight(0xffa94d, 1.3, 10); scene.add(this.light); // lantern glow, as in the town
@@ -32,7 +33,7 @@
       if (!blocked(this.x, nz)) this.z = nz;
     },
     reset() { this.fishery = false; this.outfit = null; this.inside = false; this.dungeon = null; this.bounds = null; this.camFix = null; this.rollT = 0; this.rollCd = 0; this.iframe = 0; this.frozen = false; this.hp = this.maxHp; this.dead = false; this.inv = 0; this.deadT = 0; this.kx = 0; this.kz = 0; this.sp.mesh.visible = true; this.sp.tilt = 0; this.x = 0; this.z = 0; this.face = 0; this.aimFace = 0; this.moving = false; this.zone = 'normal'; this.speedMul = 1; this.stepDist = 0; camInit = false; this.sync(); },
-    sync() { this.y = this.inside || this.dungeon ? 0 : RW.heightAt(this.x, this.z); this.group.position.set(this.x, this.y, this.z); this.light.position.set(this.x, this.y + 2.4, this.z); },
+    sync() { this.y = this.inside || this.dungeon ? 0 : RW.heightAt(this.x, this.z); this.group.position.set(this.x, this.y, this.z); this.light.position.set(this.x, this.y + 3.4, this.z); },
     update(dt, keys) {
       // fixed camera: W = away from camera (-Z), D = screen right (+X)
       if (this.dead || this.frozen) keys = {};

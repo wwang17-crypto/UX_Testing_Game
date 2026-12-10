@@ -84,7 +84,7 @@
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.1), new THREE.MeshLambertMaterial({ color: 0x8a3a24 })); mat.rotation.x = -Math.PI / 2; mat.position.set(0, 0.03, HD - 0.4); room.add(mat);
     // the old angler
     const na = RW.asset('npc_angler');
-    if (na) { npcSp = RW.sprite.make(na.u, 1.95, na.w / na.h, 1, true); npcSp.root.position.set(NPC.x, 0, NPC.z); room.add(npcSp.root); }
+    if (na) { npcSp = RW.sprite.make(na.u, 1.95 * C.HERO_SCALE, na.w / na.h, 1, true); npcSp.root.position.set(NPC.x, 0, NPC.z); room.add(npcSp.root); }
     RW.colliders.push({ x0: IX + NPC.x - 0.5, x1: IX + NPC.x + 0.5, z0: IZ + NPC.z - 0.3, z1: IZ + NPC.z + 0.3 });
     // the pond is solid (you fish from the shore or the pier)
     RW.colliders.push({ x0: IX + WATER.x0, x1: IX + PIER.x0, z0: IZ + WATER.z0, z1: IZ + WATER.z1 }, { x0: IX + PIER.x1, x1: IX + WATER.x1, z0: IZ + WATER.z0, z1: IZ + WATER.z1 }, { x0: IX + PIER.x0, x1: IX + PIER.x1, z0: IZ + WATER.z0, z1: IZ + PIER.z0 });

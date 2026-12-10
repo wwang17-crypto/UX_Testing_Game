@@ -22,7 +22,7 @@
   }
   function build(scene) {
     const a = RW.asset('npc_elder');
-    elder = a ? RW.sprite.make(a.u, 2.1, a.w / a.h, 1, true) : RW.sprite.make(RW.art.paint(16, 24, '#2a1608', T => { T.P(4, 4, 8, 8, '#f0d0a8'); T.P(3, 12, 10, 12, '#8a6a4a'); T.P(4, 9, 8, 6, '#f4f4f4'); }, 1), 2.1, 16 / 24);
+    elder = a ? RW.sprite.make(a.u, 2.1 * C.HERO_SCALE, a.w / a.h, 1, true) : RW.sprite.make(RW.art.paint(16, 24, '#2a1608', T => { T.P(4, 4, 8, 8, '#f0d0a8'); T.P(3, 12, 10, 12, '#8a6a4a'); T.P(4, 9, 8, 6, '#f4f4f4'); }, 1), 2.1, 16 / 24);
     elder.root.position.set(E.x, RW.heightAt(E.x, E.z), E.z); scene.add(elder.root);
     RW.colliders.push({ x0: E.x - 0.5, x1: E.x + 0.5, z0: E.z - 0.4, z1: E.z + 0.2 });
     $('dlg').addEventListener('click', () => { $('dlg').hidden = true; dlgT = 0; }); // click to skip (never force reading)
@@ -87,7 +87,7 @@
     const p = RW.player, q = cur(), T = RW.t;
     // elder marker: ! = new quest, ? = ready to report
     mark.visible = !p.inside && !p.dungeon && (!st.accepted || st.ready);
-    if (mark.visible) { mark.material.map = markTexture(st.ready ? '?' : '!', st.ready ? '#7ae07a' : '#ffd040'); mark.position.set(E.x, RW.heightAt(E.x, E.z) + 2.7 + Math.sin(performance.now() / 250) * 0.12, E.z); }
+    if (mark.visible) { mark.material.map = markTexture(st.ready ? '?' : '!', st.ready ? '#7ae07a' : '#ffd040'); mark.position.set(E.x, RW.heightAt(E.x, E.z) + 3.8 + Math.sin(performance.now() / 250) * 0.12, E.z); }
     if (q && q.type === 'reach' && st.accepted && Math.hypot(p.x - C.RIFT.x, p.z - C.RIFT.z) < C.RIFT.r + 6) advance();
     const near = !p.inside && !p.dungeon && !p.dead && Math.hypot(p.x - E.x, p.z - E.z) < 3;
     if (near) { RW.rpg.prompt(T('p_elder')); promptOn = true; } else if (promptOn) { RW.rpg.prompt(null); promptOn = false; }

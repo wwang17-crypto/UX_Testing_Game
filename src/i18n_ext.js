@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish (fishing lodge by the west pond) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish (fishing lodge next to the plaza) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -93,7 +93,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚（西邊池塘旁的釣魚場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚（廣場旁的釣魚場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",
@@ -265,3 +265,6 @@ Object.assign(RW.I18N.zh, {
   fy_tip_rare: "越稀有的魚，吐鉤越快、掙扎越久。聽說這池子裡住著一條背上有紅色愛心的白錦鯉。",
   fy_tip_board: "釣到的每種魚都會掛上漁獲榜，還會記下你釣過最大的一條。這池子裡有五種魚，把榜掛滿吧！"
 });
+// v0.9: day / night
+Object.assign(RW.I18N.en, { dn_night: "Night falls... skeletons grow stronger (attack x1.5)", dn_day: "Dawn breaks. The skeletons weaken again.", dn_skel: "💀 ATK x1.5" });
+Object.assign(RW.I18N.zh, { dn_night: "夜幕降臨……骷髏的攻擊力提升了（×1.5）", dn_day: "天亮了，骷髏又變弱了。", dn_skel: "💀 攻擊 ×1.5" });

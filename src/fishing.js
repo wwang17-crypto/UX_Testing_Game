@@ -105,7 +105,7 @@
     RW.combat.fb.OnReward(); RW.audio.reward(); RW.fx.sparks(new THREE.Vector3(bob.position.x, cur.wy + 0.3, bob.position.z), { x: 0, z: 0 }, 20);
     // the fish leaps out of the water to the hero
     const a = RW.asset('icon_fish' + f[0].slice(1));
-    if (a) { const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.TextureLoader().load(a.u), transparent: true, depthWrite: false })); spr.scale.set(1.2 * a.w / a.h, 1.2, 1); scene.add(spr); jump = { spr, t: 0, from: bob.position.clone(), to: new THREE.Vector3(RW.player.x, RW.player.y + 1.6, RW.player.z) }; }
+    if (a) { const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.TextureLoader().load(a.u), transparent: true, depthWrite: false })); spr.scale.set(1.2 * a.w / a.h, 1.2, 1); scene.add(spr); jump = { spr, t: 0, from: bob.position.clone(), to: new THREE.Vector3(RW.player.x, RW.player.y + 1.6 * C.HERO_SCALE, RW.player.z) }; }
     R.gold += f[3]; R.addXp(f[4], RW.t('fi_caught').replace('{f}', RW.t('fish_' + f[0])).replace('{s}', size) + (best && !first ? ' · ' + RW.t('fi_best') : ''));
     if (f[0] === 'f5' && first) setTimeout(() => RW.quests.say('fi_koi', 'elder', 9), 1500);
     end(); R.render(); R.save(); RW.treasure && RW.treasure.render(); RW.fishery.drawBoard();
@@ -130,8 +130,8 @@
     if (cur.dunk > 0) y -= 0.3;
     if (cur.phase === 'reel') y -= 0.15 + Math.random() * 0.1;
     bob.position.y = y;
-    const tipX = p.x + p.sp.facing * 1.04, tipY = p.y + 1.61, pos = line.geometry.attributes.position; // rod tip of the hero_fish art (sprite leans back 0.3 rad)
-    pos.setXYZ(0, tipX, tipY, p.z - 0.5); pos.setXYZ(1, bob.position.x, y + 0.1, bob.position.z); pos.needsUpdate = true;
+    const HS = C.HERO_SCALE, tipX = p.x + p.sp.facing * 1.04 * HS, tipY = p.y + 1.61 * HS, pos = line.geometry.attributes.position; // rod tip of the hero_fish art (sprite leans back 0.3 rad)
+    pos.setXYZ(0, tipX, tipY, p.z - 0.5 * HS); pos.setXYZ(1, bob.position.x, y + 0.1, bob.position.z); pos.needsUpdate = true;
     if (cur.phase === 'wait' && cur.t >= cur.wait) {
       if (cur.nibbles > 0) { cur.nibbles--; nibble(); cur.t = 0; cur.wait = 0.6 + Math.random() * 1.2; }
       else bite();

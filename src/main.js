@@ -109,7 +109,7 @@
     leaves.position.set(Math.round(p.x), p.y, Math.round(p.z));
     leaves.visible = !p.inside && !p.dungeon; // no falling leaves indoors
     RW.terrain.applyEnv(scene, p.x, p.z, dt); RW.dungeon.applyEnv(scene, dt, camera);
-    RW.quests.update(dt, camera); RW.treasure.update(dt); RW.spirits.update(dt); RW.heartstone.update(dt); RW.fishing.update(dt); RW.fishery.update(dt);
+    RW.quests.update(dt, camera); RW.treasure.update(dt); RW.spirits.update(dt); RW.heartstone.update(dt); RW.fishing.update(dt); RW.fishery.update(dt); RW.daynight.update(dt);
     p.updateCamera(camera, dt, shakeAmp);
     RW.hud.update(dt, p.zone, fb.getDisplay(), kills);
     $('hp-fill').style.width = (p.hp / p.maxHp * 100) + '%'; $('hp-num').textContent = Math.ceil(p.hp);

@@ -148,6 +148,7 @@
     }
     // bats / goblins: hunt the player when close (not while the player stands in the safe zone) and strike after a short wind-up
     chase(dt, ch) {
+      const R = ch.reach * this.S * 2; // reach was tuned at MOB_SCALE 0.5: bigger bodies reach further
       const p = RW.player, S = RW.C.SAFE, pdx = p.x - this.x, pdz = p.z - this.z, pd = Math.hypot(pdx, pdz) || 1;
       const safe = Math.hypot(p.x - S.x, p.z - S.z) < S.r;
       this.aggro = !p.dead && !safe && pd < ch.aggro * (this.aggro ? 1.6 : 1);
@@ -156,13 +157,13 @@
       if (Math.abs(pdx) > 0.05) this.sp.facing = pdx > 0 ? 1 : -1;
       if (this.windup > 0) {
         this.windup -= dt;
-        if (this.windup <= 0) { this.cool = ch.cd; if (!p.checkPerfect(this.x, this.z, ch.reach + 0.7, this.kind) && pd <= ch.reach + 0.7) p.hurt(ch.dmg, pdx / pd, pdz / pd, this.kind); }
+        if (this.windup <= 0) { this.cool = ch.cd; if (!p.checkPerfect(this.x, this.z, R + 0.7, this.kind) && pd <= R + 0.7) p.hurt(Math.round(ch.dmg * this.dmgMul()), pdx / pd, pdz / pd, this.kind); }
         return true;
       }
-      if (pd <= ch.reach && this.cool <= 0) { this.windup = ch.windup; RW.sprite.flash(this.sp, 0xff5020); return true; }
+      if (pd <= R && this.cool <= 0) { this.windup = ch.windup; RW.sprite.flash(this.sp, 0xff5020); return true; }
       const s = this.speed * (ch.mul || 1) * dt;
       if (this.cool > 0 && ch.retreat && pd < 4) { this.x -= pdx / pd * s * 0.7; this.z -= pdz / pd * s * 0.7; this.sp.state = 'walk'; }
-      else if (pd > ch.reach * 0.7) { this.x += pdx / pd * s; this.z += pdz / pd * s; this.sp.state = 'walk'; }
+      else if (pd > R * 0.7) { this.x += pdx / pd * s; this.z += pdz / pd * s; this.sp.state = 'walk'; }
       this.clampPos();
       return true;
     }
@@ -172,6 +173,8 @@
       this.kx = dx / l * knock * 2.2 * kr; this.kz = dz / l * knock * 2.2 * kr;
       return this.hp <= 0;
     }
+    // skeletons hit harder at night on the overworld (daynight.js)
+    dmgMul() { return this.kind === 'skeleton' && !this.dungeon && RW.daynight && RW.daynight.isNight ? RW.C.DAYNIGHT.skelDmg : 1; }
     center() { return new THREE.Vector3(this.x, this.gy() + this.hgt * 0.5 + (this.sp.lift || 0), this.z); }
     shatter() { this.dead = true; const c = this.center(); RW.fx.shatter(c, this.v.hex); RW.fx.shatter(c, this.v.cryHex); this.remove(); }
     remove() { RW.sprite.drop(this.sp); }

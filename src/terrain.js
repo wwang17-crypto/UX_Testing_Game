@@ -179,7 +179,9 @@
     indoor: false,
     applyEnv(scene, x, z, dt) {
       const k0 = 1 - Math.exp(-dt * 6);
-      this.hemi.color.lerp(new THREE.Color(this.indoor ? 0xffe6c0 : 0x6d79a8), k0); this.hemi.groundColor.lerp(new THREE.Color(this.indoor ? 0x7a5a3a : 0x3a3a50), k0);
+      const nf = this.indoor || !RW.daynight ? 0 : RW.daynight.night; // day / night (daynight.js): 0 = day, 1 = night
+      this.hemi.color.lerp(new THREE.Color(this.indoor ? 0xffe6c0 : 0x6d79a8).lerp(new THREE.Color(0x2c3c80), nf), k0); this.hemi.groundColor.lerp(new THREE.Color(this.indoor ? 0x7a5a3a : 0x3a3a50).lerp(new THREE.Color(0x0c1028), nf), k0);
+      const dusk = Math.sin(nf * Math.PI) * 0.8; this.sun.color.lerp(new THREE.Color(0xffb86b).lerp(new THREE.Color(0xff6a30), dusk).lerp(new THREE.Color(0x8090d0), nf * nf), k0);
       if (this.indoor) { // warm, bright, fog-free room
         scene.fog.color.lerp(new THREE.Color(0x120c08), k0); scene.background.copy(scene.fog.color); scene.fog.near = 300; scene.fog.far = 600;
         this.hemi.intensity += (1.25 - this.hemi.intensity) * k0; this.sun.intensity += (0.45 - this.sun.intensity) * k0; return;
@@ -188,10 +190,10 @@
       const tgt = (a, b, c) => a * n + b * w.slow + c * w.bumpy;
       const k = 1 - Math.exp(-dt * 3);
       const fog = new THREE.Color(0x2a2f4a).multiplyScalar(n).add(new THREE.Color(0x1a2a1c).multiplyScalar(w.slow)).add(new THREE.Color(0x3a3848).multiplyScalar(w.bumpy));
-      scene.fog.color.lerp(fog, k); scene.background.copy(scene.fog.color).multiplyScalar(0.75);
-      scene.fog.near += (tgt(60, 27, 50) - scene.fog.near) * k; scene.fog.far += (tgt(160, 90, 135) - scene.fog.far) * k;
-      this.hemi.intensity += (tgt(0.95, 0.55, 0.8) - this.hemi.intensity) * k;
-      this.sun.intensity += (tgt(0.85, 0.35, 0.6) - this.sun.intensity) * k;
+      fog.lerp(new THREE.Color(0x060914), nf * 0.85); scene.fog.color.lerp(fog, k); scene.background.copy(scene.fog.color).multiplyScalar(0.75);
+      scene.fog.near += (tgt(60, 27, 50) * (1 - 0.4 * nf) - scene.fog.near) * k; scene.fog.far += (tgt(160, 90, 135) * (1 - 0.35 * nf) - scene.fog.far) * k;
+      this.hemi.intensity += (tgt(0.95, 0.55, 0.8) * (1 - 0.7 * nf) - this.hemi.intensity) * k;
+      this.sun.intensity += (tgt(0.85, 0.35, 0.6) * (1 - 0.85 * nf) - this.sun.intensity) * k;
     }
   };
 })();
