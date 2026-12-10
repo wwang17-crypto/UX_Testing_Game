@@ -77,6 +77,12 @@
     // fishing: a nibble (weak, hooking now scares the fish), the real bite (strong, hook now), tugs while reeling
     OnFishNibble() { this.ch.telegraph.level = Math.max(this.ch.telegraph.level, 0.5); this.ch.telegraph.ev = 'ev_fish_nibble'; this._send({ event: 'OnFishNibble', channel: 'telegraph', mode: 'pulse', intensity: 0.5, freqHz: 120, durationMs: 80 }); }
     OnFishBite() { this.ch.telegraph.level = 1; this.ch.telegraph.ev = 'ev_fish_bite'; this._send({ event: 'OnFishBite', channel: 'telegraph', mode: 'pulse', intensity: 1, freqHz: 60, durationMs: 300, pattern: [100, 50, 150] }); }
+    // archery: the arrow strikes a target (ring 0 = bullseye ... 4 = outer ring): a sharp thunk, then the shaft quivering in the straw
+    OnArrowHit({ ring, pts }) {
+      const k = 1 - ring * 0.12, i = +(0.55 + 0.45 * k).toFixed(2);
+      this.ch.impact.level = i; this.ch.impact.ev = ring === 0 ? 'ev_arrow_bull' : 'ev_arrow_hit';
+      this._send({ event: 'OnArrowHit', channel: 'impact', mode: 'pulse', intensity: i, freqHz: ring === 0 ? 70 : 110 - ring * 5, durationMs: ring === 0 ? 220 : 120, pattern: ring === 0 ? [70, 30, 120] : [60, 25, 35], ring: ring + 1, pts });
+    }
     OnFishTug(i) { this.ch.impact.level = Math.max(this.ch.impact.level, i); this.ch.impact.ev = 'ev_fish_tug'; this._send({ event: 'OnFishTug', channel: 'impact', mode: 'pulse', intensity: +i.toFixed(2), freqHz: 90, durationMs: 80 }); }
     OnRhythmTap(i) { this.ch.impact.level = Math.max(this.ch.impact.level, 0.3); this._send({ event: 'OnRhythmTap', channel: 'impact', mode: 'pulse', intensity: 0.3, freqHz: 200, durationMs: 25, tap: i }); }
 

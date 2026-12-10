@@ -15,8 +15,8 @@
       // sword swing poses (Gemini art): wind-up, horizontal slash, overhead chop. pxm = pixels per metre of the trimmed art, ox = shift so the feet stay under the hero
       this.poses = {}; this.pose = null;
       // angler / angler_fish: the fisherman's outfit worn inside the fishing lodge (pxm null = fixed height in metres)
-      for (const [k, pxm, ox, h] of [['wind', 169, -0.11], ['slash', 165, 0.02], ['slam', 140, 0], ['fish', 169, 0.19], ['angler', null, 0, 1.98], ['angler_fish', 169, 0.19]]) {
-        const a = RW.asset(k === 'fish' || k.startsWith('angler') ? 'hero_' + k : 'hero_swing_' + k); if (!a) continue;
+      for (const [k, pxm, ox, h] of [['wind', 169, -0.11], ['slash', 165, 0.02], ['slam', 140, 0], ['fish', 169, 0.19], ['angler', null, 0, 1.98], ['angler_fish', 169, 0.19], ['bow', 169, 0.12]]) {
+        const a = RW.asset(k === 'fish' || k === 'bow' || k.startsWith('angler') ? 'hero_' + k : 'hero_swing_' + k); if (!a) continue;
         const ps = RW.sprite.make(a.u, (pxm ? a.h / pxm : h) * HS, a.w / a.h, 1, true); ps.root.children[0].visible = false; ps.mesh.geometry.translate(ox * HS, 0, 0); ps.mesh.visible = false;
         this.group.add(ps.root); this.poses[k] = ps;
       }
@@ -32,7 +32,7 @@
       if (!blocked(nx, this.z)) this.x = nx;
       if (!blocked(this.x, nz)) this.z = nz;
     },
-    reset() { this.fishery = false; this.outfit = null; this.inside = false; this.dungeon = null; this.bounds = null; this.camFix = null; this.rollT = 0; this.rollCd = 0; this.iframe = 0; this.frozen = false; this.hp = this.maxHp; this.dead = false; this.inv = 0; this.deadT = 0; this.kx = 0; this.kz = 0; this.sp.mesh.visible = true; this.sp.tilt = 0; this.x = 0; this.z = 0; this.face = 0; this.aimFace = 0; this.moving = false; this.zone = 'normal'; this.speedMul = 1; this.stepDist = 0; camInit = false; this.sync(); },
+    reset() { this.fishery = false; this.range = false; this.outfit = null; this.inside = false; this.dungeon = null; this.bounds = null; this.camFix = null; this.rollT = 0; this.rollCd = 0; this.iframe = 0; this.frozen = false; this.hp = this.maxHp; this.dead = false; this.inv = 0; this.deadT = 0; this.kx = 0; this.kz = 0; this.sp.mesh.visible = true; this.sp.tilt = 0; this.x = 0; this.z = 0; this.face = 0; this.aimFace = 0; this.moving = false; this.zone = 'normal'; this.speedMul = 1; this.stepDist = 0; camInit = false; this.sync(); },
     sync() { this.y = this.inside || this.dungeon ? 0 : RW.heightAt(this.x, this.z); this.group.position.set(this.x, this.y, this.z); this.light.position.set(this.x, this.y + 3.4, this.z); },
     update(dt, keys) {
       // fixed camera: W = away from camera (-Z), D = screen right (+X)
@@ -70,7 +70,7 @@
     // which sprite is drawn: the idle / walk art, or one of the sword swing poses (called again by combat after it picks the pose)
     showPose() {
       const vis = this.inv <= 0 || Math.floor(this.inv * 20) % 2 === 0; // blink while invulnerable
-      const key = this.outfit ? (this.pose === 'fish' ? 'angler_fish' : 'angler') : this.pose; // in the lodge the outfit replaces the idle / walk art
+      const key = this.outfit === 'archer' ? 'bow' : this.outfit ? (this.pose === 'fish' ? 'angler_fish' : 'angler') : this.pose; // in the lodge / range the outfit replaces the idle / walk art
       const ps = !this.dead && (this.outfit || this.rollT <= 0) && this.poses[key];
       this.sp.mesh.visible = vis && !ps;
       for (const k in this.poses) { const o = this.poses[k]; o.mesh.visible = vis && o === ps; if (o === ps) { o.state = this.moving && key === 'angler' ? 'walk' : 'idle'; o.facing = this.sp.facing; o.tilt = this.sp.tilt; o.flash = this.sp.flash; o.flashCol.copy(this.sp.flashCol); } }

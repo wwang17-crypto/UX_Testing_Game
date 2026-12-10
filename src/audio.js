@@ -35,6 +35,8 @@ RW.audio = (function () {
     },
     beat(strong = true) { tone({ f: strong ? 75 : 62, f2: 38, dur: 0.16, gain: 0.6, type: 'sine' }); noise({ dur: 0.07, type: 'lowpass', f: 260, gain: 0.35 }); },
     splash() { noise({ dur: 0.35, type: 'bandpass', f: 1400, f2: 400, q: 0.6, gain: 0.5 }); tone({ f: 300, f2: 120, dur: 0.15, gain: 0.2 }); },
+    twang() { tone({ f: 190, f2: 120, dur: 0.18, gain: 0.22, type: 'triangle' }); noise({ dur: 0.12, f: 1800, f2: 600, q: 0.8, gain: 0.12 }); },
+    thunk(bull) { noise({ dur: 0.09, type: 'lowpass', f: 900, gain: 0.5 }); tone({ f: bull ? 140 : 110, f2: 60, dur: 0.12, gain: 0.35, type: 'sine' }); if (bull) setTimeout(() => tone({ f: 1320, dur: 0.15, gain: 0.14, type: 'triangle' }), 60); },
     tick() { tone({ f: 1600, dur: 0.04, gain: 0.12, type: 'triangle' }); },
     buzz() { tone({ f: 140, f2: 90, dur: 0.25, gain: 0.25, type: 'square' }); },
     shatter() { for (let i = 0; i < 6; i++) setTimeout(() => { noise({ dur: 0.1, type: 'highpass', f: 2500 + Math.random() * 3000, gain: 0.35 }); tone({ f: 1800 + Math.random() * 2500, f2: 600, dur: 0.08, gain: 0.12, type: 'triangle' }); }, i * 35); },

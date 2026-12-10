@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish (fishing lodge next to the plaza) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish / shoot (fishing lodge left of the plaza, archery range right) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -93,7 +93,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚（廣場旁的釣魚場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚／射箭（廣場左邊釣魚場、右邊射箭場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",
@@ -268,3 +268,32 @@ Object.assign(RW.I18N.zh, {
 // v0.9: day / night
 Object.assign(RW.I18N.en, { dn_night: "Night falls... skeletons grow stronger (attack x1.5)", dn_day: "Dawn breaks. The skeletons weaken again.", dn_skel: "💀 ATK x1.5" });
 Object.assign(RW.I18N.zh, { dn_night: "夜幕降臨……骷髏的攻擊力提升了（×1.5）", dn_day: "天亮了，骷髏又變弱了。", dn_skel: "💀 攻擊 ×1.5" });
+// v1.0: archery range
+Object.assign(RW.I18N.en, {
+  p_archery: "E / Right-click · Enter the archery range", p_archer: "E / Right-click · Talk to the archery master", archer: "Archery Master",
+  ar_arrows: "Arrows", ar_score: "Score", ar_best: "Best", ar_aim: "Point the cursor at a target first",
+  ar_keys_mouse: "Cursor = aim · Left click = shoot", ar_keys_imm: "Cursor = aim · Front side button = shoot (feel the arrow strike)",
+  ar_keys_click: "Hold the main buttons = aim (ring tightens) · Front side button = shoot",
+  ar_round: "Round over: {s} points · +{g} gold", ar_best_new: "New best!",
+  ar_hello: "Welcome to the range! Leave the sword, take a bow. Ten arrows a round: the far targets score double. Put the ring on the gold and loose.",
+  ar_tip_mouse: "Watch the ring sway and loose when it drifts over the gold.",
+  ar_tip_immersion: "Feel the arrow land: a hard double thump is a bullseye, a light tap is the outer ring.",
+  ar_tip_click: "Press the main buttons down to draw and aim. Hold until the ring turns green, then loose with the front side button.",
+  ar_tip_far: "The far target is small but worth double. Steady aim matters more than speed.",
+  ar_tip_round: "Each round pays gold and XP. Beat your best score!",
+  ev_arrow_hit: "OnArrowHit · arrow strikes the target", ev_arrow_bull: "OnArrowHit · BULLSEYE"
+});
+Object.assign(RW.I18N.zh, {
+  p_archery: "E／右鍵 · 進入射箭場", p_archer: "E／右鍵 · 和射箭教頭說話", archer: "射箭教頭",
+  ar_arrows: "箭", ar_score: "分數", ar_best: "最佳", ar_aim: "先把游標移到靶上",
+  ar_keys_mouse: "游標＝瞄準 · 左鍵＝射箭", ar_keys_imm: "游標＝瞄準 · 前側鍵＝射箭（感受箭中靶的震動）",
+  ar_keys_click: "按住主按鍵＝瞄準（圈會縮小）· 前側鍵＝射箭",
+  ar_round: "本回合結束：{s} 分 · +{g} 金幣", ar_best_new: "新紀錄！",
+  ar_hello: "歡迎來到射箭場！劍放下，拿起弓。一回合十支箭，最遠的靶分數加倍。把白圈對準黃心再放箭。",
+  ar_tip_mouse: "白圈會晃動，等它飄到黃心上再放箭。",
+  ar_tip_immersion: "用手感受箭落在哪：重重的兩下是正中紅心，輕輕一下是外圈。",
+  ar_tip_click: "把主按鍵按下去就是拉弓瞄準，按住等圈變成綠色，再按前側鍵放箭。",
+  ar_tip_far: "最遠的靶比較小，但分數兩倍。瞄得穩比射得快重要。",
+  ar_tip_round: "每回合都會給金幣和經驗，挑戰你的最佳分數吧！",
+  ev_arrow_hit: "OnArrowHit · 箭射中靶", ev_arrow_bull: "OnArrowHit · 正中紅心"
+});

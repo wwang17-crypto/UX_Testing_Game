@@ -63,6 +63,7 @@
     if (!canFight()) return;
     if (RW.heartstone.active) { RW.heartstone.tap(); return; }
     if (RW.fishing.active) { RW.fishing.action({ adc: adcHeldMs() >= 0 }); return; } // ADC held + side button = hook / pull the fish up
+    if (RW.player.range) { RW.archery.shoot(); return; } // archery range: side button looses the arrow (holding the ADC buttons aims, see archery.js)
     if (RW.player.fishery) return; // fishing lodge: no attacks or ultimate
     RW.audio.init(); const h = adcHeldMs();
     if (h >= HOLD_MS) ultimate(); // ADC held 1 s

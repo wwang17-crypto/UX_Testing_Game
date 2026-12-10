@@ -379,3 +379,16 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
   - 怪物 MOB_SCALE 0.5 → 0.75：碰撞半徑一起放大，怪物近戰距離也 ×1.5，不會貼進主角身體才打。
   - Boss 高度 3.4 → 5.1 m、半徑 1.2 → 1.8、揮擊距離 2.8 → 4.2。
   - 劍的距離 3.4 → 4.0，劍光放大 1.2 倍、位置提高。
+
+## 17. Archery range and saved time (v1.0)
+- **Saved time of day**: the in-game hour is part of the save (`dn`), written every 15 s and when the page closes. `?hour=` still overrides it.
+- **Archery range** (`src/archery.js`): a hall just right of the spawn plaza (`C.ARCHERY` 15, -2). E at the door enters a separate room (2800, 2000).
+  - Layout: a wooden shooting platform behind a rail on the left, three straw targets on the right (near ×1, mid ×1.5, far ×2), and an archery master NPC with tips per input mode. The hero holds a bow; no sword or combat.
+  - Aim: the cursor puts a white ring on a target. The ring sways, and its size is the random spread.
+  - Rounds: 10 arrows per round. Rings score 10/8/6/4/2 × the target multiplier. A round pays gold = score/5 and XP = score/3. The best score is saved (`ar`).
+  - Input by mode:
+    - **mouse**: left click shoots.
+    - **immersion**: the front side button shoots. On a target strike, `OnArrowHit` is sent. A bullseye is 1.0 / 70 Hz / 220 ms with pattern [70, 30, 120], a thunk then the quiver. Outer rings get weaker and shorter, with pattern [60, 25, 35]. A miss sends no vibration.
+    - **click**: no haptics. Holding the main buttons (ADC) is aiming: sway 0.032 → 0.002 rad and spread 0.026 → 0.003 rad over 1 s. The ring turns from orange to yellow to green. The front side button shoots. Shooting without aiming is wild.
+  - Normal (mouse / immersion) sway is 0.016 rad and spread 0.010 rad.
+  - Logs: `archery_enter/leave`, `arrow_shot {mode, aimed, aimMs, target, dist}`, `arrow_hit {mode, target, ring, pts, err}`, `arrow_round {score, hits, best}`.

@@ -1,16 +1,18 @@
 /* Day / night cycle. One game day lasts C.DAYNIGHT.len real seconds (default 8 min, 1 game hour = 20 s); the game starts at 08:00.
    terrain.applyEnv reads RW.daynight.night (0 = day, 1 = full night) to darken the light and fog outdoors; rooms and the mine are unaffected.
    Night (19:00 - 05:00): overworld skeletons hit 1.5x harder and glow red so you can spot them in the dark (golem.js dmgMul).
-   ?hour=21 starts the game at that hour (for tests). Logs day_night { night: true|false, hour }. */
+   The hour is part of the save (rpg.save: dn) and is written every SAVE_EVERY s and when the page closes; ?hour=21 overrides it (for tests).
+   Logs day_night { night: true|false, hour }. */
 (function () {
   const D = RW.C.DAYNIGHT, $ = id => document.getElementById(id), qh = new URLSearchParams(location.search).get('hour');
   const st = { hour: qh !== null && isFinite(+qh) ? ((+qh % 24) + 24) % 24 : D.start, isNight: null };
   // darkness by hour: dusk 17:00 -> 19:30, dawn 04:30 -> 07:00
   const dark = h => h >= 19.5 || h < 4.5 ? 1 : h >= 17 ? (h - 17) / 2.5 : h >= 7 ? 0 : 1 - (h - 4.5) / 2.5;
   const nightAt = h => h >= D.nightFrom || h < D.nightTo;
-  let shown = '';
+  let shown = '', saveT = 0; const SAVE_EVERY = 15;
   function update(dt) {
     st.hour = (st.hour + dt * 24 / D.len) % 24;
+    if ((saveT += dt) >= SAVE_EVERY) { saveT = 0; RW.rpg.save(); }
     const n = nightAt(st.hour);
     if (n !== st.isNight) {
       if (st.isNight !== null) { RW.rpg.toast(RW.t(n ? 'dn_night' : 'dn_day')); RW.rec.log('day_night', { night: n, hour: +st.hour.toFixed(2) }); }
@@ -26,6 +28,9 @@
   }
   RW.daynight = {
     update, get hour() { return st.hour; }, set hour(h) { st.hour = ((h % 24) + 24) % 24; },
-    get night() { return dark(st.hour); }, get isNight() { return nightAt(st.hour); }
+    get night() { return dark(st.hour); }, get isNight() { return nightAt(st.hour); },
+    dump: () => ({ hour: +st.hour.toFixed(3) }),
+    restore(d) { if (qh === null && d && Number.isFinite(d.hour)) st.hour = ((d.hour % 24) + 24) % 24; }
   };
+  addEventListener('pagehide', () => RW.rpg && RW.rpg.save());
 })();

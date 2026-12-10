@@ -174,6 +174,16 @@ add('fishery', 'hero_angler', ANGLER + 'Standing relaxed, idle pose, one hand on
 add('fishery', 'hero_angler_fish', ANGLER + 'Standing on the shore fishing: holding a long bamboo fishing rod with both hands, the rod pointing up and forward to the right at about 45 degrees, a thin line hanging from its tip, relaxed but focused.' + SPRITE, '1:1')
 EXTRA_REFS['hero_angler_fish'] = ['hero_angler', 'hero_fish']
 
+# 12 archery range (a separate room: walk into the hall right of the spawn plaza)
+add('archery', 'house_archery', 'A small wooden archery hall: red-brown timber walls, a green tiled roof, a big round straw target with red and yellow rings hung over the open doorway, crossed bows and a quiver of arrows on the wall, a hay bale by the door, front view.' + SPRITE, '4:3')
+add('archery', 'floor_range', 'Archery range ground texture: short trimmed meadow grass with small patches of packed light-brown dirt, top-down.' + TILE)
+add('archery', 'wall_range', 'Wooden palisade fence wall texture: vertical sharpened pine log stakes tied with rope, seen from the side.' + TILE)
+add('archery', 'prop_haybale', 'A round golden hay bale with a few loose straws, an arrow stuck in it.' + SPRITE, '1:1')
+add('archery', 'prop_bowrack', 'A wooden weapon rack holding three longbows and two quivers full of arrows with red feathers, front view.' + SPRITE, '4:3')
+add('archery', 'npc_archer', 'A calm female archery master NPC: short dark ponytail, green hooded cloak, leather bracer, a longbow held at her side and a quiver on her back, facing right.' + SPRITE, '3:4')
+add('archery', 'hero_bow', POSE + 'But instead of the sword he holds a wooden longbow: standing side-on in an archery stance, the left arm fully extended straight to the right holding the bow vertically, the right hand pulling the string back to his cheek with an arrow nocked and pointing horizontally to the right. NO sword in his hands. NO motion effect, only the character.' + SPRITE, '1:1')
+EXTRA_REFS['hero_bow'] = ['hero_swing_slash']
+
 def key():
     k = os.environ.get('GEMINI_API_KEY')
     p = pathlib.Path.home() / '.config' / 'gemini' / 'api_key'

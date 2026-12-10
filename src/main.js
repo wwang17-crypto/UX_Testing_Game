@@ -10,7 +10,7 @@
   const camera = new THREE.PerspectiveCamera(C.CAM.fov, innerWidth / innerHeight, 0.1, 400);
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
-  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene); RW.house.build(scene); RW.rpg.init(scene); RW.shop.build(scene); RW.quests.build(scene); RW.treasure.build(scene); RW.spirits.build(scene); RW.heartstone.build(scene); RW.fishing.build(scene); RW.fishery.build(scene); RW.rpg.load();
+  RW.terrain.build(scene); RW.fx.init(scene); RW.player.build(scene); RW.house.build(scene); RW.rpg.init(scene); RW.shop.build(scene); RW.quests.build(scene); RW.treasure.build(scene); RW.spirits.build(scene); RW.heartstone.build(scene); RW.fishing.build(scene); RW.fishery.build(scene); RW.archery.build(scene); RW.rpg.load();
   const fb = new RW.ImmersionFeedbackManager();
   fb.registerBackend(new RW.ConsoleBackend());
   fb.registerBackend(new RW.ExternalBackend()); // placeholder for the real mouse device
@@ -59,7 +59,7 @@
   const ALIAS = { ArrowLeft: 'KeyA', ArrowRight: 'KeyD', ArrowUp: 'KeyW', ArrowDown: 'KeyS' }; // arrow keys work like WASD
   addEventListener('keydown', e => { if (ALIAS[e.code]) e.preventDefault(); keys[ALIAS[e.code] || e.code] = true; if (e.code === 'KeyR' && !e.repeat) reset(); if (!e.repeat && !RW.player.dead) { if (e.code === 'KeyE') interact(); if (e.code === 'Space' && $('overlay').hidden) { e.preventDefault(); RW.player.dodge(keys); } if (e.code === 'KeyC') RW.rpg.toggleStats(); } });
   addEventListener('keyup', e => { keys[ALIAS[e.code] || e.code] = false; });
-  function interact() { if (!RW.treasure.interact() && !RW.heartstone.interact() && !RW.shop.interact() && !RW.quests.interact() && !RW.dungeon.interact() && !RW.fishery.interact() && !RW.fishing.interact()) RW.house.interact(); }
+  function interact() { if (!RW.treasure.interact() && !RW.heartstone.interact() && !RW.shop.interact() && !RW.quests.interact() && !RW.dungeon.interact() && !RW.fishery.interact() && !RW.archery.interact() && !RW.fishing.interact()) RW.house.interact(); }
   addEventListener('keydown', e => { if (e.code === 'Space') e.preventDefault(); }, { passive: false });
   // a right-click menu (or alt-tab) swallows key-up events and leaves the hero running: block the menu and release keys on focus loss
   addEventListener('contextmenu', e => e.preventDefault());
@@ -72,7 +72,7 @@
     const btn = RW.hw.map(e.button); // UX test mode: front side = attack (0), rear side = interact (2)
     if (btn === 2 && $('overlay').hidden && !e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') && !RW.player.dead) { if (RW.heartstone.active) RW.heartstone.tap(); else interact(); return; } // right click = harvest / feed / talk
     if (btn !== 0 || !$('overlay').hidden || e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') || RW.player.dead) return;
-    RW.audio.init(); if (RW.heartstone.active) { RW.heartstone.tap(); return; } if (RW.fishing.active) { RW.fishing.action(); return; } RW.combat.click();
+    RW.audio.init(); if (RW.heartstone.active) { RW.heartstone.tap(); return; } if (RW.fishing.active) { RW.fishing.action(); return; } if (RW.player.range) { RW.archery.shoot(); return; } RW.combat.click();
   });
 
   // --- loop ---
@@ -109,7 +109,7 @@
     leaves.position.set(Math.round(p.x), p.y, Math.round(p.z));
     leaves.visible = !p.inside && !p.dungeon; // no falling leaves indoors
     RW.terrain.applyEnv(scene, p.x, p.z, dt); RW.dungeon.applyEnv(scene, dt, camera);
-    RW.quests.update(dt, camera); RW.treasure.update(dt); RW.spirits.update(dt); RW.heartstone.update(dt); RW.fishing.update(dt); RW.fishery.update(dt); RW.daynight.update(dt);
+    RW.quests.update(dt, camera); RW.treasure.update(dt); RW.spirits.update(dt); RW.heartstone.update(dt); RW.fishing.update(dt); RW.fishery.update(dt); RW.archery.update(dt, camera, ndc); RW.daynight.update(dt);
     p.updateCamera(camera, dt, shakeAmp);
     RW.hud.update(dt, p.zone, fb.getDisplay(), kills);
     $('hp-fill').style.width = (p.hp / p.maxHp * 100) + '%'; $('hp-num').textContent = Math.ceil(p.hp);
