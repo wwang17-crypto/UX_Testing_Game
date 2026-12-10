@@ -18,9 +18,9 @@
       console.log(`[Haptic] ${p.event} | ${p.channel} | ${p.mode} | ${p.intensity.toFixed(2)} | ${Math.round(p.freqHz)}Hz | ${Math.round(p.durationMs)}ms`);
     }
   }
-  // Placeholder for the real device (WebSocket / WebHID / ...). Fill in send() when the protocol is known.
+  // Forwards payloads to the local haptic bridge (src/hwbridge.js); does nothing unless "UX test" is ticked.
   class ExternalBackend {
-    send(p) { /* TODO: forward payload to the physical mouse */ }
+    send(p) { if (RW.hw) RW.hw.send(p); }
   }
 
   class ImmersionFeedbackManager {

@@ -204,6 +204,9 @@ Object.assign(RW.I18N.en, {
   lore_t9: "A crimson crystal that beats about seventy times a minute. Hold it and your own heart falls into step with it, and the rift's blows seem to come a little slower.",
   ev_rhythm: "OnRhythmBeat · heartbeat stone", ev_hit_heavy: "OnSwordHit · finisher (heavy)", ev_kill: "OnSwordHit · finishing blow"
 });
+// UX test (hardware mouse)
+Object.assign(RW.I18N.en, { hw_ux: "UX test (side buttons)", hw_on: "bridge connected", hw_dry: "bridge (dry run)", hw_wait: "waiting for bridge…" });
+Object.assign(RW.I18N.zh, { hw_ux: "UX test（側鍵）", hw_on: "橋接已連線", hw_dry: "橋接（模擬）", hw_wait: "等待橋接程式…" });
 Object.assign(RW.I18N.zh, {
   q5_t: "裂隙的心跳", q5_o: "回應心跳石",
   dlg_q5: "你感覺到了嗎？礦坑安靜下來之後，大地開始有了脈搏。荒原上有三塊古老的立石，像心臟一樣在跳。把手放上去，回應它們的節奏。……那個節奏，我以前聽過。",

@@ -69,8 +69,9 @@
   const FKEY = { F4: 0, F5: 1, F6: 2, F7: 3, F8: 4, F9: 'home', F10: 'blink' }; // quick-use: healing items, Home Scroll, Blink Scroll
   addEventListener('keydown', e => { if (e.code in FKEY) { e.preventDefault(); if (!e.repeat && !RW.player.dead && $('overlay').hidden) { const k = FKEY[e.code]; typeof k === 'number' ? RW.rpg.use(k) : RW.rpg[k](); } } });
   addEventListener('mousedown', e => {
-    if (e.button === 2 && $('overlay').hidden && !e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') && !RW.player.dead) { if (RW.heartstone.active) RW.heartstone.tap(); else interact(); return; } // right click = harvest / feed / talk
-    if (e.button !== 0 || !$('overlay').hidden || e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') || RW.player.dead) return;
+    const btn = RW.hw.map(e.button); // UX test mode: front side = attack (0), rear side = interact (2)
+    if (btn === 2 && $('overlay').hidden && !e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') && !RW.player.dead) { if (RW.heartstone.active) RW.heartstone.tap(); else interact(); return; } // right click = harvest / feed / talk
+    if (btn !== 0 || !$('overlay').hidden || e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg') || RW.player.dead) return;
     RW.audio.init(); if (RW.heartstone.active) { RW.heartstone.tap(); return; } RW.combat.click();
   });
 
