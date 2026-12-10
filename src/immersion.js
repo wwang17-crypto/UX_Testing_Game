@@ -75,7 +75,7 @@
     // heartbeat stones: one beat of the stone's rhythm (cue) / the player's own tap (confirmation)
     OnRhythmBeat(i, n) { this.ch.impact.level = 0.85; this.ch.impact.ev = 'ev_rhythm'; this._send({ event: 'OnRhythmBeat', channel: 'impact', mode: 'pulse', intensity: 0.85, freqHz: 60, durationMs: 90, beat: i, of: n }); }
     // fishing: a nibble (weak, hooking now scares the fish), the real bite (strong, hook now), tugs while reeling
-    OnFishNibble() { this.ch.telegraph.level = Math.max(this.ch.telegraph.level, 0.25); this.ch.telegraph.ev = 'ev_fish_nibble'; this._send({ event: 'OnFishNibble', channel: 'telegraph', mode: 'pulse', intensity: 0.25, freqHz: 140, durationMs: 40 }); }
+    OnFishNibble() { this.ch.telegraph.level = Math.max(this.ch.telegraph.level, 0.5); this.ch.telegraph.ev = 'ev_fish_nibble'; this._send({ event: 'OnFishNibble', channel: 'telegraph', mode: 'pulse', intensity: 0.5, freqHz: 120, durationMs: 80 }); }
     OnFishBite() { this.ch.telegraph.level = 1; this.ch.telegraph.ev = 'ev_fish_bite'; this._send({ event: 'OnFishBite', channel: 'telegraph', mode: 'pulse', intensity: 1, freqHz: 60, durationMs: 300, pattern: [100, 50, 150] }); }
     OnFishTug(i) { this.ch.impact.level = Math.max(this.ch.impact.level, i); this.ch.impact.ev = 'ev_fish_tug'; this._send({ event: 'OnFishTug', channel: 'impact', mode: 'pulse', intensity: +i.toFixed(2), freqHz: 90, durationMs: 80 }); }
     OnRhythmTap(i) { this.ch.impact.level = Math.max(this.ch.impact.level, 0.3); this._send({ event: 'OnRhythmTap', channel: 'impact', mode: 'pulse', intensity: 0.3, freqHz: 200, durationMs: 25, tap: i }); }
