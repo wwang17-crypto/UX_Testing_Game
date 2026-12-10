@@ -150,6 +150,15 @@ EXTRA_REFS['mobs_foreman_0'] = ['mobs_goblin_0.jfif']
 EXTRA_REFS['mobs_foreman_0_atk'] = ['mobs_goblin_0.jfif']  # the idle image as reference made Gemini copy its pose
 
 
+# 10 fishing
+add('fishing', 'hero_fish', POSE + 'Standing on the shore fishing: holding a long bamboo fishing rod with both hands, the rod pointing up and forward to the right at about 45 degrees, a thin line hanging from its tip, relaxed but focused.' + SPRITE, '1:1')
+FISH = ' A single fish, side view facing right, whole body visible.'
+for n, d in [('f1', 'Small silver-grey wasteland minnow, slim, plain'), ('f2', 'Chubby brown-olive mud carp with whiskers'),
+             ('f3', 'Trout with translucent cyan crystal fins and crystal spots along its back, slight glow'),
+             ('f4', 'Long dark purple rift eel with glowing violet stripes and tiny sparks'),
+             ('f5', 'Legendary koi, white with crimson heart-shaped markings, flowing golden fins, soft magical glow and sparkles')]:
+    add('fishing', 'icon_fish' + n[1:], ICON + d + '.' + FISH + SPRITE)
+
 def key():
     k = os.environ.get('GEMINI_API_KEY')
     p = pathlib.Path.home() / '.config' / 'gemini' / 'api_key'

@@ -13,8 +13,8 @@
       this.group = this.sp.root; scene.add(this.group);
       // sword swing poses (Gemini art): wind-up, horizontal slash, overhead chop. pxm = pixels per metre of the trimmed art, ox = shift so the feet stay under the hero
       this.poses = {}; this.pose = null;
-      for (const [k, pxm, ox] of [['wind', 169, -0.11], ['slash', 165, 0.02], ['slam', 140, 0]]) {
-        const a = RW.asset('hero_swing_' + k); if (!a) continue;
+      for (const [k, pxm, ox] of [['wind', 169, -0.11], ['slash', 165, 0.02], ['slam', 140, 0], ['fish', 169, 0.19]]) {
+        const a = RW.asset(k === 'fish' ? 'hero_fish' : 'hero_swing_' + k); if (!a) continue;
         const ps = RW.sprite.make(a.u, a.h / pxm, a.w / a.h, 1, true); ps.root.children[0].visible = false; ps.mesh.geometry.translate(ox, 0, 0); ps.mesh.visible = false;
         this.group.add(ps.root); this.poses[k] = ps;
       }

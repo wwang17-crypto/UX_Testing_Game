@@ -12,6 +12,7 @@
   const hw = RW.hw = {
     ux: false, mode: 'immersion', // mode: immersion | click
     // gameplay action for a mouse button: 0 = attack, 2 = interact, -1 = ignore (side buttons are remapped in UX test mode)
+    adcHeld: () => adcHeldMs() >= 0, // click mode: are the main buttons pressed down (fishing hooks / reels with this)
     map(b) { return hw.ux ? (b === 4 && hw.mode === 'immersion' ? 0 : b === 3 ? 2 : -1) : b; },
     send(p) { if (hw.ux && hw.mode === 'immersion' && ws && ws.readyState === 1) ws.send(JSON.stringify(Object.assign({ type: 'haptic' }, p))); },
     set(v) {
@@ -61,6 +62,7 @@
     if (performance.now() - lastUp < DEBOUNCE_MS) { trace('(bounce ignored)'); return; } // contact bounce: down right after an up
     if (!canFight()) return;
     if (RW.heartstone.active) { RW.heartstone.tap(); return; }
+    if (RW.fishing.active) { RW.fishing.action({ adc: adcHeldMs() >= 0 }); return; } // ADC held + side button = hook / pull the fish up
     RW.audio.init(); const h = adcHeldMs();
     if (h >= HOLD_MS) ultimate(); // ADC held 1 s
     else if (h >= 0) RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click(); // ADC pressed: roll toward the cursor, swing when the roll ends

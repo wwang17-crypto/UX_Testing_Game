@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -93,7 +93,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入 · C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚 · C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",
@@ -224,4 +224,25 @@ Object.assign(RW.I18N.zh, {
   it_t9: "米菈的心跳", perk_rhythm: "完美閃避判定時間 +40%", src_q5: "任務：裂隙的心跳",
   lore_t9: "一顆每分鐘跳七十下的緋紅晶石。握著它，你的心跳會不知不覺跟上它的節拍，裂隙裡的攻擊彷彿也慢了一點。",
   ev_rhythm: "OnRhythmBeat · 心跳石", ev_hit_heavy: "OnSwordHit · 終結重擊", ev_kill: "OnSwordHit · 擊殺"
+});
+// v0.7: fishing
+Object.assign(RW.I18N.en, {
+  p_fish: "E / Right-click · Cast your line", p_fish_ux: "Rear side button · Cast your line",
+  fi_wait: "Waiting for a bite... (hook: left click / Space · E: reel in)", fi_wait_click: "Waiting for a bite... (hook: hold the main buttons + front side button)",
+  fi_bite: "BITE!", fi_reel: "Reeling in...", fi_reel_click: "Reeling in... keep the main buttons held!",
+  fi_need_adc: "Hold the main buttons down, then press the front side button", fi_early: "Too early, the fish swam off", fi_late: "Too slow, the fish got away",
+  fi_snap: "You let go, the line snapped", fi_hurt: "You were hit and dropped the rod", fi_caught: "Caught: {f} ({s} cm)", fi_best: "new record!",
+  fish_f1: "Wastes Minnow", fish_f2: "Mud Carp", fish_f3: "Crystal Trout", fish_f4: "Rift Eel", fish_f5: "Mira's Koi",
+  fi_koi: "A white koi with red hearts on its back... Mira raised one just like it in the village pond. It must have swum here through the rift. Let it lead you, if it can.",
+  ev_fish_nibble: "OnFishNibble · a nibble (wait)", ev_fish_bite: "OnFishBite · BITE (hook now)", ev_fish_tug: "OnFishTug · the fish pulls"
+});
+Object.assign(RW.I18N.zh, {
+  p_fish: "E／右鍵 · 拋竿釣魚", p_fish_ux: "後側鍵 · 拋竿釣魚",
+  fi_wait: "等魚上鉤……（提竿：左鍵／空白鍵 · E：收線）", fi_wait_click: "等魚上鉤……（提竿：壓住主按鍵＋按前側鍵）",
+  fi_bite: "上鉤了！", fi_reel: "收線中……", fi_reel_click: "收線中……主按鍵不要放開！",
+  fi_need_adc: "先壓住主按鍵，再按前側鍵", fi_early: "太早了，魚被嚇跑了", fi_late: "太慢了，魚跑掉了",
+  fi_snap: "你放開了，釣線斷了", fi_hurt: "你被攻擊，釣竿掉了", fi_caught: "釣到：{f}（{s} 公分）", fi_best: "新紀錄！",
+  fish_f1: "荒原小鰷", fish_f2: "泥鯉", fish_f3: "晶鱒", fish_f4: "裂隙鰻", fish_f5: "米菈的錦鯉",
+  fi_koi: "背上有紅色愛心的白錦鯉……米菈以前在村裡的池塘養過一模一樣的。牠一定是穿過裂隙游過來的。如果可以，就讓牠帶路吧。",
+  ev_fish_nibble: "OnFishNibble · 輕咬（先別動）", ev_fish_bite: "OnFishBite · 上鉤（提竿！）", ev_fish_tug: "OnFishTug · 魚在拉扯"
 });
