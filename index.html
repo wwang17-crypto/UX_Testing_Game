@@ -132,6 +132,7 @@
     #nightveil{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(40,60,140,.55);mix-blend-mode:multiply;opacity:0}
     #archui{position:fixed;left:50%;top:48px;transform:translateX(-50%);z-index:7;background:var(--panel);border:1px solid #e0a040;border-radius:10px;padding:6px 16px;font-size:15px;pointer-events:none;text-align:center}
     #archui small{opacity:.8;font-size:12px}
+    body.scope #stage::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
     #clock{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:6;background:var(--panel);border:1px solid #c8a050;border-radius:14px;padding:3px 14px;font-size:14px;pointer-events:none;white-space:nowrap}
     #clock.night{border-color:#7080e0;color:#d0d8ff}
     #fishui{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:7;background:var(--panel);border:1px solid #5aa8f0;border-radius:10px;padding:10px 18px;font-size:15px;pointer-events:none;text-align:center}

@@ -5,14 +5,19 @@
    How you shoot depends on the input mode (RW.hw):
      mouse (UX test off): left click shoots.
      UX test · immersion: front side button shoots; when the arrow strikes a target the mouse vibrates (stronger nearer the bullseye).
-     UX test · click:     no haptics. Press and hold the main buttons (ADC) to aim: while held the sway calms and the ring tightens
-                          (fully steady after AIM_FULL s); the front side button looses the arrow. Shooting without aiming is wild.
+     UX test · click:     no haptics. Press and hold the main buttons (ADC) to aim: the view zooms in (scope, up to ZOOM x, finer mouse),
+                          the sway calms and the ring tightens (fully steady after AIM_FULL s); the front side button looses the arrow.
+                          Releasing the buttons zooms back out. Shooting without aiming is wild.
    A round is ROUND arrows; its score pays gold and XP, the best round is saved.
    Logs archery_enter / archery_leave, arrow_shot {mode, aimed, aimMs, target, dist}, arrow_hit {mode, target, ring, pts, err}, arrow_round. */
 (function () {
   const C = RW.C, A = C.ARCHERY, IX = A.ix, IZ = A.iz, $ = id => document.getElementById(id);
   const HW = 18, HD = 10, LINE = -8;            // room half width / depth; the rail of the shooting line (local x)
   const ROUND = 10, AIM_FULL = 1.0, SPEED = 42;  // arrows per round, seconds of ADC hold for a fully steady aim, arrow speed m/s
+  // click mode scope: while the main buttons are held the view zooms in (up to ZOOM x) around the spot the cursor was on when aiming began.
+  // That spot stays put on screen, and mouse movement is ZOOM x finer, so it is easier to put the ring on the gold.
+  const ZOOM = 2.5, ZOOM_IN = 5, ZOOM_OUT = 9;   // max magnification, ease rates (1/s) in / out
+  let zk = 1, anchor = null;
   // sway amplitude and random spread in radians: normal shot, click mode unaimed, click mode fully aimed
   const SWAY = { base: 0.016, wild: 0.032, steady: 0.002 }, SPREAD = { base: 0.010, wild: 0.026, steady: 0.003 };
   const RINGS = [10, 8, 6, 4, 2];                // points per ring, bullseye first (5 equal-width rings)
@@ -108,9 +113,22 @@
     }
     return best;
   }
+  // zoom the camera about the anchor (pixel where the cursor was when aiming began): render a 1/zk sub-rectangle of the full view
+  function scope(dt, camera, ndc) {
+    if (!camera) return;
+    if (aimT > 0 && !anchor) anchor = { x: ndc.x, y: ndc.y };
+    const want = aimT > 0 ? 1 + (ZOOM - 1) * Math.min(1, aimT / (AIM_FULL * 0.6)) : 1;
+    zk += (want - zk) * (1 - Math.exp(-dt * (want > zk ? ZOOM_IN : ZOOM_OUT)));
+    if (aimT <= 0 && zk < 1.01) { zk = 1; anchor = null; if (camera.view && camera.view.enabled) camera.clearViewOffset(); document.body.classList.remove('scope'); return; }
+    const W = innerWidth, H = innerHeight, cx = (anchor.x + 1) / 2 * W, cy = (1 - anchor.y) / 2 * H;
+    camera.setViewOffset(W, H, cx - cx / zk, cy - cy / zk, W / zk, H / zk);
+    document.body.classList.toggle('scope', zk > 1.3);
+  }
+  function unscope() { zk = 1; anchor = null; aimT = 0; const cam = window.__rw && window.__rw.camera; if (cam && cam.view && cam.view.enabled) cam.clearViewOffset(); document.body.classList.remove('scope'); }
   function updateAim(dt, camera, ndc) {
     const p = RW.player;
-    aimT = mode() === 'click' && adcHeld() ? aimT + dt : 0;
+    aimT = mode() === 'click' && adcHeld() && p.range && !busy ? aimT + dt : 0;
+    scope(dt, camera, ndc);
     const a = camera && aimAt(camera, ndc);
     if (!a || busy || p.frozen) { reticle.visible = false; last = { ok: false }; return; }
     const s = spreadNow(), dist = a.hit.distanceTo(bowPos()), t = performance.now() / 1000;
@@ -136,7 +154,7 @@
     const to = T.face.localToWorld(new THREE.Vector3(loc.x, loc.y, ring >= 0 ? 0.02 : -0.5)), from = bowPos();
     if (ring < 0) to.y = Math.max(0.15, to.y - 0.6); // a miss flies past the face into the hay / grass behind
     round.left--; p.sp.facing = 1;
-    RW.rec.log('arrow_shot', { mode: m, aimed, aimMs, target: T.id, dist: +last.dist.toFixed(1), arrow: ROUND - round.left });
+    RW.rec.log('arrow_shot', { mode: m, aimed, aimMs, zoom: +zk.toFixed(2), target: T.id, dist: +last.dist.toFixed(1), arrow: ROUND - round.left });
     RW.audio.twang && RW.audio.twang();
     const mesh = arrowMesh(); scene.add(mesh);
     flying.push({ mesh, from, to, t: 0, dur: from.distanceTo(to) / SPEED, arc: from.distanceTo(to) * 0.035, T, ring, err, mode: m });
@@ -202,7 +220,7 @@
   function leave(toHome) {
     for (const f of flying) scene.remove(f.mesh); flying.length = 0;
     if (round && !round.done && round.left < ROUND) RW.rec.log('arrow_round', { mode: mode(), score: round.score, hits: round.hits, quit: true });
-    round = null; reticle.visible = false;
+    round = null; reticle.visible = false; unscope();
     fade(() => { const p = RW.player; p.inside = false; p.range = false; p.outfit = null; p.bounds = null; p.camFix = null; if (toHome) { p.x = 0; p.z = 3; } else { p.x = DOOR.x; p.z = DOOR.z + 1.2; } p.inv = 1; hud(); });
     RW.rec.log('archery_leave', {});
   }
@@ -227,7 +245,7 @@
       f.mesh.position.copy(pos); if (u < 1) f.mesh.lookAt(nxt);
       if (u >= 1) { flying.splice(i, 1); land(f); }
     }
-    if (!p.range) { reticle.visible = false; if (!$('archui').hidden) hud(); return; }
+    if (!p.range) { reticle.visible = false; if (zk !== 1 || anchor) unscope(); if (!$('archui').hidden) hud(); return; }
     updateAim(dt, camera, ndc);
     if (mode() !== hudMode) { hudMode = mode(); hud(); }
     // aiming pose: face the range
@@ -244,7 +262,7 @@
   }
   RW.archery = {
     build, update, interact, shoot, enter, leave, visited: false, ROUND, TARGETS,
-    get busy() { return busy; }, get aimT() { return aimT; }, state: () => ({ round, last, flying: flying.length }),
+    get busy() { return busy; }, get aimT() { return aimT; }, get zoom() { return zk; }, state: () => ({ round, last, flying: flying.length }),
     dump: () => ({ best: st.best, rounds: st.rounds }),
     restore(d) { st.best = d && Number.isFinite(d.best) ? Math.max(0, Math.floor(d.best)) : 0; st.rounds = d && Number.isFinite(d.rounds) ? Math.max(0, Math.floor(d.rounds)) : 0; }
   };

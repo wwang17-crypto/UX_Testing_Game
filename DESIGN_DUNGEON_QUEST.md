@@ -389,6 +389,6 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
   - Input by mode:
     - **mouse**: left click shoots.
     - **immersion**: the front side button shoots. On a target strike, `OnArrowHit` is sent. A bullseye is 1.0 / 70 Hz / 220 ms with pattern [70, 30, 120], a thunk then the quiver. Outer rings get weaker and shorter, with pattern [60, 25, 35]. A miss sends no vibration.
-    - **click**: no haptics. Holding the main buttons (ADC) is aiming: sway 0.032 → 0.002 rad and spread 0.026 → 0.003 rad over 1 s. The ring turns from orange to yellow to green. The front side button shoots. Shooting without aiming is wild.
+    - **click**: no haptics. Holding the main buttons (ADC) is aiming. The view zooms in like a scope (up to 2.5×, about the spot the cursor was on when aiming began, with a vignette), so mouse movement is 2.5× finer. Sway 0.032 → 0.002 rad and spread 0.026 → 0.003 rad over 1 s. The ring turns from orange to yellow to green. The front side button shoots. Shooting without aiming is wild.
   - Normal (mouse / immersion) sway is 0.016 rad and spread 0.010 rad.
   - Logs: `archery_enter/leave`, `arrow_shot {mode, aimed, aimMs, target, dist}`, `arrow_hit {mode, target, ring, pts, err}`, `arrow_round {score, hits, best}`.
