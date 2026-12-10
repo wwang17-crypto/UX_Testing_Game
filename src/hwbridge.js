@@ -32,9 +32,9 @@
   // the side buttons must not navigate the browser while the mode is on
   for (const t of ['mousedown', 'mouseup', 'auxclick']) addEventListener(t, e => { if (hw.ux && (e.button === 3 || e.button === 4)) e.preventDefault(); }, true);
   // the bridge fakes left/right presses to make the mouse vibrate: swallow every left/right click so those presses do nothing
-  // (only the UX test checkbox itself stays clickable, so the mode can still be turned off)
+  // (only the UX test checkbox and the "Click to start" overlay stay clickable: the side buttons can't dismiss the overlay)
   for (const t of ['mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu']) addEventListener(t, e => {
-    if (hw.ux && (e.type === 'contextmenu' || e.button === 0 || e.button === 2) && !(e.target.closest && e.target.closest('#hw-ux, label:has(#hw-ux)'))) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (hw.ux && (e.type === 'contextmenu' || e.button === 0 || e.button === 2) && !(e.target.closest && e.target.closest('#hw-ux, label:has(#hw-ux), #overlay'))) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   addEventListener('popstate', () => { if (hw.ux) history.pushState({ rw: 1 }, ''); });
   addEventListener('beforeunload', () => { if (ws) try { ws.send('{"type":"stop"}'); } catch (e) { } });
