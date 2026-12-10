@@ -11,6 +11,8 @@
   const $ = id => document.getElementById(id), C = RW.C;
   const HINT = ['haptic', 'visual', 'none'].includes(new URLSearchParams(location.search).get('hint')) ? new URLSearchParams(location.search).get('hint') : 'both';
   const cueHaptic = HINT === 'both' || HINT === 'haptic', cueVisual = HINT === 'both' || HINT === 'visual', cueSound = HINT === 'both' || HINT === 'none';
+  // Click mode needs ADC held + side button, so its bite window is wider.
+  const CLICK_WIN = 1.5;
   // [id, chance, size cm min-max, gold, xp, bite window s, reel s]
   const FISH = [
     ['f1', 0.50, [8, 15], 6, 4, 1.0, 0.7],
@@ -75,9 +77,10 @@
   }
   function bite() {
     cur.phase = 'bite'; cur.t = 0; cur.biteAt = performance.now();
-    RW.rec.log('fish_bite', { mode: cur.mode, hint: HINT, fish: cur.fish[0], window: cur.fish[5] });
+    cur.win = cur.fish[5] * (cur.mode === 'click' ? CLICK_WIN : 1);
+    RW.rec.log('fish_bite', { mode: cur.mode, hint: HINT, fish: cur.fish[0], window: +cur.win.toFixed(2) });
     if (cueHaptic) RW.combat.fb.OnFishBite();
-    if (cueVisual) { cur.dunk = cur.fish[5]; splash(true); msg('fi_bite'); }
+    if (cueVisual) { cur.dunk = cur.win; splash(true); msg('fi_bite'); }
     if (cueSound) RW.audio.splash();
   }
   // hook / reel input. opts.adc: the click-mode modifier is held
@@ -132,7 +135,7 @@
     if (cur.phase === 'wait' && cur.t >= cur.wait) {
       if (cur.nibbles > 0) { cur.nibbles--; nibble(); cur.t = 0; cur.wait = 0.6 + Math.random() * 1.2; }
       else bite();
-    } else if (cur.phase === 'bite' && cur.t >= cur.fish[5]) {
+    } else if (cur.phase === 'bite' && cur.t >= cur.win) {
       RW.rec.log('fish_hook', { mode: cur.mode, hint: HINT, result: 'late', fish: cur.fish[0] }); end(null, 'fi_late');
     } else if (cur.phase === 'reel') {
       if (cur.mode === 'click' && !adcHeld() && cur.t > 0.15) { RW.rec.log('fish_hook', { mode: cur.mode, result: 'snap', fish: cur.fish[0], at: +cur.t.toFixed(2) }); RW.audio.buzz(); return end(null, 'fi_snap'); }
