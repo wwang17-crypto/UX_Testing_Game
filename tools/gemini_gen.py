@@ -212,6 +212,13 @@ add('vhouse', 'house_v_archery', 'An archery hall: warm red-brown wooden plank w
     'a wooden door in the CENTRE of the long front wall under a small shingle awning, a round hanging sign painted as a red-white-blue archery target beside the door, '
     'windows with brown shutters, a bow rack with longbows and a straw archery target on a stand next to the wall, a barrel of arrows. Seen from the front and slightly from the left: '
     'the long front wall faces the viewer and the left gable end is visible.' + VH, '4:3')
+# 16 night-window masks for the painted buildings (v1.3): the same image with lit windows; build turns the difference into a glow mask
+BATCH_STYLE['vnight'] = ('', [])
+VN = ('Reproduce the attached building image EXACTLY: identical composition, framing, size, position, colours, daylight and every detail, on the same flat #00FF00 green background. '
+      'The ONLY change: every window (and the glass of any lantern) glows with bright warm yellow-orange candlelight from inside, the panes filled with solid glowing light. '
+      'Do not change anything else, do not add or move anything, no night sky, no darkening.')
+for _n in ('cottage', 'fishing', 'archery'):
+    add('vnight', 'lit_v_' + _n, VN, '4:3'); EXTRA_REFS['lit_v_' + _n] = ['house_v_' + _n]
 add('village', 'roof_v_terracotta', 'Roof texture: rows of chunky overlapping terracotta clay roof tiles, warm orange-red with darker worn edges.' + VT)
 add('village', 'roof_v_slate', 'Roof texture: rows of chunky overlapping dark blue-grey slate shingles with subtle moss.' + VT)
 add('village', 'roof_v_shingle', 'Roof texture: rows of chunky overlapping warm brown wooden shingles.' + VT)

@@ -44,7 +44,7 @@ FILES.forEach(([name, url]) => { const im = new Image(); im.onload = () => {
 
 def main():
     # not used by the game yet (ground is one painted map; hero poses are not wired): kept in assets/, left out of the build
-    SKIP = ('hero_hunter', 'hero_attack', 'hero_dead', 'ground_')
+    SKIP = ('hero_hunter', 'hero_attack', 'hero_dead', 'ground_', 'lit_v_')  # lit_v_*: only the source of house_glow_* (tools/make_glow.py)
     files = sorted(p for p in ASSETS.iterdir() if p.suffix.lower() in EXT and not p.stem.lower().startswith(SKIP))
     if not files:
         print('no images found in', ASSETS); return 1

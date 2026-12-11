@@ -9,7 +9,7 @@
          door = { x, w, h };  windows = [{ x, y, w, h, side: 'front' | 'left' | 'right', planter }]
          chimney = { x, h };  sign = 'fish' | 'target';  props = [[asset, height, x, z, flip]] (relative to the front-wall middle) */
 (function () {
-  const T = 2.4, glass = [], smoke = [];
+  const T = 2.4, glass = [], smoke = [], painted = [];
   let smokeTex = null;
   function tex(name, rx, ry) {
     const a = RW.asset(name); if (!a) return null;
@@ -133,7 +133,9 @@
   RW.house3d.painted = function (scene, name, w, x, z) {
     const a = RW.asset(name); if (!a) return null;
     const h = w * a.h / a.w, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex(name), transparent: true, alphaTest: 0.5, emissive: 0x140c06 }));
+    const glowName = name.replace('house_v_', 'house_glow_'), mat = new THREE.MeshLambertMaterial({ map: tex(name), transparent: true, alphaTest: 0.5, emissive: 0x140c06 });
+    if (RW.asset(glowName)) { mat.emissive.set(0xffffff); mat.emissiveMap = tex(glowName); mat.emissiveIntensity = 0; painted.push(mat); }  // windows light up at night
+    const m = new THREE.Mesh(g, mat);
     m.rotation.x = -0.3; m.position.set(x, RW.heightAt(x, z) - 0.05, z); scene.add(m); return m;
   };
   // smoke drifts up and fades; window glass glows warmer as night falls
@@ -143,5 +145,6 @@
       s.sp.position.set(s.x + Math.sin(k * 5 + s.y) * 0.3 + k * 0.8, s.y + k * 3.2, s.z); s.sp.scale.setScalar(0.6 + k * 1.8); s.sp.material.opacity = (1 - k) * 0.55 * Math.min(1, k * 6);
     }
     const gi = 0.15 + (night || 0) * 1.4; for (const g of glass) g.emissiveIntensity = gi;
+    for (const m of painted) m.emissiveIntensity = (night || 0) * 2.2;  // painted buildings: only the window pixels of the glow map light up
   };
 })();
