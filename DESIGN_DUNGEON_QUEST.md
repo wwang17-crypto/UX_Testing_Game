@@ -417,3 +417,6 @@ The painted buildings were redrawn without their own grass patch (reference: too
 
 ### v1.5 painted grass and fences, F2 mode switch
 The terrain shader blends painted tiles over the pixel ground using a splat map from art.js (grass r, dirt g, noise b for two-scale grass mixing): floor_v_grass everywhere it was grass, floor_v_dirt on paths and the ring around the plaza, which now ends just past the fence (grass beyond). Sand, water and rim rock stay pixel. fence_wood and tuft_0/1 were redrawn in the reference style. With UX test ticked, F2 flips the bridge mode between click and immersion (through its own dropdown, so the bridge does its usual mode change; logged as ux_mode) with a toast.
+
+### v1.6 painted trees, bushes, rocks
+tree_green/autumn/teal, bush_green/autumn/teal and rock_0/1 were redrawn in the reference style (batch `vnature`, same names so terrain.js scatters them as before). The stone variants (unused on the overworld) and the crystal kept their old art.

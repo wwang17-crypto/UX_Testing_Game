@@ -235,6 +235,15 @@ JOBS['fence_wood'] = ('vfence', 'One straight section of rustic medieval wooden 
 BATCH_STYLE['vfence'] = BATCH_STYLE['village']
 JOBS['tuft_0'] = ('vfence', 'A small clump of soft meadow grass blades, mid green with yellow-green tips.' + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no shadow, no text. The grass must be a warm or blue-ish green clearly different from #00FF00.', '5:4')
 JOBS['tuft_1'] = ('vfence', 'A small clump of soft meadow grass blades with a few tiny white and yellow flowers.' + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no shadow, no text. The grass must be a warm or blue-ish green clearly different from #00FF00.', '5:4')
+# 15d v1.6: trees, bushes and rocks redrawn in the reference style (same names, so the game picks them up as before)
+VNAT = (' ONE object only, 3/4 view from slightly above like the reference, centered with a small margin. Background: perfectly flat solid #00FF00 green, '
+        'no ground, no grass base, no shadow, no text. Leaves must be a green clearly different from #00FF00 (warmer or bluer).')
+for _v, _d in [('green', 'lush green leaves with lighter yellow-green highlights'), ('autumn', 'warm orange, red and golden autumn leaves'), ('teal', 'teal blue-green leaves with a faint magical tint')]:
+    JOBS['tree_' + _v] = ('vnature', 'A stylized hand-painted round broadleaf tree: thick twisting brown trunk with visible roots, a big puffy canopy of clustered leaf clumps with %s. Same tree shape for every variant.' % _d + VNAT, '4:5')
+    JOBS['bush_' + _v] = ('vnature', 'A stylized hand-painted round low bush made of puffy leaf clumps with %s. Same bush shape for every variant.' % _d + VNAT, '5:4')
+JOBS['rock_0'] = ('vnature', 'A stylized hand-painted rounded grey boulder with soft moss patches on top and a couple of cracks.' + VNAT, '3:2')
+JOBS['rock_1'] = ('vnature', 'A stylized hand-painted small cluster of three or four rounded grey stones with a little moss.' + VNAT, '3:2')
+BATCH_STYLE['vnature'] = BATCH_STYLE['village']
 # 16 night-window masks for the painted buildings (v1.3): the same image with lit windows; build turns the difference into a glow mask
 BATCH_STYLE['vnight'] = ('', [])
 VN = ('Reproduce the attached building image EXACTLY: identical composition, framing, size, position, colours, daylight and every detail, on the same flat #00FF00 green background. '
