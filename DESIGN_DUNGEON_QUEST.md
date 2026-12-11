@@ -393,13 +393,18 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
   - Normal (mouse / immersion) sway is 0.016 rad and spread 0.010 rad.
   - Logs: `archery_enter/leave`, `arrow_shot {mode, aimed, aimMs, target, dist}`, `arrow_hit {mode, target, ring, pts, err}`, `arrow_round {score, hits, best}`.
 
-## 18. 3D village buildings (v1.1)
-- The cottage, the fishing hut and the archery hall are no longer flat billboards. `src/house3d.js` builds each one in 3D:
-  - The body is a box. The front wall carries a Gemini facade texture (`facade_*`), and the sides and back use a tiled wall texture (`wall_side_*`).
-  - Each side has a gable end, and the two-slope roof (`roof_red` / `roof_moss` / `roof_green`) has a ridge, fascia boards and a stone footing. The cottage also has a chimney.
-  - The roof is raised so its eave sits at the wall top and never hides the facade.
+## 18. 3D village buildings (v1.2: cozy-medieval diorama style)
+- `src/house3d.js` builds the cottage, the fishing hut and the archery hall as real 3D models in a hand-painted cozy-medieval style (Gemini batch `village`):
+  - A stone footing (`wall_v_stone`). Walls are plaster, blue-grey planks or red-brown planks (`wall_v_*`).
+  - Corner posts and beams. The cottage also gets half-timbering: a mid beam, braces and studs.
+  - 3D windows with frames, mullions, open shutters and flower planters. The glass glows warm at night (`RW.house3d.update`, called from daynight.js).
+  - A plank door with a frame, a stone step and a small tiled awning.
+  - A thick roof built from overlapping rows of tile slabs, with barge boards, an eave fascia and a round ridge. Roofs are terracotta (cottage), slate (fishing hut) or wooden shingle (archery hall).
+  - The cottage has a stone chimney with drifting smoke.
+  - The fishing hut and archery hall have a hanging round sign (a fish or a target).
+- Painted props stand around the houses: barrel, crates, sacks, lantern post, woodpile, fish-net rack, target stand.
+- The ridge runs left-right, so the fixed camera sees the front wall and the front roof slope.
 - Sizes:
-  - Cottage: 9.4 × 4.4 m, walls 4.0 m.
-  - Fishing hut and archery hall: 7.5 × 3.4 m, walls 3.2 m.
-  - Colliders were enlarged to match; the door spots are unchanged.
-- The old billboard art is still the fallback if a facade texture is missing.
+  - Cottage: 9.4 × 4.2 m, walls 4.2 m on a 0.6 m footing.
+  - Fishing hut and archery hall: 7.6 × 3.8 m, walls 3.5 m.
+  - Door spots are unchanged.

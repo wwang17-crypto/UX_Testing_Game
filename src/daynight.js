@@ -22,6 +22,7 @@
     if (p.light) { p.light.intensity = 1.3 + (out ? 0.7 * nf : 0); p.light.distance = 10 + (out ? 2 * nf : 0); } // the hero's lantern matters at night
     // night skeletons glow red (only when no hit flash is playing)
     const g = RW.combat.golems; if (g) for (const m of g) if (m.kind === 'skeleton' && !m.dead && m.sp && !(m.sp.flash > 0)) { const r = st.isNight && !m.dungeon ? nf : 0; m.sp.mat.emissive.setRGB(0.45 * r, 0.05 * r, 0.05 * r); }
+    if (RW.house3d && RW.house3d.update) RW.house3d.update(dt, nf); // chimney smoke, windows glow at night
     const veil = $('nightveil'); if (veil) veil.style.opacity = (out ? nf : 0).toFixed(3); // blue multiply veil over the 3D view
     const hh = Math.floor(st.hour), mm = Math.floor((st.hour - hh) * 6) * 10, txt = (n ? '🌙 ' : '☀️ ') + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + (n ? ' · ' + RW.t('dn_skel') : '');
     if (txt !== shown) { const el = $('clock'); if (el) { el.textContent = txt; el.classList.toggle('night', n); } shown = txt; }

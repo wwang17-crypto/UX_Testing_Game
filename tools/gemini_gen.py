@@ -112,6 +112,7 @@ add('poses', 'hero_attack', 'The SAME boy as the first attached image (identical
 add('poses', 'hero_dead', 'The SAME boy as the first attached image (identical outfit and colors), lying knocked out on his back, eyes drawn as X, facing right.' + SPRITE, '3:2')
 
 # 7 dungeon MVP (DESIGN_DUNGEON_QUEST.md section 7)
+BATCH_STYLE = {}  # batch -> (style text, [reference image paths]) replacing STYLE and REFS for that batch
 EXTRA_REFS = {}  # name -> more reference images from assets/ (e.g. the idle pose for an attack pose)
 add('dungeon', 'npc_elder', 'A friendly old village chief: long white beard, wooden walking staff, straw hat, simple cloth robe, facing right.' + SPRITE, '3:4')
 add('dungeon', 'prop_portal', 'A rift portal: a glowing purple tear in space standing between jagged rocks, small crystal shards floating around it.' + SPRITE, '3:4')
@@ -184,18 +185,33 @@ add('archery', 'npc_archer', 'A calm female archery master NPC: short dark ponyt
 add('archery', 'hero_bow', POSE + 'But instead of the sword he holds a wooden longbow: standing side-on in an archery stance, the left arm fully extended straight to the right holding the bow vertically, the right hand pulling the string back to his cheek with an arrow nocked and pointing horizontally to the right. NO sword in his hands. NO motion effect, only the character.' + SPRITE, '1:1')
 EXTRA_REFS['hero_bow'] = ['hero_swing_slash']
 
-# 13 3D houses: the cottage, fishing hut and archery hall are built as boxes with a gable roof; these are their facades and tiles
-FACADE = (' Flat orthographic front elevation of ONE house wall only, seen perfectly straight on: NO roof, NO sky, NO ground, NO perspective, NO side walls. '
-          'The wall fills the entire image edge to edge. No text, no letters, no green screen.')
-add('house3d', 'facade_cottage', 'Front wall of a cozy fairy-tale village cottage: cream plaster with dark brown timber framing, a round-topped wooden door in the centre with a small lantern beside it, one window with blue shutters and a flower box on each side of the door.' + FACADE, '21:9')
-add('house3d', 'facade_fishhut', 'Front wall of a lakeside fishing hut: weathered blue-grey vertical wooden planks, an open dark doorway in the centre, a round wooden sign shaped like a fish above the doorway, a small square window on each side, a fishing net hanging on the wall.' + FACADE, '21:9')
-add('house3d', 'facade_archery', 'Front wall of an archery hall: red-brown timber planks with dark wooden beams, an open dark doorway in the centre, a round straw archery target with red and yellow rings mounted above the doorway, two crossed bows on the wall on one side and a small window on the other.' + FACADE, '21:9')
-add('house3d', 'wall_side_cottage', 'Cottage wall texture: cream plaster with dark brown timber framing beams, seen from the side.' + TILE)
-add('house3d', 'wall_side_fishhut', 'Weathered blue-grey vertical wooden plank wall texture, seen from the side.' + TILE)
-add('house3d', 'wall_side_archery', 'Red-brown horizontal timber plank wall texture with dark beams, seen from the side.' + TILE)
-add('house3d', 'roof_red', 'Roof texture: rows of overlapping orange-red clay roof tiles, seen from above.' + TILE)
-add('house3d', 'roof_moss', 'Roof texture: rows of weathered grey wooden shingles with patches of green moss, seen from above.' + TILE)
-add('house3d', 'roof_green', 'Roof texture: rows of overlapping dark green glazed roof tiles, seen from above.' + TILE)
+# 14 village style (v1.2): painterly cozy-medieval textures and props for the 3D buildings (optional style reference: tools/refs/village_style.png, not in git)
+VSTYLE = ('Art style: stylized hand-painted cozy medieval village game art, like a polished isometric city-builder diorama: warm rich earthy colours, '
+          'soft but well-defined painterly shading, chunky readable detail, slightly exaggerated proportions, light from the top-left (NOT pixel art, NOT photo). ')
+_vref = ROOT / 'tools' / 'refs' / 'village_style.png'  # optional style reference image (kept out of git)
+BATCH_STYLE['village'] = (('Use the attached image as the exact art style reference. ' if _vref.exists() else '') + VSTYLE, [_vref] if _vref.exists() else [])
+VT = (' Seamless tileable texture filling the whole square image edge to edge, seen straight on, flat even lighting, '
+      'left/right and top/bottom edges wrap perfectly. No objects, no border, no text, no perspective.')
+VP = (' ONE object only, 3/4 front view from slightly above, centered with a small margin. Background: perfectly flat solid #00FF00 green, '
+      'no ground, no grass base, no shadow, no text. Do not use any green close to #00FF00 inside the object.')
+add('village', 'roof_v_terracotta', 'Roof texture: rows of chunky overlapping terracotta clay roof tiles, warm orange-red with darker worn edges.' + VT)
+add('village', 'roof_v_slate', 'Roof texture: rows of chunky overlapping dark blue-grey slate shingles with subtle moss.' + VT)
+add('village', 'roof_v_shingle', 'Roof texture: rows of chunky overlapping warm brown wooden shingles.' + VT)
+add('village', 'wall_v_plaster', 'Wall texture: cream lime plaster with soft weathering and a few exposed stones, no beams.' + VT)
+add('village', 'wall_v_stone', 'Wall texture: rough grey fieldstone masonry, rounded irregular stones with mortar, like a cottage foundation.' + VT)
+add('village', 'wall_v_wood', 'Wall texture: vertical weathered warm brown wooden planks with nails.' + VT)
+add('village', 'wall_v_bluewood', 'Wall texture: vertical weathered blue-grey painted wooden planks with nails, lakeside look.' + VT)
+add('village', 'wall_v_redwood', 'Wall texture: horizontal red-brown stained wooden planks with nails.' + VT)
+add('village', 'wall_v_door', 'A sturdy wooden plank door seen straight on, dark iron hinges and a ring handle, filling the whole image edge to edge.' + ' No frame, no wall, no text.', '2:3')
+add('village', 'prop_v_barrel', 'A wooden barrel with iron hoops.' + VP)
+add('village', 'prop_v_crates', 'Two stacked wooden crates, the top one holding red apples.' + VP)
+add('village', 'prop_v_sacks', 'Three burlap grain sacks leaning together.' + VP)
+add('village', 'prop_v_planter', 'A long wooden planter box full of red and yellow flowers.' + VP, '4:3')
+add('village', 'prop_v_bench', 'A rustic wooden picnic table with two benches.' + VP, '4:3')
+add('village', 'prop_v_lamp', 'A wooden lantern post with a glowing iron lantern hanging from it.' + VP, '2:3')
+add('village', 'prop_v_nets', 'A wooden fish drying rack with fishing nets, floats and a few hanging fish.' + VP, '4:3')
+add('village', 'prop_v_target', 'A round straw archery target on a wooden easel stand, red and yellow rings, two arrows stuck in it.' + VP, '3:4')
+add('village', 'prop_v_woodpile', 'A neat stack of chopped firewood logs with an axe stuck in a stump.' + VP, '4:3')
 
 def key():
     k = os.environ.get('GEMINI_API_KEY')
@@ -226,11 +242,15 @@ def ref_parts():
     return out
 
 def gen(name, k, model, refs):
-    _, prompt, ar = JOBS[name]
+    batch, prompt, ar = JOBS[name]
+    style = STYLE
+    if batch in BATCH_STYLE:
+        style, paths = BATCH_STYLE[batch]
+        refs = [{'inline_data': {'mime_type': 'image/png' if str(q).endswith('.png') else 'image/jpeg', 'data': base64.b64encode(pathlib.Path(q).read_bytes()).decode()}} for q in paths]
     for f in EXTRA_REFS.get(name, []):  # a stem (any extension) or a file name in assets/
         p = ASSETS / f if (ASSETS / f).exists() else existing(f)[0]
         refs = refs + [{'inline_data': {'mime_type': 'image/png' if p.suffix == '.png' else 'image/jpeg', 'data': base64.b64encode(p.read_bytes()).decode()}}]
-    body = {'contents': [{'parts': refs + [{'text': STYLE + prompt}]}],
+    body = {'contents': [{'parts': refs + [{'text': style + prompt}]}],
             'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': ar}}}
     for attempt in range(4):
         try:
