@@ -128,6 +128,14 @@
     for (const [name, ph, px, pz, flip] of o.props || []) { const m = sprite(grp, name, ph, px, 0, half + pz, flip); if (m && o.yaw) { m.rotation.order = 'YXZ'; m.rotation.y = -o.yaw; } }  // props keep facing the camera
     return grp;
   };
+  // v1.3: a whole building painted in the reference style (house_v_*), stood up as one big billboard leaning back like the other sprites.
+  // w = width in world units; the bottom edge (the front corner of its little ground patch) sits at (x, z). Returns the mesh or null.
+  RW.house3d.painted = function (scene, name, w, x, z) {
+    const a = RW.asset(name); if (!a) return null;
+    const h = w * a.h / a.w, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex(name), transparent: true, alphaTest: 0.5, emissive: 0x140c06 }));
+    m.rotation.x = -0.3; m.position.set(x, RW.heightAt(x, z) - 0.05, z); scene.add(m); return m;
+  };
   // smoke drifts up and fades; window glass glows warmer as night falls
   RW.house3d.update = function (dt, night) {
     for (const s of smoke) {

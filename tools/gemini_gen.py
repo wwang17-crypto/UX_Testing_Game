@@ -194,6 +194,24 @@ VT = (' Seamless tileable texture filling the whole square image edge to edge, s
       'left/right and top/bottom edges wrap perfectly. No objects, no border, no text, no perspective.')
 VP = (' ONE object only, 3/4 front view from slightly above, centered with a small margin. Background: perfectly flat solid #00FF00 green, '
       'no ground, no grass base, no shadow, no text. Do not use any green close to #00FF00 inside the object.')
+# 15 whole buildings painted in the reference style (v1.3): used as big billboards instead of the box-built 3D houses
+BATCH_STYLE['vhouse'] = BATCH_STYLE['village']
+VH = (' A single whole building painted like one tile of the reference image: isometric 3/4 view from above (about 35 degrees down), '
+      'chunky stylized proportions, thick roof with visible tile rows, rich detail. The building stands on a SMALL flat patch of dirt and grass '
+      'only just around its walls. Background: perfectly flat solid #00FF00 green, no text, no watermark. Do not use any green close to #00FF00 in the building '
+      '(grass at the base must be a warm olive or yellow-green, clearly different from #00FF00).')
+add('vhouse', 'house_v_cottage', 'A cozy two-storey half-timbered medieval cottage: cream plaster walls with dark oak timber framing, stone foundation, '
+    'steep orange terracotta tile roof with a small dormer, stone chimney with a wisp of smoke, a sturdy wooden front door in the CENTRE of the long front wall '
+    'under a little tiled awning, two windows with blue shutters and red flower boxes, a lantern by the door. Seen from the front and slightly from the right: '
+    'the long front wall faces the viewer and the right gable end is visible.' + VH, '4:3')
+add('vhouse', 'house_v_fishing', 'A fisherman\'s lodge by a pond: weathered blue-grey wooden plank walls, stone foundation, dark slate tile roof, '
+    'a wooden door in the CENTRE of the long front wall under a small slate awning, a round wooden hanging sign painted with a fish beside the door, '
+    'windows with green-grey shutters, fishing nets drying on a rack and a couple of barrels and crates at the wall. Seen from the front and slightly from the right: '
+    'the long front wall faces the viewer and the right gable end is visible.' + VH, '4:3')
+add('vhouse', 'house_v_archery', 'An archery hall: warm red-brown wooden plank walls with dark timber posts, stone foundation, brown wooden shingle roof, '
+    'a wooden door in the CENTRE of the long front wall under a small shingle awning, a round hanging sign painted as a red-white-blue archery target beside the door, '
+    'windows with brown shutters, a bow rack with longbows and a straw archery target on a stand next to the wall, a barrel of arrows. Seen from the front and slightly from the left: '
+    'the long front wall faces the viewer and the left gable end is visible.' + VH, '4:3')
 add('village', 'roof_v_terracotta', 'Roof texture: rows of chunky overlapping terracotta clay roof tiles, warm orange-red with darker worn edges.' + VT)
 add('village', 'roof_v_slate', 'Roof texture: rows of chunky overlapping dark blue-grey slate shingles with subtle moss.' + VT)
 add('village', 'roof_v_shingle', 'Roof texture: rows of chunky overlapping warm brown wooden shingles.' + VT)

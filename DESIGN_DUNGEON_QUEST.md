@@ -408,3 +408,6 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
   - Cottage: 9.4 × 4.2 m, walls 4.2 m on a 0.6 m footing.
   - Fishing hut and archery hall: 7.6 × 3.8 m, walls 3.5 m.
   - Door spots are unchanged.
+
+### v1.3 painted buildings
+The cottage, fishing lodge and archery hall are now whole buildings painted by Gemini from the reference image (house_v_cottage / house_v_fishing / house_v_archery, batch `vhouse`), shown as one big billboard each via `RW.house3d.painted`. Colliders reach the billboard so nobody walks behind it; door triggers follow the painted doors. The box-built house3d version stays as the fallback.
