@@ -138,6 +138,36 @@
     const m = new THREE.Mesh(g, mat);
     m.rotation.x = -0.3; m.position.set(x, RW.heightAt(x, z) - 0.05, z); scene.add(m); return m;
   };
+  // v1.4 ground decal: a painted tileable texture (floor_v_*) laid on the terrain with a soft, ragged edge, optionally with a dark contact
+  // shadow ellipse (where a building stands). o = { tex, x, z, rx, rz, tile (metres per texture repeat), shadow: { x, z, rx, rz, a }, edge (0..1 feather) }
+  RW.house3d.decal = function (scene, o) {
+    const a = RW.asset(o.tex); if (!a) return null;
+    const PX = 48, W = Math.round(o.rx * 2 * PX), H = Math.round(o.rz * 2 * PX), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    const img = new Image(); img.onload = () => {
+      const g = c.getContext('2d'), ts = (o.tile || 3) * PX;
+      for (let y = 0; y < H; y += ts) for (let x = 0; x < W; x += ts) g.drawImage(img, x, y, ts, ts);
+      // ragged soft edge: alpha falls off over the outer part of the ellipse, wobbling with angle
+      const id = g.getImageData(0, 0, W, H), d = id.data, ed = o.edge || 0.35, seed = (o.x * 13.1 + o.z * 7.7) % 6.28;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const u = (x + 0.5) / W * 2 - 1, v = (y + 0.5) / H * 2 - 1, r = Math.hypot(u, v), ang = Math.atan2(v, u);
+        const wob = 1 - 0.07 * (Math.sin(ang * 5 + seed) + Math.sin(ang * 11 + seed * 2) * 0.6) - 0.03 * Math.sin(x * 0.9 + y * 1.3);
+        const k = Math.max(0, Math.min(1, (wob - r) / ed)); d[(y * W + x) * 4 + 3] = 255 * k * k * (3 - 2 * k);
+      }
+      g.putImageData(id, 0, 0);
+      if (o.shadow) { const S = o.shadow, sx = (S.x - o.x + o.rx) * PX, sz = (S.z - o.z + o.rz) * PX;
+        g.save(); g.translate(sx, sz); g.scale(1, S.rz / S.rx); g.globalCompositeOperation = 'source-atop';
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, S.rx * PX); gr.addColorStop(0, `rgba(20,12,6,${S.a || 0.6})`); gr.addColorStop(0.7, `rgba(20,12,6,${(S.a || 0.6) * 0.75})`); gr.addColorStop(1, 'rgba(20,12,6,0)');
+        g.fillStyle = gr; g.fillRect(-S.rx * PX, -S.rx * PX, S.rx * 2 * PX, S.rx * 2 * PX); g.restore(); }
+      t.needsUpdate = true;
+    };
+    img.src = a.u;
+    const geo = new THREE.PlaneGeometry(o.rx * 2, o.rz * 2, Math.ceil(o.rx), Math.ceil(o.rz)); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, RW.heightAt(o.x + pos.getX(i), o.z + pos.getZ(i)) + 0.03);
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.position.set(o.x, 0, o.z); m.renderOrder = -1; scene.add(m); return m;
+  };
   // smoke drifts up and fades; window glass glows warmer as night falls
   RW.house3d.update = function (dt, night) {
     for (const s of smoke) {

@@ -49,12 +49,12 @@
   function build(scene) {
     // ---- the hut on the overworld ----
     const hy = RW.heightAt(F.x, F.z);
-    if (RW.house3d.painted(scene, 'house_v_fishing', 12, F.x, F.z + 1.6)) {}  // painted lodge (v1.3)
+    if (RW.house3d.painted(scene, 'house_v_fishing', 10, F.x, F.z + 1.0)) { const d = RW.house3d.decal(scene, { tex: 'floor_v_dirt', x: F.x, z: F.z - 1.2, rx: 7.2, rz: 4.6, tile: 4, shadow: { x: F.x, z: F.z - 1.6, rx: 5.2, rz: 2.9, a: 0.55 } }); if (d) d.renderOrder = -2; }  // painted lodge on a soft dirt patch with a contact shadow (v1.4)
     else if (RW.asset('wall_v_bluewood')) RW.house3d(scene, { yaw: YAW, x: F.x, z: F.z + 0.4, w: 7.6, d: 3.8, h: 3.5, foot: 0.5, roofH: 1.8, over: 0.35, wall: 'wall_v_bluewood', roof: 'roof_v_slate', shutter: 0x5a7a6a, sign: 'fish',
       door: { x: 0, w: 1.3, h: 2.2 }, windows: [{ x: -2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 0, y: 1.8, w: 1.0, h: 0.9, side: 'left' }],
       props: [['prop_v_nets', 1.9, -5.6, -1.2], ['prop_v_barrel', 0.95, 4.5, 0.4], ['prop_v_crates', 1.3, 5.3, -0.9]] });
     else if (!billboard(scene, 'house_fishhut', 5.4, F.x, F.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x5a6a7a })); b.position.set(F.x, hy + 1.75, F.z - 1); scene.add(b); }
-    RW.colliders.push({ x0: F.x - 4.8, x1: F.x + 4.8, z0: F.z - 5, z1: F.z + 1.5 });
+    RW.colliders.push({ x0: F.x - 4.6, x1: F.x + 4.6, z0: F.z - 5, z1: F.z + 1.2 });
 
     // ---- the room ----
     const room = new THREE.Group(); room.position.set(IX, 0, IZ); scene.add(room);

@@ -15,6 +15,7 @@ RW.art = (function () {
 
   // ground: weightAt(x, z, out) fills out = [slow, bumpy, safe] weights (see terrain.js)
   function ground(weightAt, vnoise) {
+    const PAINTED_PLAZA = !!(RW.asset && RW.asset('floor_v_cobble'));
     const c = document.createElement('canvas'); c.width = c.height = T;
     const g = c.getContext('2d'), img = g.createImageData(T, T), d = img.data, kind = new Uint8Array(T * T), w = [0, 0, 0];
     // kind: 0 grass, 1 water, 2 sand, 3 dirt, 4 cobble, 5 rim rock
@@ -35,7 +36,7 @@ RW.art = (function () {
       else if (sl > 0.03) { col = SAND[1 + ((n * 2) | 0)]; k = 2; }
       else if (bu > 0.5) { col = SAND[Math.min(2, (blk * 3.5 + (n - 0.5)) | 0)]; k = 2; }
       else if (sf > 0.5) {
-        if (Math.hypot(x, z) < 13 + (n - 0.5) * 1.2) { // cobblestone plaza: brick rows with offset
+        if (!PAINTED_PLAZA && Math.hypot(x, z) < 13 + (n - 0.5) * 1.2) { // cobblestone plaza: brick rows with offset (v1.4: replaced by the painted floor_v_cobble decal when it exists, dirt underneath)
           const row = Math.floor(ty / 8), off = (row & 1) * 6, cx = Math.floor((tx + off) / 12), lx = (tx + off) % 12, ly = ty % 8;
           if (lx === 0 || ly === 0) col = MORTAR;
           else { const b = STONE[(ih(cx, row) * 3) | 0]; const f = (lx === 1 || ly === 1) ? 1.18 : (lx === 11 || ly === 7) ? 0.8 : 1; col = [Math.min(255, b[0] * f), Math.min(255, b[1] * f), Math.min(255, b[2] * f)]; }

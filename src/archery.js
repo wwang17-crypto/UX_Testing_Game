@@ -50,12 +50,12 @@
     scene = s;
     // ---- the hall on the overworld ----
     const hy = RW.heightAt(A.x, A.z);
-    if (RW.house3d.painted(scene, 'house_v_archery', 12, A.x, A.z + 1.6)) {}  // painted hall (v1.3)
+    if (RW.house3d.painted(scene, 'house_v_archery', 10, A.x, A.z + 1.0)) { const d = RW.house3d.decal(scene, { tex: 'floor_v_dirt', x: A.x, z: A.z - 1.2, rx: 7.2, rz: 4.6, tile: 4, shadow: { x: A.x, z: A.z - 1.6, rx: 5.2, rz: 2.9, a: 0.55 } }); if (d) d.renderOrder = -2; }  // painted hall on a soft dirt patch with a contact shadow (v1.4)
     else if (RW.asset('wall_v_redwood')) RW.house3d(scene, { yaw: YAW, x: A.x, z: A.z + 0.4, w: 7.6, d: 3.8, h: 3.5, foot: 0.5, roofH: 1.8, over: 0.35, wall: 'wall_v_redwood', roof: 'roof_v_shingle', shutter: 0x6a4a28, sign: 'target',
       door: { x: 0, w: 1.3, h: 2.2 }, windows: [{ x: -2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 0, y: 1.8, w: 1.0, h: 0.9, side: 'right' }],
       props: [['prop_v_target', 2.0, 5.4, -0.8], ['prop_v_barrel', 0.95, -4.5, 0.4], ['prop_v_sacks', 1.1, -5.3, -0.9, true]] });
     else if (!billboard(scene, 'house_archery', 5.4, A.x, A.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x8a4a2a })); b.position.set(A.x, hy + 1.75, A.z - 1); scene.add(b); }
-    RW.colliders.push({ x0: A.x - 4.8, x1: A.x + 4.8, z0: A.z - 5, z1: A.z + 1.5 });
+    RW.colliders.push({ x0: A.x - 4.6, x1: A.x + 4.6, z0: A.z - 5, z1: A.z + 1.2 });
 
     // ---- the room ----
     room = new THREE.Group(); room.position.set(IX, 0, IZ); scene.add(room);

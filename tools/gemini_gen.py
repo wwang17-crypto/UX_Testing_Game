@@ -212,6 +212,19 @@ add('vhouse', 'house_v_archery', 'An archery hall: warm red-brown wooden plank w
     'a wooden door in the CENTRE of the long front wall under a small shingle awning, a round hanging sign painted as a red-white-blue archery target beside the door, '
     'windows with brown shutters, a bow rack with longbows and a straw archery target on a stand next to the wall, a barrel of arrows. Seen from the front and slightly from the left: '
     'the long front wall faces the viewer and the left gable end is visible.' + VH, '4:3')
+# 15b v1.4: the same buildings WITHOUT the painted ground patch, so they stand on the game's own ground; the v1.3 picture (tools/refs/house_v13_*.jpg) is the design reference
+NOGROUND = ('Reproduce the building in the attached image EXACTLY: identical design, angle, proportions, colours, roof, windows, door, sign and props attached to the walls. '
+            'The ONLY change: REMOVE the patch of grass and dirt it stands on - nothing below or around the building: the bottom of the stone foundation (and the little props '
+            'standing against the walls) is the lowest thing, sitting directly on a perfectly flat solid #00FF00 green background. No ground, no grass, no shadow on the ground, no text.')
+for _n in ('cottage', 'fishing', 'archery'):
+    JOBS['house_v_' + _n] = ('vhouse2', NOGROUND, '4:3'); EXTRA_REFS['house_v_' + _n] = [str(ROOT / 'tools' / 'refs' / ('house_v13_' + _n + '.jpg'))]
+BATCH_STYLE['vhouse2'] = ('', [])
+# v1.4 painted ground for the plaza and around the buildings
+add('vground', 'floor_v_cobble', 'Ground texture seen from straight above: a village square of rounded grey-beige cobblestones and flagstones of mixed sizes, '
+    'warm earthy mortar with a little dirt and a few tiny grass tufts in the gaps.' + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
+add('vground', 'floor_v_dirt', 'Ground texture seen from straight above: packed warm brown village dirt with small pebbles, a few scattered straw bits and sparse small grass tufts.'
+    + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
+BATCH_STYLE['vground'] = BATCH_STYLE['village']
 # 16 night-window masks for the painted buildings (v1.3): the same image with lit windows; build turns the difference into a glow mask
 BATCH_STYLE['vnight'] = ('', [])
 VN = ('Reproduce the attached building image EXACTLY: identical composition, framing, size, position, colours, daylight and every detail, on the same flat #00FF00 green background. '

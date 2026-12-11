@@ -411,3 +411,6 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
 
 ### v1.3 painted buildings
 The cottage, fishing lodge and archery hall are now whole buildings painted by Gemini from the reference image (house_v_cottage / house_v_fishing / house_v_archery, batch `vhouse`), shown as one big billboard each via `RW.house3d.painted`. Colliders reach the billboard so nobody walks behind it; door triggers follow the painted doors. The box-built house3d version stays as the fallback.
+
+### v1.4 grounded buildings and painted ground
+The painted buildings were redrawn without their own grass patch (reference: tools/refs/house_v13_*.jpg, not in git) so their foundations stand on the terrain. `RW.house3d.decal` lays a painted tileable texture on the terrain with a soft ragged edge and an optional contact shadow: a dirt patch with shadow under each building, and a painted cobblestone plaza (floor_v_cobble) replacing the pixel brick plaza (art.js draws dirt there when the painted texture exists). Colliders stop players just in front of each billboard.
