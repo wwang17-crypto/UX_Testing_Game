@@ -6,7 +6,7 @@
   const C = RW.C, F = C.FISHERY, IX = F.ix, IZ = F.iz, $ = id => document.getElementById(id);
   const HW = 15, HD = 10;                       // room half width / depth
   const WATER = { x0: -10, x1: 10, z0: -8, z1: 0 }, PIER = { x0: -1.4, x1: 1.4, z0: -5 }; // local coords; the pier runs from the deck into the pond
-  const NPC = { x: -7, z: 4 }, DOOR = { x: F.x, z: F.z + 1.6 };
+  const NPC = { x: -7, z: 4 }, DOOR = { x: F.x + 1.4, z: F.z + 1.3 }, YAW = 0.5;  // hut turned toward the plaza; door point follows the turn
   let busy = false, promptKey = null, waterTex, board, boardCv, npcSp, talkN = 0;
 
   const artTex = name => { const a = RW.asset(name); if (!a) return null; const t = new THREE.TextureLoader().load(a.u); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
@@ -49,11 +49,11 @@
   function build(scene) {
     // ---- the hut on the overworld ----
     const hy = RW.heightAt(F.x, F.z);
-    if (RW.asset('wall_v_bluewood')) RW.house3d(scene, { x: F.x, z: F.z + 0.4, w: 7.6, d: 3.8, h: 3.5, foot: 0.5, roofH: 1.8, over: 0.35, wall: 'wall_v_bluewood', roof: 'roof_v_slate', shutter: 0x5a7a6a, sign: 'fish',
+    if (RW.asset('wall_v_bluewood')) RW.house3d(scene, { yaw: YAW, x: F.x, z: F.z + 0.4, w: 7.6, d: 3.8, h: 3.5, foot: 0.5, roofH: 1.8, over: 0.35, wall: 'wall_v_bluewood', roof: 'roof_v_slate', shutter: 0x5a7a6a, sign: 'fish',
       door: { x: 0, w: 1.3, h: 2.2 }, windows: [{ x: -2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 0, y: 1.8, w: 1.0, h: 0.9, side: 'left' }],
       props: [['prop_v_nets', 1.9, -5.6, -1.2], ['prop_v_barrel', 0.95, 4.5, 0.4], ['prop_v_crates', 1.3, 5.3, -0.9]] });
     else if (!billboard(scene, 'house_fishhut', 5.4, F.x, F.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x5a6a7a })); b.position.set(F.x, hy + 1.75, F.z - 1); scene.add(b); }
-    RW.colliders.push({ x0: F.x - 3.95, x1: F.x + 3.95, z0: F.z - 3.5, z1: F.z + 0.4 });
+    RW.colliders.push({ x0: F.x - 4.4, x1: F.x, z0: F.z - 2.6, z1: F.z + 1.0 }, { x0: F.x, x1: F.x + 4.4, z0: F.z - 4.8, z1: F.z + 0.3 });  // turned footprint as two boxes
 
     // ---- the room ----
     const room = new THREE.Group(); room.position.set(IX, 0, IZ); scene.add(room);

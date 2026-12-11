@@ -22,7 +22,7 @@
   const SWAY = { base: 0.016, wild: 0.032, steady: 0.002 }, SPREAD = { base: 0.010, wild: 0.026, steady: 0.003 };
   const RINGS = [10, 8, 6, 4, 2];                // points per ring, bullseye first (5 equal-width rings)
   const TARGETS = [{ id: 't1', x: -1, z: 1.5, r: 1.0, mul: 1 }, { id: 't2', x: 5, z: -5, r: 0.95, mul: 1.5 }, { id: 't3', x: 10.5, z: 3, r: 0.85, mul: 2 }];
-  const NPC = { x: -15, z: -6 }, DOOR = { x: A.x, z: A.z + 1.6 }, MAT = { x: -13 };
+  const NPC = { x: -15, z: -6 }, DOOR = { x: A.x - 1.4, z: A.z + 1.3 }, YAW = -0.5, MAT = { x: -13 };
   const st = { best: 0, rounds: 0 };
   let scene, room, busy = false, promptKey = null, npcSp, talkN = 0, reticle, round = null, aimT = 0, flying = [], stuck = [], last = { ok: false };
   const mode = () => RW.hw && RW.hw.ux ? RW.hw.mode : 'mouse';
@@ -50,11 +50,11 @@
     scene = s;
     // ---- the hall on the overworld ----
     const hy = RW.heightAt(A.x, A.z);
-    if (RW.asset('wall_v_redwood')) RW.house3d(scene, { x: A.x, z: A.z + 0.4, w: 7.6, d: 3.8, h: 3.5, foot: 0.5, roofH: 1.8, over: 0.35, wall: 'wall_v_redwood', roof: 'roof_v_shingle', shutter: 0x6a4a28, sign: 'target',
+    if (RW.asset('wall_v_redwood')) RW.house3d(scene, { yaw: YAW, x: A.x, z: A.z + 0.4, w: 7.6, d: 3.8, h: 3.5, foot: 0.5, roofH: 1.8, over: 0.35, wall: 'wall_v_redwood', roof: 'roof_v_shingle', shutter: 0x6a4a28, sign: 'target',
       door: { x: 0, w: 1.3, h: 2.2 }, windows: [{ x: -2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 2.6, y: 2.0, w: 1.0, h: 1.0, side: 'front' }, { x: 0, y: 1.8, w: 1.0, h: 0.9, side: 'right' }],
       props: [['prop_v_target', 2.0, 5.4, -0.8], ['prop_v_barrel', 0.95, -4.5, 0.4], ['prop_v_sacks', 1.1, -5.3, -0.9, true]] });
     else if (!billboard(scene, 'house_archery', 5.4, A.x, A.z, { y: hy, emissive: 0x100a04 })) { const b = new THREE.Mesh(new THREE.BoxGeometry(5, 3.5, 3), new THREE.MeshLambertMaterial({ color: 0x8a4a2a })); b.position.set(A.x, hy + 1.75, A.z - 1); scene.add(b); }
-    RW.colliders.push({ x0: A.x - 3.95, x1: A.x + 3.95, z0: A.z - 3.5, z1: A.z + 0.4 });
+    RW.colliders.push({ x0: A.x, x1: A.x + 4.4, z0: A.z - 2.6, z1: A.z + 1.0 }, { x0: A.x - 4.4, x1: A.x, z0: A.z - 4.8, z1: A.z + 0.3 });  // turned footprint as two boxes
 
     // ---- the room ----
     room = new THREE.Group(); room.position.set(IX, 0, IZ); scene.add(room);

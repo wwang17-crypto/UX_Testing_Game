@@ -47,7 +47,7 @@
     if (W.side === 'front') grp.position.set(W.x, o.foot + W.y, o.d / 2);
     else { grp.position.set(sideSign * o.w / 2, o.foot + W.y, W.x); grp.rotation.y = sideSign * Math.PI / 2; }
     g.add(grp);
-    const gm = new THREE.MeshLambertMaterial({ color: 0x2a3848, emissive: 0xffa040, emissiveIntensity: 0.15 }); glass.push(gm);
+    const gm = new THREE.MeshLambertMaterial({ color: 0x2a3848, emissive: 0xff8020, emissiveIntensity: 0.15 }); glass.push(gm);
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(W.w, W.h), gm); pane.position.z = 0.02; grp.add(pane);
     const f = 0.12; box(grp, W.w + f * 2, f, 0.16, wood, 0, W.h / 2 + f / 2, 0.06); box(grp, W.w + f * 2.6, f * 1.2, 0.3, wood, 0, -W.h / 2 - f / 2, 0.12);
     box(grp, f, W.h, 0.16, wood, -W.w / 2 - f / 2, 0, 0.06); box(grp, f, W.h, 0.16, wood, W.w / 2 + f / 2, 0, 0.06);
@@ -63,7 +63,7 @@
   RW.house3d = function (scene, o) {
     o = Object.assign({ foot: 0.6, over: 0.5, gableWall: o.wall }, o);
     const grp = new THREE.Group(), y0 = RW.heightAt(o.x, o.z), half = o.d / 2, H = o.foot + o.h;
-    grp.position.set(o.x, y0, o.z - half); scene.add(grp);
+    grp.position.set(o.x, y0, o.z - half); grp.rotation.y = o.yaw || 0; scene.add(grp);  // yaw turns the house about its centre so a side wall shows, like an isometric diorama
     // footing and walls
     tbox(grp, 'wall_v_stone', 0x707070, o.w + 0.3, o.foot, o.d + 0.3, 0, o.foot / 2, 0, 0x100c0a);
     const wallM = (len) => lam(tex(o.wall, len / T, o.h / T), 0xc8b090);
@@ -125,7 +125,7 @@
       sg.position.set(sx + (o.door ? o.door.w / 2 + 0.75 : 0), o.foot + (o.door ? o.door.h : 2) - 0.2, half + 0.75); sg.rotation.x = -0.25; grp.add(sg);
       box(grp, 0.08, 0.08, 0.75, wood, sg.position.x, sg.position.y + 0.62, half + 0.38); box(grp, 0.04, 0.55, 0.04, wood, sg.position.x, sg.position.y + 0.33, half + 0.75);
     }
-    for (const [name, ph, px, pz, flip] of o.props || []) sprite(grp, name, ph, px, 0, half + pz, flip);
+    for (const [name, ph, px, pz, flip] of o.props || []) { const m = sprite(grp, name, ph, px, 0, half + pz, flip); if (m && o.yaw) { m.rotation.order = 'YXZ'; m.rotation.y = -o.yaw; } }  // props keep facing the camera
     return grp;
   };
   // smoke drifts up and fades; window glass glows warmer as night falls
@@ -134,6 +134,6 @@
       s.t = (s.t + dt * 0.22) % 1; const k = s.t;
       s.sp.position.set(s.x + Math.sin(k * 5 + s.y) * 0.3 + k * 0.8, s.y + k * 3.2, s.z); s.sp.scale.setScalar(0.6 + k * 1.8); s.sp.material.opacity = (1 - k) * 0.55 * Math.min(1, k * 6);
     }
-    const gi = 0.15 + (night || 0) * 3.5; for (const g of glass) g.emissiveIntensity = gi;
+    const gi = 0.15 + (night || 0) * 1.4; for (const g of glass) g.emissiveIntensity = gi;
   };
 })();
