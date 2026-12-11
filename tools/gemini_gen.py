@@ -225,6 +225,16 @@ add('vground', 'floor_v_cobble', 'Ground texture seen from straight above: a vil
 add('vground', 'floor_v_dirt', 'Ground texture seen from straight above: packed warm brown village dirt with small pebbles, a few scattered straw bits and sparse small grass tufts.'
     + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
 BATCH_STYLE['vground'] = BATCH_STYLE['village']
+# 15c v1.5: painted grass for the whole map and a painted log fence, same reference style
+add('vground', 'floor_v_grass', 'Ground texture seen from straight above: lush soft meadow grass, mid green with warmer yellow-green and darker blue-green patches, '
+    'painterly clumps of blades, a few tiny scattered white and yellow flowers, no dirt, no stones.'
+    + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
+JOBS['fence_wood'] = ('vfence', 'One straight section of rustic medieval wooden fence: two thick round posts at the ends and two horizontal split-log rails between them, '
+    'warm brown weathered wood, rope lashings at the joints, seen from the front and slightly above, wider than tall.'
+    + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no grass, no shadow, no text. Do not use any green close to #00FF00 inside the object.', '21:9')
+BATCH_STYLE['vfence'] = BATCH_STYLE['village']
+JOBS['tuft_0'] = ('vfence', 'A small clump of soft meadow grass blades, mid green with yellow-green tips.' + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no shadow, no text. The grass must be a warm or blue-ish green clearly different from #00FF00.', '5:4')
+JOBS['tuft_1'] = ('vfence', 'A small clump of soft meadow grass blades with a few tiny white and yellow flowers.' + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no shadow, no text. The grass must be a warm or blue-ish green clearly different from #00FF00.', '5:4')
 # 16 night-window masks for the painted buildings (v1.3): the same image with lit windows; build turns the difference into a glow mask
 BATCH_STYLE['vnight'] = ('', [])
 VN = ('Reproduce the attached building image EXACTLY: identical composition, framing, size, position, colours, daylight and every detail, on the same flat #00FF00 green background. '

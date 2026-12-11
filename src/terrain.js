@@ -89,7 +89,26 @@
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       geo.computeVertexNormals();
-      scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: RW.art.ground(weightAt, vnoise) })));
+      const groundMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: RW.art.ground(weightAt, vnoise) });
+      // v1.5 painted ground: blend the painted grass / dirt tiles over the pixel ground wherever the splat map says grass or dirt (sand, water, rock stay)
+      if (RW.art.groundSplat && RW.asset('floor_v_grass') && RW.asset('floor_v_dirt')) {
+        const rep = n => { const t = RW.artTex(n, [1, 1]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return t; };
+        const U = { splatMap: { value: RW.art.groundSplat }, grassMap: { value: rep('floor_v_grass') }, dirtMap: { value: rep('floor_v_dirt') }, gRep: { value: SIZE / 5 }, dRep: { value: SIZE / 4 } };
+        groundMat.onBeforeCompile = sh => {
+          Object.assign(sh.uniforms, U);
+          sh.fragmentShader = 'uniform sampler2D splatMap, grassMap, dirtMap; uniform float gRep, dRep;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+            #ifdef USE_MAP
+              vec4 sampledDiffuseColor = texture2D( map, vUv );
+              vec4 sp = texture2D( splatMap, vUv );
+              vec3 gA = texture2D( grassMap, vUv * gRep ).rgb, gB = texture2D( grassMap, vUv * gRep * 0.37 + vec2( 0.31, 0.17 ) ).rgb;
+              vec3 grass = mix( gA, gB, sp.b * 0.6 ) * mix( 0.92, 1.08, sp.b );
+              vec3 dirt = mix( texture2D( dirtMap, vUv * dRep ).rgb, texture2D( dirtMap, vUv * dRep * 0.43 + vec2( 0.53, 0.29 ) ).rgb, 0.45 );
+              vec3 cg = mix( sampledDiffuseColor.rgb, grass, sp.r ); cg = mix( cg, dirt, sp.g );
+              diffuseColor.rgb *= cg;
+            #endif`);
+        };
+      }
+      scene.add(new THREE.Mesh(geo, groundMat));
 
       // canyon cliffs around the rim (pixel rock texture)
       const rockTex = RW.artTex('cliff_rock', [1, 1]) || pixTex(32, 32, (g, w, h) => { g.fillStyle = '#5a4a44'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = 'hsl(20,12%,' + (22 + sr() * 22) + '%)'; g.fillRect((sr() * 30) | 0, (sr() * 30) | 0, 2 + (sr() * 4) | 0, 2 + (sr() * 3) | 0); } });

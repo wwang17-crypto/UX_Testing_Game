@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish / shoot (fishing lodge left of the plaza, archery range right) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish / shoot (fishing lodge left of the plaza, archery range right) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel · F2 (UX test): click / immersion", ux_to_click: "UX test mode: Click (F2 to switch)", ux_to_imm: "UX test mode: Immersion (F2 to switch)",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -93,7 +93,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚／射箭（廣場左邊釣魚場、右邊射箭場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚／射箭（廣場左邊釣魚場、右邊射箭場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板 · F2（UX test）：切換 click／immersion", ux_to_click: "UX test 模式：Click（F2 切換）", ux_to_imm: "UX test 模式：Immersion（F2 切換）",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",

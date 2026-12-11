@@ -41,7 +41,8 @@ RW.art = (function () {
           if (lx === 0 || ly === 0) col = MORTAR;
           else { const b = STONE[(ih(cx, row) * 3) | 0]; const f = (lx === 1 || ly === 1) ? 1.18 : (lx === 11 || ly === 7) ? 0.8 : 1; col = [Math.min(255, b[0] * f), Math.min(255, b[1] * f), Math.min(255, b[2] * f)]; }
           k = 4;
-        } else { col = DIRT[Math.min(2, (blk * 3.5 + (n - 0.5)) | 0)]; k = 3; }
+        } else if (PAINTED_PLAZA && Math.hypot(x, z) > 19.5 + (blk - 0.5) * 5) { col = GRASS[2]; k = 0; } // v1.5: painted village keeps dirt only around the plaza and houses, grass beyond the fence
+        else { col = DIRT[Math.min(2, (blk * 3.5 + (n - 0.5)) | 0)]; k = 3; }
       }
       else {
         const wob = (vnoise(x * 0.15 + 7, z * 0.15) - 0.5) * 1.6, pw = 1.3 + vnoise(x * 0.3, 5) * 0.7, pwz = 1.3 + vnoise(5, z * 0.3) * 0.7;
@@ -76,6 +77,18 @@ RW.art = (function () {
     pick(2, 7000 * AREA, (x, y) => { if (r() < 0.8) pebble(x, y, false); else pebble(x, y, true); });
     pick(3, 2500 * AREA, (x, y) => pebble(x, y, false));
     g.putImageData(img, 0, 0);
+    // v1.5 splat map for the painted ground (terrain.js blends floor_v_grass / floor_v_dirt over the pixel colours with it):
+    // r = grass, g = dirt (paths, plaza ring), b = slow noise used to mix two scales of the grass so its tiling doesn't show. Linear filtered = soft edges.
+    if (RW.asset && RW.asset('floor_v_grass')) {
+      const S = 1024, sc = document.createElement('canvas'); sc.width = sc.height = S;
+      const sg = sc.getContext('2d'), si = sg.createImageData(S, S), sd = si.data, st = T / S;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const kk = kind[((y * st + 1) | 0) * T + ((x * st + 1) | 0)], o = (y * S + x) * 4, wx = (x + 0.5) / S * WORLD - HALF, wz = (y + 0.5) / S * WORLD - HALF;
+        sd[o] = kk === 0 ? 255 : 0; sd[o + 1] = kk === 3 ? 255 : 0; sd[o + 2] = 255 * Math.max(0, Math.min(1, vnoise(wx * 0.07, wz * 0.07) * 1.6 - 0.3)); sd[o + 3] = 255;
+      }
+      sg.putImageData(si, 0, 0);
+      const stx = new THREE.CanvasTexture(sc); stx.magFilter = THREE.LinearFilter; stx.minFilter = THREE.LinearMipmapLinearFilter; RW.art.groundSplat = stx;
+    }
     return nearest(new THREE.CanvasTexture(c));
   }
 

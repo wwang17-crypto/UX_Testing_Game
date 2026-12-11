@@ -34,7 +34,7 @@ function trim(c) {
   const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
 }
 FILES.forEach(([name, url]) => { const im = new Image(); im.onload = () => {
-  const m = name.split('_')[0], max = MAXD[m] || MAXD.default, s = Math.min(1, max / Math.max(im.width, im.height));
+  const m = name.split('_')[0], max = name.startsWith('floor_v_') ? 512 : (MAXD[m] || MAXD.default), s = Math.min(1, max / Math.max(im.width, im.height));
   let c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
   const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
   if (!TILE.test(name)) { key(c); c = trim(c); }

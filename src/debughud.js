@@ -22,6 +22,13 @@ RW.hud = (function () {
     $('btn-toggle').onclick = e => { e.target.blur(); toggle(); };
     $('btn-export').onclick = e => { e.target.blur(); RW.rec.export(); };
     addEventListener('keydown', e => { if (e.code === 'F1') { e.preventDefault(); toggle(); } });
+    // F2 (UX test ticked): flip the bridge mode between click and immersion through its own dropdown, so the bridge does its usual mode change
+    addEventListener('keydown', e => {
+      if (e.code !== 'F2' || !(RW.hw && RW.hw.ux)) return; e.preventDefault();
+      const sel = $('hw-mode'); if (!sel || !sel.onchange) return;
+      sel.value = RW.hw.mode === 'click' ? 'immersion' : 'click'; sel.onchange();
+      RW.rpg && RW.rpg.toast(RW.t(RW.hw.mode === 'click' ? 'ux_to_click' : 'ux_to_imm')); RW.rec && RW.rec.log('ux_mode', { mode: RW.hw.mode, key: 'F2' });
+    });
     applyLang();
   }
   function update(dt, zone, display, kills) {

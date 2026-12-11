@@ -414,3 +414,6 @@ The cottage, fishing lodge and archery hall are now whole buildings painted by G
 
 ### v1.4 grounded buildings and painted ground
 The painted buildings were redrawn without their own grass patch (reference: tools/refs/house_v13_*.jpg, not in git) so their foundations stand on the terrain. `RW.house3d.decal` lays a painted tileable texture on the terrain with a soft ragged edge and an optional contact shadow: a dirt patch with shadow under each building, and a painted cobblestone plaza (floor_v_cobble) replacing the pixel brick plaza (art.js draws dirt there when the painted texture exists). Colliders stop players just in front of each billboard.
+
+### v1.5 painted grass and fences, F2 mode switch
+The terrain shader blends painted tiles over the pixel ground using a splat map from art.js (grass r, dirt g, noise b for two-scale grass mixing): floor_v_grass everywhere it was grass, floor_v_dirt on paths and the ring around the plaza, which now ends just past the fence (grass beyond). Sand, water and rim rock stay pixel. fence_wood and tuft_0/1 were redrawn in the reference style. With UX test ticked, F2 flips the bridge mode between click and immersion (through its own dropdown, so the bridge does its usual mode change; logged as ux_mode) with a toast.
