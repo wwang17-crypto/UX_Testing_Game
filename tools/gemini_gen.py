@@ -112,6 +112,7 @@ add('poses', 'hero_attack', 'The SAME boy as the first attached image (identical
 add('poses', 'hero_dead', 'The SAME boy as the first attached image (identical outfit and colors), lying knocked out on his back, eyes drawn as X, facing right.' + SPRITE, '3:2')
 
 # 7 dungeon MVP (DESIGN_DUNGEON_QUEST.md section 7)
+BATCH_STYLE = {}  # batch -> (style text, [reference image paths]) replacing STYLE and REFS for that batch
 EXTRA_REFS = {}  # name -> more reference images from assets/ (e.g. the idle pose for an attack pose)
 add('dungeon', 'npc_elder', 'A friendly old village chief: long white beard, wooden walking staff, straw hat, simple cloth robe, facing right.' + SPRITE, '3:4')
 add('dungeon', 'prop_portal', 'A rift portal: a glowing purple tear in space standing between jagged rocks, small crystal shards floating around it.' + SPRITE, '3:4')
@@ -150,6 +151,125 @@ EXTRA_REFS['mobs_foreman_0'] = ['mobs_goblin_0.jfif']
 EXTRA_REFS['mobs_foreman_0_atk'] = ['mobs_goblin_0.jfif']  # the idle image as reference made Gemini copy its pose
 
 
+# 10 fishing
+add('fishing', 'hero_fish', POSE + 'Standing on the shore fishing: holding a long bamboo fishing rod with both hands, the rod pointing up and forward to the right at about 45 degrees, a thin line hanging from its tip, relaxed but focused.' + SPRITE, '1:1')
+FISH = ' A single fish, side view facing right, whole body visible.'
+for n, d in [('f1', 'Small silver-grey wasteland minnow, slim, plain'), ('f2', 'Chubby brown-olive mud carp with whiskers'),
+             ('f3', 'Trout with translucent cyan crystal fins and crystal spots along its back, slight glow'),
+             ('f4', 'Long dark purple rift eel with glowing violet stripes and tiny sparks'),
+             ('f5', 'Legendary koi, white with crimson heart-shaped markings, flowing golden fins, soft magical glow and sparkles')]:
+    add('fishing', 'icon_fish' + n[1:], ICON + d + '.' + FISH + SPRITE)
+
+# 11 fishing lodge (a separate room: walk into the hut beside the west pond)
+add('fishery', 'house_fishhut', 'A cozy lakeside fishing hut: weathered blue-grey wooden plank walls, a mossy shingle roof, a round wooden fish sign over an open doorway, fishing nets and a rod leaning on the wall, a bucket and a lantern by the door, front view.' + SPRITE, '4:3')
+add('fishery', 'floor_deck', 'Wooden boardwalk deck texture: long horizontal warm brown planks with nail heads and fine grain, top-down.' + TILE)
+add('fishery', 'wall_lodge', 'Log cabin interior wall texture: stacked horizontal round pine logs with chinking between them, seen from the side.' + TILE)
+add('fishery', 'prop_reeds', 'A clump of tall pond reeds and cattails with a few lily pads at the base.' + SPRITE, '3:4')
+add('fishery', 'prop_fishrack', 'A wooden drying rack with three small fish and a coiled rope hanging from it, front view.' + SPRITE, '4:3')
+add('fishery', 'prop_tackle', 'A fisherman\'s wooden tackle crate with a tin bucket, a folded net and two spare fishing rods leaning against it.' + SPRITE, '1:1')
+add('fishery', 'npc_angler', 'A friendly old fisherman NPC: wide straw hat, grey beard, yellow rain coat, rubber boots, holding a small fish proudly, facing right.' + SPRITE, '3:4')
+ANGLER = (' The SAME boy as the first attached image: identical face, brown hair, same pixel size and proportions, FULL BODY with both feet visible at the bottom, facing right. '
+          'But dressed as a fisherman instead of his armour: a wide woven straw hat, an olive green fishing vest with many pockets over a white shirt with rolled-up sleeves, '
+          'rolled-up dark blue trousers, tall yellow rubber boots, a small wicker fish basket on a strap at his hip. NO sword, NO cape, NO armour. ')
+add('fishery', 'hero_angler', ANGLER + 'Standing relaxed, idle pose, one hand on the strap of the basket.' + SPRITE, '3:4')
+add('fishery', 'hero_angler_fish', ANGLER + 'Standing on the shore fishing: holding a long bamboo fishing rod with both hands, the rod pointing up and forward to the right at about 45 degrees, a thin line hanging from its tip, relaxed but focused.' + SPRITE, '1:1')
+EXTRA_REFS['hero_angler_fish'] = ['hero_angler', 'hero_fish']
+
+# 12 archery range (a separate room: walk into the hall right of the spawn plaza)
+add('archery', 'house_archery', 'A small wooden archery hall: red-brown timber walls, a green tiled roof, a big round straw target with red and yellow rings hung over the open doorway, crossed bows and a quiver of arrows on the wall, a hay bale by the door, front view.' + SPRITE, '4:3')
+add('archery', 'floor_range', 'Archery range ground texture: short trimmed meadow grass with small patches of packed light-brown dirt, top-down.' + TILE)
+add('archery', 'wall_range', 'Wooden palisade fence wall texture: vertical sharpened pine log stakes tied with rope, seen from the side.' + TILE)
+add('archery', 'prop_haybale', 'A round golden hay bale with a few loose straws, an arrow stuck in it.' + SPRITE, '1:1')
+add('archery', 'prop_bowrack', 'A wooden weapon rack holding three longbows and two quivers full of arrows with red feathers, front view.' + SPRITE, '4:3')
+add('archery', 'npc_archer', 'A calm female archery master NPC: short dark ponytail, green hooded cloak, leather bracer, a longbow held at her side and a quiver on her back, facing right.' + SPRITE, '3:4')
+add('archery', 'hero_bow', POSE + 'But instead of the sword he holds a wooden longbow: standing side-on in an archery stance, the left arm fully extended straight to the right holding the bow vertically, the right hand pulling the string back to his cheek with an arrow nocked and pointing horizontally to the right. NO sword in his hands. NO motion effect, only the character.' + SPRITE, '1:1')
+EXTRA_REFS['hero_bow'] = ['hero_swing_slash']
+
+# 14 village style (v1.2): painterly cozy-medieval textures and props for the 3D buildings (optional style reference: tools/refs/village_style.png, not in git)
+VSTYLE = ('Art style: stylized hand-painted cozy medieval village game art, like a polished isometric city-builder diorama: warm rich earthy colours, '
+          'soft but well-defined painterly shading, chunky readable detail, slightly exaggerated proportions, light from the top-left (NOT pixel art, NOT photo). ')
+_vref = ROOT / 'tools' / 'refs' / 'village_style.png'  # optional style reference image (kept out of git)
+BATCH_STYLE['village'] = (('Use the attached image as the exact art style reference. ' if _vref.exists() else '') + VSTYLE, [_vref] if _vref.exists() else [])
+VT = (' Seamless tileable texture filling the whole square image edge to edge, seen straight on, flat even lighting, '
+      'left/right and top/bottom edges wrap perfectly. No objects, no border, no text, no perspective.')
+VP = (' ONE object only, 3/4 front view from slightly above, centered with a small margin. Background: perfectly flat solid #00FF00 green, '
+      'no ground, no grass base, no shadow, no text. Do not use any green close to #00FF00 inside the object.')
+# 15 whole buildings painted in the reference style (v1.3): used as big billboards instead of the box-built 3D houses
+BATCH_STYLE['vhouse'] = BATCH_STYLE['village']
+VH = (' A single whole building painted like one tile of the reference image: isometric 3/4 view from above (about 35 degrees down), '
+      'chunky stylized proportions, thick roof with visible tile rows, rich detail. The building stands on a SMALL flat patch of dirt and grass '
+      'only just around its walls. Background: perfectly flat solid #00FF00 green, no text, no watermark. Do not use any green close to #00FF00 in the building '
+      '(grass at the base must be a warm olive or yellow-green, clearly different from #00FF00).')
+add('vhouse', 'house_v_cottage', 'A cozy two-storey half-timbered medieval cottage: cream plaster walls with dark oak timber framing, stone foundation, '
+    'steep orange terracotta tile roof with a small dormer, stone chimney with a wisp of smoke, a sturdy wooden front door in the CENTRE of the long front wall '
+    'under a little tiled awning, two windows with blue shutters and red flower boxes, a lantern by the door. Seen from the front and slightly from the right: '
+    'the long front wall faces the viewer and the right gable end is visible.' + VH, '4:3')
+add('vhouse', 'house_v_fishing', 'A fisherman\'s lodge by a pond: weathered blue-grey wooden plank walls, stone foundation, dark slate tile roof, '
+    'a wooden door in the CENTRE of the long front wall under a small slate awning, a round wooden hanging sign painted with a fish beside the door, '
+    'windows with green-grey shutters, fishing nets drying on a rack and a couple of barrels and crates at the wall. Seen from the front and slightly from the right: '
+    'the long front wall faces the viewer and the right gable end is visible.' + VH, '4:3')
+add('vhouse', 'house_v_archery', 'An archery hall: warm red-brown wooden plank walls with dark timber posts, stone foundation, brown wooden shingle roof, '
+    'a wooden door in the CENTRE of the long front wall under a small shingle awning, a round hanging sign painted as a red-white-blue archery target beside the door, '
+    'windows with brown shutters, a bow rack with longbows and a straw archery target on a stand next to the wall, a barrel of arrows. Seen from the front and slightly from the left: '
+    'the long front wall faces the viewer and the left gable end is visible.' + VH, '4:3')
+# 15b v1.4: the same buildings WITHOUT the painted ground patch, so they stand on the game's own ground; the v1.3 picture (tools/refs/house_v13_*.jpg) is the design reference
+NOGROUND = ('Reproduce the building in the attached image EXACTLY: identical design, angle, proportions, colours, roof, windows, door, sign and props attached to the walls. '
+            'The ONLY change: REMOVE the patch of grass and dirt it stands on - nothing below or around the building: the bottom of the stone foundation (and the little props '
+            'standing against the walls) is the lowest thing, sitting directly on a perfectly flat solid #00FF00 green background. No ground, no grass, no shadow on the ground, no text.')
+for _n in ('cottage', 'fishing', 'archery'):
+    JOBS['house_v_' + _n] = ('vhouse2', NOGROUND, '4:3'); EXTRA_REFS['house_v_' + _n] = [str(ROOT / 'tools' / 'refs' / ('house_v13_' + _n + '.jpg'))]
+BATCH_STYLE['vhouse2'] = ('', [])
+# v1.4 painted ground for the plaza and around the buildings
+add('vground', 'floor_v_cobble', 'Ground texture seen from straight above: a village square of rounded grey-beige cobblestones and flagstones of mixed sizes, '
+    'warm earthy mortar with a little dirt and a few tiny grass tufts in the gaps.' + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
+add('vground', 'floor_v_dirt', 'Ground texture seen from straight above: packed warm brown village dirt with small pebbles, a few scattered straw bits and sparse small grass tufts.'
+    + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
+BATCH_STYLE['vground'] = BATCH_STYLE['village']
+# 15c v1.5: painted grass for the whole map and a painted log fence, same reference style
+add('vground', 'floor_v_grass', 'Ground texture seen from straight above: lush soft meadow grass, mid green with warmer yellow-green and darker blue-green patches, '
+    'painterly clumps of blades, a few tiny scattered white and yellow flowers, no dirt, no stones.'
+    + ' Seamless tileable texture filling the whole square image edge to edge, seen straight down, flat even lighting, edges wrap perfectly. No objects, no border, no text.')
+JOBS['fence_wood'] = ('vfence', 'One straight section of rustic medieval wooden fence: two thick round posts at the ends and two horizontal split-log rails between them, '
+    'warm brown weathered wood, rope lashings at the joints, seen from the front and slightly above, wider than tall.'
+    + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no grass, no shadow, no text. Do not use any green close to #00FF00 inside the object.', '21:9')
+BATCH_STYLE['vfence'] = BATCH_STYLE['village']
+JOBS['tuft_0'] = ('vfence', 'A small clump of soft meadow grass blades, mid green with yellow-green tips.' + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no shadow, no text. The grass must be a warm or blue-ish green clearly different from #00FF00.', '5:4')
+JOBS['tuft_1'] = ('vfence', 'A small clump of soft meadow grass blades with a few tiny white and yellow flowers.' + ' ONE object only, centered with a small margin. Background: perfectly flat solid #00FF00 green, no ground, no shadow, no text. The grass must be a warm or blue-ish green clearly different from #00FF00.', '5:4')
+# 15d v1.6: trees, bushes and rocks redrawn in the reference style (same names, so the game picks them up as before)
+VNAT = (' ONE object only, 3/4 view from slightly above like the reference, centered with a small margin. Background: perfectly flat solid #00FF00 green, '
+        'no ground, no grass base, no shadow, no text. Leaves must be a green clearly different from #00FF00 (warmer or bluer).')
+for _v, _d in [('green', 'lush green leaves with lighter yellow-green highlights'), ('autumn', 'warm orange, red and golden autumn leaves'), ('teal', 'teal blue-green leaves with a faint magical tint')]:
+    JOBS['tree_' + _v] = ('vnature', 'A stylized hand-painted round broadleaf tree: thick twisting brown trunk with visible roots, a big puffy canopy of clustered leaf clumps with %s. Same tree shape for every variant.' % _d + VNAT, '4:5')
+    JOBS['bush_' + _v] = ('vnature', 'A stylized hand-painted round low bush made of puffy leaf clumps with %s. Same bush shape for every variant.' % _d + VNAT, '5:4')
+JOBS['rock_0'] = ('vnature', 'A stylized hand-painted rounded grey boulder with soft moss patches on top and a couple of cracks.' + VNAT, '3:2')
+JOBS['rock_1'] = ('vnature', 'A stylized hand-painted small cluster of three or four rounded grey stones with a little moss.' + VNAT, '3:2')
+BATCH_STYLE['vnature'] = BATCH_STYLE['village']
+# 16 night-window masks for the painted buildings (v1.3): the same image with lit windows; build turns the difference into a glow mask
+BATCH_STYLE['vnight'] = ('', [])
+VN = ('Reproduce the attached building image EXACTLY: identical composition, framing, size, position, colours, daylight and every detail, on the same flat #00FF00 green background. '
+      'The ONLY change: every window (and the glass of any lantern) glows with bright warm yellow-orange candlelight from inside, the panes filled with solid glowing light. '
+      'Do not change anything else, do not add or move anything, no night sky, no darkening.')
+for _n in ('cottage', 'fishing', 'archery'):
+    add('vnight', 'lit_v_' + _n, VN, '4:3'); EXTRA_REFS['lit_v_' + _n] = ['house_v_' + _n]
+add('village', 'roof_v_terracotta', 'Roof texture: rows of chunky overlapping terracotta clay roof tiles, warm orange-red with darker worn edges.' + VT)
+add('village', 'roof_v_slate', 'Roof texture: rows of chunky overlapping dark blue-grey slate shingles with subtle moss.' + VT)
+add('village', 'roof_v_shingle', 'Roof texture: rows of chunky overlapping warm brown wooden shingles.' + VT)
+add('village', 'wall_v_plaster', 'Wall texture: cream lime plaster with soft weathering and a few exposed stones, no beams.' + VT)
+add('village', 'wall_v_stone', 'Wall texture: rough grey fieldstone masonry, rounded irregular stones with mortar, like a cottage foundation.' + VT)
+add('village', 'wall_v_wood', 'Wall texture: vertical weathered warm brown wooden planks with nails.' + VT)
+add('village', 'wall_v_bluewood', 'Wall texture: vertical weathered blue-grey painted wooden planks with nails, lakeside look.' + VT)
+add('village', 'wall_v_redwood', 'Wall texture: horizontal red-brown stained wooden planks with nails.' + VT)
+add('village', 'wall_v_door', 'A sturdy wooden plank door seen straight on, dark iron hinges and a ring handle, filling the whole image edge to edge.' + ' No frame, no wall, no text.', '2:3')
+add('village', 'prop_v_barrel', 'A wooden barrel with iron hoops.' + VP)
+add('village', 'prop_v_crates', 'Two stacked wooden crates, the top one holding red apples.' + VP)
+add('village', 'prop_v_sacks', 'Three burlap grain sacks leaning together.' + VP)
+add('village', 'prop_v_planter', 'A long wooden planter box full of red and yellow flowers.' + VP, '4:3')
+add('village', 'prop_v_bench', 'A rustic wooden picnic table with two benches.' + VP, '4:3')
+add('village', 'prop_v_lamp', 'A wooden lantern post with a glowing iron lantern hanging from it.' + VP, '2:3')
+add('village', 'prop_v_nets', 'A wooden fish drying rack with fishing nets, floats and a few hanging fish.' + VP, '4:3')
+add('village', 'prop_v_target', 'A round straw archery target on a wooden easel stand, red and yellow rings, two arrows stuck in it.' + VP, '3:4')
+add('village', 'prop_v_woodpile', 'A neat stack of chopped firewood logs with an axe stuck in a stump.' + VP, '4:3')
+
 def key():
     k = os.environ.get('GEMINI_API_KEY')
     p = pathlib.Path.home() / '.config' / 'gemini' / 'api_key'
@@ -179,11 +299,15 @@ def ref_parts():
     return out
 
 def gen(name, k, model, refs):
-    _, prompt, ar = JOBS[name]
+    batch, prompt, ar = JOBS[name]
+    style = STYLE
+    if batch in BATCH_STYLE:
+        style, paths = BATCH_STYLE[batch]
+        refs = [{'inline_data': {'mime_type': 'image/png' if str(q).endswith('.png') else 'image/jpeg', 'data': base64.b64encode(pathlib.Path(q).read_bytes()).decode()}} for q in paths]
     for f in EXTRA_REFS.get(name, []):  # a stem (any extension) or a file name in assets/
         p = ASSETS / f if (ASSETS / f).exists() else existing(f)[0]
         refs = refs + [{'inline_data': {'mime_type': 'image/png' if p.suffix == '.png' else 'image/jpeg', 'data': base64.b64encode(p.read_bytes()).decode()}}]
-    body = {'contents': [{'parts': refs + [{'text': STYLE + prompt}]}],
+    body = {'contents': [{'parts': refs + [{'text': style + prompt}]}],
             'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': ar}}}
     for attempt in range(4):
         try:

@@ -36,7 +36,7 @@
 
   RW.shop = {
     build(scene) {
-      const art = RW.asset('npc_merchant'), sp = art ? RW.sprite.make(art.u, 3.1, art.w / art.h, 1, true) : RW.sprite.make(RW.art.paint(64, 58, '#2a1608', merchantDraw, 1), 3.1, 64 / 58, 1); scene.add(sp.root); sp.root.position.set(MX, RW.heightAt(MX, MZ), MZ);
+      const art = RW.asset('npc_merchant'), sp = art ? RW.sprite.make(art.u, 4.0, art.w / art.h, 1, true) : RW.sprite.make(RW.art.paint(64, 58, '#2a1608', merchantDraw, 1), 3.1, 64 / 58, 1); scene.add(sp.root); sp.root.position.set(MX, RW.heightAt(MX, MZ), MZ);
       RW.hero.init(RW.player.sp);
       RW.colliders.push({ x0: MX - 1.7, x1: MX + 1.7, z0: MZ - 0.6, z1: MZ + 0.4 });
       $('shop').addEventListener('click', e => {

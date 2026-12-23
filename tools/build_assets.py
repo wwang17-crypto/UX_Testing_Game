@@ -13,7 +13,7 @@ CHROMES = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Progra
            '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
 
 PAGE = """<html><body><pre id="out"></pre><script>
-const FILES = %s, MAXD = {house: 640, npc: 480, icon: 128, ground: 256, floor: 256, wall: 256, cliff: 256, default: 320}, TILE = /^(ground|floor|wall|cliff)_/;
+const FILES = %s, MAXD = {house: 900, npc: 480, icon: 128, ground: 256, floor: 256, wall: 256, cliff: 256, roof: 256, facade: 640, default: 320}, TILE = /^(ground|floor|wall|cliff|roof|facade)_/;
 const out = {}; let left = FILES.length;
 const finish = () => { if (--left === 0) document.getElementById('out').textContent = JSON.stringify(out); };
 function key(c) { // flood-fill the green background from the border, then clean the fringe
@@ -34,7 +34,7 @@ function trim(c) {
   const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
 }
 FILES.forEach(([name, url]) => { const im = new Image(); im.onload = () => {
-  const m = name.split('_')[0], max = MAXD[m] || MAXD.default, s = Math.min(1, max / Math.max(im.width, im.height));
+  const m = name.split('_')[0], max = name.startsWith('floor_v_') ? 512 : (MAXD[m] || MAXD.default), s = Math.min(1, max / Math.max(im.width, im.height));
   let c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
   const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
   if (!TILE.test(name)) { key(c); c = trim(c); }
@@ -44,7 +44,7 @@ FILES.forEach(([name, url]) => { const im = new Image(); im.onload = () => {
 
 def main():
     # not used by the game yet (ground is one painted map; hero poses are not wired): kept in assets/, left out of the build
-    SKIP = ('hero_hunter', 'hero_attack', 'hero_dead', 'ground_')
+    SKIP = ('hero_hunter', 'hero_attack', 'hero_dead', 'ground_', 'lit_v_')  # lit_v_*: only the source of house_glow_* (tools/make_glow.py)
     files = sorted(p for p in ASSETS.iterdir() if p.suffix.lower() in EXT and not p.stem.lower().startswith(SKIP))
     if not files:
         print('no images found in', ASSETS); return 1

@@ -1,6 +1,6 @@
 /* Strings for quests, dungeon, dodge and research mode (added on top of i18n.js). */
 Object.assign(RW.I18N.en, {
-  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel",
+  hint: "WASD / Arrows move · Mouse aim · Left click: sword (3-hit combo) · Space: dodge roll · E / Right-click: talk / harvest / feed / enter / fish / shoot (fishing lodge left of the plaza, archery range right) · C: stats · I: gear · F4-F8: healing · F9: Home Scroll · F10: Blink · R: reset · F1: panel · F2 (UX test): click / immersion", ux_to_click: "UX test mode: Click (F2 to switch)", ux_to_imm: "UX test mode: Immersion (F2 to switch)",
   ch_telegraph: "Warning (telegraph)",
   wave: "Haptic waveform (top to bottom: resistance, bumps, impact, warning)",
   ev_telegraph: "OnTelegraph · warning", ev_tg_boss: "OnTelegraph · boss wind-up", ev_tg_cart: "OnTelegraph · mine cart coming", ev_tg_trap: "OnTelegraph · hidden mine nearby",
@@ -93,7 +93,7 @@ Object.assign(RW.I18N.en, {
   dg_first: "First clear! Quest complete", dg_again: "Run again", dg_out: "Return to the Wastes"
 });
 Object.assign(RW.I18N.zh, {
-  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入 · C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板",
+  hint: "WASD／方向鍵 移動 · 滑鼠瞄準 · 左鍵揮刀（三段連擊）· 空白鍵 翻滾閃避 · E／右鍵 對話／採收／餵食／進入／釣魚／射箭（廣場左邊釣魚場、右邊射箭場）· C 能力 · I 裝備 · F4~F8 補血 · F9 回家卷軸 · F10 瞬移 · R 重置 · F1 面板 · F2（UX test）：切換 click／immersion", ux_to_click: "UX test 模式：Click（F2 切換）", ux_to_imm: "UX test 模式：Immersion（F2 切換）",
   ch_telegraph: "預警（前搖）",
   wave: "體感波形（由上而下：阻力、顛簸、衝擊、預警）",
   ev_telegraph: "OnTelegraph · 預警", ev_tg_boss: "OnTelegraph · Boss 蓄力", ev_tg_cart: "OnTelegraph · 礦車接近", ev_tg_trap: "OnTelegraph · 附近有隱藏地雷",
@@ -224,4 +224,76 @@ Object.assign(RW.I18N.zh, {
   it_t9: "米菈的心跳", perk_rhythm: "完美閃避判定時間 +40%", src_q5: "任務：裂隙的心跳",
   lore_t9: "一顆每分鐘跳七十下的緋紅晶石。握著它，你的心跳會不知不覺跟上它的節拍，裂隙裡的攻擊彷彿也慢了一點。",
   ev_rhythm: "OnRhythmBeat · 心跳石", ev_hit_heavy: "OnSwordHit · 終結重擊", ev_kill: "OnSwordHit · 擊殺"
+});
+// v0.7: fishing
+Object.assign(RW.I18N.en, {
+  p_fish: "E / Right-click · Cast your line", p_fish_ux: "Rear side button · Cast your line",
+  fi_wait: "Waiting for a bite... (hook: left click / Space · E: reel in)", fi_wait_click: "Waiting for a bite... (hook: hold the main buttons + front side button)",
+  fi_bite: "BITE!", fi_reel: "Reeling in...", fi_reel_click: "Reeling in... keep the main buttons held!",
+  fi_need_adc: "Hold the main buttons down, then press the front side button", fi_early: "Too early, the fish swam off", fi_late: "Too slow, the fish got away",
+  fi_snap: "You let go, the line snapped", fi_hurt: "You were hit and dropped the rod", fi_caught: "Caught: {f} ({s} cm)", fi_best: "new record!",
+  fish_f1: "Wastes Minnow", fish_f2: "Mud Carp", fish_f3: "Crystal Trout", fish_f4: "Rift Eel", fish_f5: "Mira's Koi",
+  fi_koi: "A white koi with red hearts on its back... Mira raised one just like it in the village pond. It must have swum here through the rift. Let it lead you, if it can.",
+  ev_fish_nibble: "OnFishNibble · a nibble (wait)", ev_fish_bite: "OnFishBite · BITE (hook now)", ev_fish_tug: "OnFishTug · the fish pulls"
+});
+Object.assign(RW.I18N.zh, {
+  p_fish: "E／右鍵 · 拋竿釣魚", p_fish_ux: "後側鍵 · 拋竿釣魚",
+  fi_wait: "等魚上鉤……（提竿：左鍵／空白鍵 · E：收線）", fi_wait_click: "等魚上鉤……（提竿：壓住主按鍵＋按前側鍵）",
+  fi_bite: "上鉤了！", fi_reel: "收線中……", fi_reel_click: "收線中……主按鍵不要放開！",
+  fi_need_adc: "先壓住主按鍵，再按前側鍵", fi_early: "太早了，魚被嚇跑了", fi_late: "太慢了，魚跑掉了",
+  fi_snap: "你放開了，釣線斷了", fi_hurt: "你被攻擊，釣竿掉了", fi_caught: "釣到：{f}（{s} 公分）", fi_best: "新紀錄！",
+  fish_f1: "荒原小鰷", fish_f2: "泥鯉", fish_f3: "晶鱒", fish_f4: "裂隙鰻", fish_f5: "米菈的錦鯉",
+  fi_koi: "背上有紅色愛心的白錦鯉……米菈以前在村裡的池塘養過一模一樣的。牠一定是穿過裂隙游過來的。如果可以，就讓牠帶路吧。",
+  ev_fish_nibble: "OnFishNibble · 輕咬（先別動）", ev_fish_bite: "OnFishBite · 上鉤（提竿！）", ev_fish_tug: "OnFishTug · 魚在拉扯"
+});
+// v0.8: fishing lodge
+Object.assign(RW.I18N.en, {
+  p_fishery: "E / Right-click · Enter the fishing lodge", p_angler: "E / Right-click · Talk to the old angler", angler: "Old Angler", fy_board: "Catch board",
+  fy_hello: "Welcome to my lodge, lad! I've lent you some proper fishing clothes; swords scare the fish. Cast from the shore or the end of the pier.",
+  fy_tip_mouse: "Watch the float. A little twitch is only a nibble, wait for it. When it goes right under, click or press Space at once!",
+  fy_tip_immersion: "Feel the rod in your hand. A faint flutter is a nibble, leave it. A heavy thump means bite: front side button, quick!",
+  fy_tip_click: "Hold the main buttons down first, then press the front side button when it bites. And don't let go while you reel, or the line snaps.",
+  fy_tip_rare: "The rarer the fish, the quicker it spits the hook and the longer it fights. They say a white koi with red hearts lives in here.",
+  fy_tip_board: "Every fish you land goes up on the board, with your biggest one. Five kinds live in this pond. Fill it up!"
+});
+Object.assign(RW.I18N.zh, {
+  p_fishery: "E／右鍵 · 進入釣魚場", p_angler: "E／右鍵 · 和老漁夫說話", angler: "老漁夫", fy_board: "漁獲榜",
+  fy_hello: "歡迎來到我的釣魚場，小夥子！借你一套像樣的漁夫裝，帶著劍會把魚嚇跑的。站在岸邊或棧橋盡頭拋竿吧。",
+  fy_tip_mouse: "盯著浮標。輕輕抖一下只是在試咬，先別動。整個沉下去時，馬上按左鍵或空白鍵！",
+  fy_tip_immersion: "用手去感覺釣竿。輕輕的顫動是試咬，別理它。重重一震就是上鉤了：快按前側鍵！",
+  fy_tip_click: "先把主按鍵壓住，魚上鉤時再按前側鍵。收線的時候也不能放開，不然線會斷。",
+  fy_tip_rare: "越稀有的魚，吐鉤越快、掙扎越久。聽說這池子裡住著一條背上有紅色愛心的白錦鯉。",
+  fy_tip_board: "釣到的每種魚都會掛上漁獲榜，還會記下你釣過最大的一條。這池子裡有五種魚，把榜掛滿吧！"
+});
+// v0.9: day / night
+Object.assign(RW.I18N.en, { dn_night: "Night falls... skeletons grow stronger (attack x1.5)", dn_day: "Dawn breaks. The skeletons weaken again.", dn_skel: "💀 ATK x1.5" });
+Object.assign(RW.I18N.zh, { dn_night: "夜幕降臨……骷髏的攻擊力提升了（×1.5）", dn_day: "天亮了，骷髏又變弱了。", dn_skel: "💀 攻擊 ×1.5" });
+// v1.0: archery range
+Object.assign(RW.I18N.en, {
+  p_archery: "E / Right-click · Enter the archery range", p_archer: "E / Right-click · Talk to the archery master", archer: "Archery Master",
+  ar_arrows: "Arrows", ar_score: "Score", ar_best: "Best", ar_aim: "Point the cursor at a target first",
+  ar_keys_mouse: "Cursor = aim · Left click = shoot", ar_keys_imm: "Cursor = aim · Front side button = shoot (feel the arrow strike)",
+  ar_keys_click: "Hold the main buttons = aim (zoom in, ring tightens) · Front side button = shoot",
+  ar_round: "Round over: {s} points · +{g} gold", ar_best_new: "New best!",
+  ar_hello: "Welcome to the range! Leave the sword, take a bow. Ten arrows a round: the far targets score double. Put the ring on the gold and loose.",
+  ar_tip_mouse: "Watch the ring sway and loose when it drifts over the gold.",
+  ar_tip_immersion: "Feel the arrow land: a hard double thump is a bullseye, a light tap is the outer ring.",
+  ar_tip_click: "Press the main buttons down to draw and aim: the view zooms in on the target. Fine-tune onto the gold, wait for the ring to turn green, then loose with the front side button.",
+  ar_tip_far: "The far target is small but worth double. Steady aim matters more than speed.",
+  ar_tip_round: "Each round pays gold and XP. Beat your best score!",
+  ev_arrow_hit: "OnArrowHit · arrow strikes the target", ev_arrow_bull: "OnArrowHit · BULLSEYE"
+});
+Object.assign(RW.I18N.zh, {
+  p_archery: "E／右鍵 · 進入射箭場", p_archer: "E／右鍵 · 和射箭教頭說話", archer: "射箭教頭",
+  ar_arrows: "箭", ar_score: "分數", ar_best: "最佳", ar_aim: "先把游標移到靶上",
+  ar_keys_mouse: "游標＝瞄準 · 左鍵＝射箭", ar_keys_imm: "游標＝瞄準 · 前側鍵＝射箭（感受箭中靶的震動）",
+  ar_keys_click: "按住主按鍵＝瞄準（畫面放大、圈縮小）· 前側鍵＝射箭",
+  ar_round: "本回合結束：{s} 分 · +{g} 金幣", ar_best_new: "新紀錄！",
+  ar_hello: "歡迎來到射箭場！劍放下，拿起弓。一回合十支箭，最遠的靶分數加倍。把白圈對準黃心再放箭。",
+  ar_tip_mouse: "白圈會晃動，等它飄到黃心上再放箭。",
+  ar_tip_immersion: "用手感受箭落在哪：重重的兩下是正中紅心，輕輕一下是外圈。",
+  ar_tip_click: "把主按鍵按下去就是拉弓瞄準，畫面會放大到靶上。慢慢把圈移到紅心，等圈變綠色，再按前側鍵放箭。",
+  ar_tip_far: "最遠的靶比較小，但分數兩倍。瞄得穩比射得快重要。",
+  ar_tip_round: "每回合都會給金幣和經驗，挑戰你的最佳分數吧！",
+  ev_arrow_hit: "OnArrowHit · 箭射中靶", ev_arrow_bull: "OnArrowHit · 正中紅心"
 });

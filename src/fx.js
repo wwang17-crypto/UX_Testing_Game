@@ -34,7 +34,7 @@ RW.fx = (function () {
     const g = new THREE.Group(), ring = new THREE.RingGeometry(1.3, 3.1, 24, 1, vertical ? Math.PI * 0.5 : -1.1, vertical ? Math.PI : 2.2);
     const m = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: vertical ? 0xffd27a : 0xdff4ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     if (vertical) m.rotation.y = Math.PI / 2; else { m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.PI / 2; if (stage === 1) m.scale.x = -1; }
-    g.add(m); g.position.set(origin.x, origin.y + 1.2, origin.z); g.rotation.y = face; scene.add(g);
+    g.add(m); g.position.set(origin.x, origin.y + 1.8, origin.z); g.scale.setScalar(1.2); g.rotation.y = face; scene.add(g);
     // a thin bright edge on the outside of the arc, so the blade path reads as a cut, not a fan
     const edge = new THREE.Mesh(new THREE.RingGeometry(2.85, 3.25, 24, 1, vertical ? Math.PI * 0.5 : -1.1, vertical ? Math.PI : 2.2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     edge.rotation.copy(m.rotation); edge.scale.copy(m.scale); g.add(edge);

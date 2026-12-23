@@ -89,7 +89,26 @@
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       geo.computeVertexNormals();
-      scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: RW.art.ground(weightAt, vnoise) })));
+      const groundMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: RW.art.ground(weightAt, vnoise) });
+      // v1.5 painted ground: blend the painted grass / dirt tiles over the pixel ground wherever the splat map says grass or dirt (sand, water, rock stay)
+      if (RW.art.groundSplat && RW.asset('floor_v_grass') && RW.asset('floor_v_dirt')) {
+        const rep = n => { const t = RW.artTex(n, [1, 1]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return t; };
+        const U = { splatMap: { value: RW.art.groundSplat }, grassMap: { value: rep('floor_v_grass') }, dirtMap: { value: rep('floor_v_dirt') }, gRep: { value: SIZE / 5 }, dRep: { value: SIZE / 4 } };
+        groundMat.onBeforeCompile = sh => {
+          Object.assign(sh.uniforms, U);
+          sh.fragmentShader = 'uniform sampler2D splatMap, grassMap, dirtMap; uniform float gRep, dRep;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+            #ifdef USE_MAP
+              vec4 sampledDiffuseColor = texture2D( map, vUv );
+              vec4 sp = texture2D( splatMap, vUv );
+              vec3 gA = texture2D( grassMap, vUv * gRep ).rgb, gB = texture2D( grassMap, vUv * gRep * 0.37 + vec2( 0.31, 0.17 ) ).rgb;
+              vec3 grass = mix( gA, gB, sp.b * 0.6 ) * mix( 0.92, 1.08, sp.b );
+              vec3 dirt = mix( texture2D( dirtMap, vUv * dRep ).rgb, texture2D( dirtMap, vUv * dRep * 0.43 + vec2( 0.53, 0.29 ) ).rgb, 0.45 );
+              vec3 cg = mix( sampledDiffuseColor.rgb, grass, sp.r ); cg = mix( cg, dirt, sp.g );
+              diffuseColor.rgb *= cg;
+            #endif`);
+        };
+      }
+      scene.add(new THREE.Mesh(geo, groundMat));
 
       // canyon cliffs around the rim (pixel rock texture)
       const rockTex = RW.artTex('cliff_rock', [1, 1]) || pixTex(32, 32, (g, w, h) => { g.fillStyle = '#5a4a44'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.fillStyle = 'hsl(20,12%,' + (22 + sr() * 22) + '%)'; g.fillRect((sr() * 30) | 0, (sr() * 30) | 0, 2 + (sr() * 4) | 0, 2 + (sr() * 3) | 0); } });
@@ -179,7 +198,9 @@
     indoor: false,
     applyEnv(scene, x, z, dt) {
       const k0 = 1 - Math.exp(-dt * 6);
-      this.hemi.color.lerp(new THREE.Color(this.indoor ? 0xffe6c0 : 0x6d79a8), k0); this.hemi.groundColor.lerp(new THREE.Color(this.indoor ? 0x7a5a3a : 0x3a3a50), k0);
+      const nf = this.indoor || !RW.daynight ? 0 : RW.daynight.night; // day / night (daynight.js): 0 = day, 1 = night
+      this.hemi.color.lerp(new THREE.Color(this.indoor ? 0xffe6c0 : 0x6d79a8).lerp(new THREE.Color(0x2c3c80), nf), k0); this.hemi.groundColor.lerp(new THREE.Color(this.indoor ? 0x7a5a3a : 0x3a3a50).lerp(new THREE.Color(0x0c1028), nf), k0);
+      const dusk = Math.sin(nf * Math.PI) * 0.8; this.sun.color.lerp(new THREE.Color(0xffb86b).lerp(new THREE.Color(0xff6a30), dusk).lerp(new THREE.Color(0x8090d0), nf * nf), k0);
       if (this.indoor) { // warm, bright, fog-free room
         scene.fog.color.lerp(new THREE.Color(0x120c08), k0); scene.background.copy(scene.fog.color); scene.fog.near = 300; scene.fog.far = 600;
         this.hemi.intensity += (1.25 - this.hemi.intensity) * k0; this.sun.intensity += (0.45 - this.sun.intensity) * k0; return;
@@ -188,10 +209,10 @@
       const tgt = (a, b, c) => a * n + b * w.slow + c * w.bumpy;
       const k = 1 - Math.exp(-dt * 3);
       const fog = new THREE.Color(0x2a2f4a).multiplyScalar(n).add(new THREE.Color(0x1a2a1c).multiplyScalar(w.slow)).add(new THREE.Color(0x3a3848).multiplyScalar(w.bumpy));
-      scene.fog.color.lerp(fog, k); scene.background.copy(scene.fog.color).multiplyScalar(0.75);
-      scene.fog.near += (tgt(60, 27, 50) - scene.fog.near) * k; scene.fog.far += (tgt(160, 90, 135) - scene.fog.far) * k;
-      this.hemi.intensity += (tgt(0.95, 0.55, 0.8) - this.hemi.intensity) * k;
-      this.sun.intensity += (tgt(0.85, 0.35, 0.6) - this.sun.intensity) * k;
+      fog.lerp(new THREE.Color(0x060914), nf * 0.85); scene.fog.color.lerp(fog, k); scene.background.copy(scene.fog.color).multiplyScalar(0.75);
+      scene.fog.near += (tgt(60, 27, 50) * (1 - 0.4 * nf) - scene.fog.near) * k; scene.fog.far += (tgt(160, 90, 135) * (1 - 0.35 * nf) - scene.fog.far) * k;
+      this.hemi.intensity += (tgt(0.95, 0.55, 0.8) * (1 - 0.7 * nf) - this.hemi.intensity) * k;
+      this.sun.intensity += (tgt(0.85, 0.35, 0.6) * (1 - 0.85 * nf) - this.sun.intensity) * k;
     }
   };
 })();

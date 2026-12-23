@@ -90,7 +90,7 @@
       (it ? '<img src="' + RW.gearArt.icon(it.id, it.slot) + '">' : '<i>' + T('slot_' + sl) + '</i>') + '<span>' + (it ? T('it_' + it.id) : T('none_eq')) + '</span></button>'; };
     const tot = ['atk', 'def', 'agi', 'luck', 'spr'].map(k => '<span>' + T('s_' + k) + ' <b>' + g[k] + '</b></span>').join('');
     const found = RW.TREASURE_DATA.filter(r => S.owned.has(r[0])).length;
-    let h = '<div class="sh-head"><b>' + T('eq_title') + '</b><span class="trc">★ ' + found + '/' + RW.TREASURE_DATA.length + ' &nbsp; ✧ ' + RW.spirits.count() + '/' + RW.spirits.total() + '</span><button data-close="1">✕</button></div>' +
+    let h = '<div class="sh-head"><b>' + T('eq_title') + '</b><span class="trc">★ ' + found + '/' + RW.TREASURE_DATA.length + ' &nbsp; ✧ ' + RW.spirits.count() + '/' + RW.spirits.total() + ' &nbsp; 🐟 ' + RW.fishing.kinds() + '/' + RW.fishing.total() + '</span><button data-close="1">✕</button></div>' +
       '<div class="eq-body"><div class="eq-left"><div class="eq-slots">' + slot('weapon') + '<img class="eq-hero" src="' + RW.hero.canvas.toDataURL() + '">' + SLOTS.slice(1).map(slot).join('') + '</div><div class="eq-tot">' + tot + '</div></div>' +
       '<div class="eq-right"><div class="sh-tabs">' + ['weapon', 'armor', 'book'].map(k => '<button data-tab="' + k + '"' + (k === tab ? ' class="on"' : '') + '>' + T('eqtab_' + k) + '</button>').join('') + '</div><div class="sh-list">';
     if (tab === 'book') {

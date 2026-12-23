@@ -314,3 +314,109 @@ v0.1 的「落石走廊」移到第二階段，讓 MVP 少一個房間。
   - 終結技是 1.0／110 Hz／120 ms。
   - 擊殺多一段節奏 `[持續時間, 30, 60]`。
   - `OnSwordHit` 新增 `stage`、`kill` 欄位。
+
+## 14. v0.7：釣魚（2026-12-10）
+
+- **哪裡能釣：** 站在任何池塘（地圖上的 slow 區）岸邊 4.5 m 內，會出現「拋竿」提示。浮標會優先拋向游標方向的水面。
+- **流程：**
+  1. 拋竿後等 2–6 秒。
+  2. 先有 0–3 次「輕咬」：浮標抖一下、弱震動。這時提竿會把魚嚇跑。
+  3. 接著是「上鉤」：浮標沉下去、水花、強震動。要在時限內提竿，太慢魚就跑掉。
+  4. 提竿成功後進入收線，魚會持續拉扯，收線結束就釣到。
+- **操作方式依輸入模式不同：**
+  | 模式 | 拋竿／收回 | 提竿 | 收線 | 觸覺 |
+  |---|---|---|---|---|
+  | 一般滑鼠（UX test 未勾） | E／右鍵 | 左鍵／空白鍵 | 自動 | 只記錄、不送出 |
+  | UX test · Immersion | 後側鍵 | 前側鍵 | 自動 | 送到滑鼠：輕咬、上鉤、拉扯、釣到 |
+  | UX test · Click | 後側鍵 | **壓住主按鍵（ADC）＋按前側鍵** | 主按鍵要一直壓著，放開就斷線 | 不送 |
+  - Click 模式只按前側鍵、沒壓主按鍵時，不會提竿，畫面會提示先壓住主按鍵。
+- **魚種：**
+  | 魚 | 機率 | 上鉤時限 | 收線 |
+  |---|---|---|---|
+  | 荒原小鰷 | 50% | 1.0 s | 0.7 s |
+  | 泥鯉 | 30% | 0.9 s | 1.1 s |
+  | 晶鱒 | 13% | 0.8 s | 1.5 s |
+  | 裂隙鰻 | 6% | 0.7 s | 2.0 s |
+  | 米菈的錦鯉 | 1% | 0.6 s | 2.6 s |
+  - 越稀有的魚，上鉤時限越短、收線越久。
+  - Click 模式的上鉤時限是上表的 1.5 倍（1.5 → 0.9 s），因為要先壓住主按鍵再按側鍵。`fish_bite` 紀錄的 `window` 是實際時限。
+  - 每種魚有金幣、XP 和尺寸紀錄。裝備欄上方顯示 🐟 已釣到的種類數。
+  - 第一次釣到米菈的錦鯉時，老村長會說一段劇情。
+- **觸覺事件：**
+  - `OnFishNibble`：telegraph 通道，0.5／120 Hz／80 ms（v0.8.1 加強，原本 0.25／140 Hz／40 ms 實機感覺不到）。
+  - `OnFishBite`：telegraph 通道，1.0／60 Hz／300 ms，節奏 [100, 50, 150]。
+  - `OnFishTug`：impact 通道，強度 0.35–0.75／90 Hz／80 ms，每 0.18–0.38 秒一次。
+- 提示管道一樣跟著 `?hint=` 走：haptic 模式沒有浮標動作和水聲，visual 模式沒有震動和聲音，none 模式只有聲音。
+- **研究紀錄：**
+  - `fish_cast`、`fish_nibble`：拋竿和每次輕咬。
+  - `fish_bite`：上鉤，含魚種和時限。
+  - `fish_hook`：提竿結果。`result` 是下列其中之一：hooked（含反應時間 `rt` ms）、early、late、no_adc、snap、hurt、reel_in、quit。
+  - `fish_caught`：釣到的魚。
+  - 每筆都帶 `mode`（mouse / immersion / click），方便比較兩種模式。
+- `hwbridge.js` 只改兩處：新增 `RW.hw.adcHeld()`，以及釣魚時前側鍵改走 `RW.fishing.action()`。
+
+## 15. v0.8 釣魚場（獨立房間）
+- **位置：** 西邊池塘南岸的釣魚小屋（C.FISHERY，約 -42, 6）。站在門口按 E／右鍵（UX test：後側鍵）進入。房間蓋在地圖外（2400, 2000），和小屋、礦坑一樣淡入淡出傳送。
+- **釣魚只能在釣魚場裡進行**，野外池塘不再能拋竿。
+- **房間內容：**
+  - 木棧板地板、原木牆、中央水池（20 × 8 m），一條棧橋伸進池中。岸邊和棧橋盡頭都能拋竿；水池本身走不進去。
+  - 老漁夫：第一次進來會打招呼；之後按 E 對話，輪流給提示（依目前操作模式給 mouse／immersion／click 的提竿說明）、稀有魚提示、漁獲榜說明。
+  - 後牆的漁獲榜：5 格，沒釣到是剪影和 ???，釣到顯示魚名和最大尺寸。
+  - 走到前方門墊離開，回到小屋門口。F9 回家卷軸在裡面也能用。
+- **漁夫裝：** 進入釣魚場時角色換成漁夫裝（草帽、釣魚背心、黃色雨靴、魚簍，Gemini 生成 hero_angler／hero_angler_fish）。離開、回家或死亡重置時換回原本的裝備。
+- **釣魚場內不能戰鬥：** 左鍵、前側鍵、ADC 大絕都不會揮劍（釣魚時前側鍵照樣提竿）。翻滾仍可用。
+- **紀錄：** 新增 `fishery_enter`、`fishery_leave`。
+
+## 16. v0.9 日夜、尺寸、釣魚場搬家
+- **釣魚場搬到重生廣場左邊**（C.FISHERY -15, -2），出生就看得到。
+- **日夜循環（src/daynight.js）：**
+  - 一天 = 8 分鐘（遊戲 1 小時 = 20 秒），從 08:00 開始。畫面上方中間顯示時鐘（☀️／🌙）。
+  - 17:00–19:30 黃昏變暗、偏橘；04:30–07:00 天亮。夜晚光線、霧變暗變藍，主角的燈籠會稍微變亮。只影響野外，小屋、釣魚場、礦坑不受影響。
+  - **夜晚（19:00–05:00）野外骷髏攻擊力 ×1.5**（15 → 23），身上泛紅光，時鐘旁顯示「💀 攻擊 ×1.5」。天黑、天亮各跳一次提示。礦坑裡的骷髏不受影響。
+  - 紀錄：`day_night { night, hour }`。測試用：網址加 `?hour=21` 可以直接從晚上開始。
+- **人物和怪物放大 1.5 倍：**
+  - 主角（所有姿勢、漁夫裝）、村長、老漁夫 ×1.5；商人攤位 3.1 → 4.0 m。
+  - 怪物 MOB_SCALE 0.5 → 0.75：碰撞半徑一起放大，怪物近戰距離也 ×1.5，不會貼進主角身體才打。
+  - Boss 高度 3.4 → 5.1 m、半徑 1.2 → 1.8、揮擊距離 2.8 → 4.2。
+  - 劍的距離 3.4 → 4.0，劍光放大 1.2 倍、位置提高。
+
+## 17. Archery range and saved time (v1.0)
+- **Saved time of day**: the in-game hour is part of the save (`dn`), written every 15 s and when the page closes. `?hour=` still overrides it.
+- **Archery range** (`src/archery.js`): a hall just right of the spawn plaza (`C.ARCHERY` 15, -2). E at the door enters a separate room (2800, 2000).
+  - Layout: a wooden shooting platform behind a rail on the left, three straw targets on the right (near ×1, mid ×1.5, far ×2), and an archery master NPC with tips per input mode. The hero holds a bow; no sword or combat.
+  - Aim: the cursor puts a white ring on a target. The ring sways, and its size is the random spread.
+  - Rounds: 10 arrows per round. Rings score 10/8/6/4/2 × the target multiplier. A round pays gold = score/5 and XP = score/3. The best score is saved (`ar`).
+  - Input by mode:
+    - **mouse**: left click shoots.
+    - **immersion**: the front side button shoots. On a target strike, `OnArrowHit` is sent. A bullseye is 1.0 / 70 Hz / 220 ms with pattern [70, 30, 120], a thunk then the quiver. Outer rings get weaker and shorter, with pattern [60, 25, 35]. A miss sends no vibration.
+    - **click**: no haptics. Holding the main buttons (ADC) is aiming. The view zooms in like a scope (up to 2.5×, about the spot the cursor was on when aiming began, with a vignette), so mouse movement is 2.5× finer. Sway 0.032 → 0.002 rad and spread 0.026 → 0.003 rad over 1 s. The ring turns from orange to yellow to green. The front side button shoots. Shooting without aiming is wild.
+  - Normal (mouse / immersion) sway is 0.016 rad and spread 0.010 rad.
+  - Logs: `archery_enter/leave`, `arrow_shot {mode, aimed, aimMs, target, dist}`, `arrow_hit {mode, target, ring, pts, err}`, `arrow_round {score, hits, best}`.
+
+## 18. 3D village buildings (v1.2: cozy-medieval diorama style)
+- `src/house3d.js` builds the cottage, the fishing hut and the archery hall as real 3D models in a hand-painted cozy-medieval style (Gemini batch `village`):
+  - A stone footing (`wall_v_stone`). Walls are plaster, blue-grey planks or red-brown planks (`wall_v_*`).
+  - Corner posts and beams. The cottage also gets half-timbering: a mid beam, braces and studs.
+  - 3D windows with frames, mullions, open shutters and flower planters. The glass glows warm at night (`RW.house3d.update`, called from daynight.js).
+  - A plank door with a frame, a stone step and a small tiled awning.
+  - A thick roof built from overlapping rows of tile slabs, with barge boards, an eave fascia and a round ridge. Roofs are terracotta (cottage), slate (fishing hut) or wooden shingle (archery hall).
+  - The cottage has a stone chimney with drifting smoke.
+  - The fishing hut and archery hall have a hanging round sign (a fish or a target).
+- Painted props stand around the houses: barrel, crates, sacks, lantern post, woodpile, fish-net rack, target stand.
+- The ridge runs left-right, so the fixed camera sees the front wall and the front roof slope.
+- Sizes:
+  - Cottage: 9.4 × 4.2 m, walls 4.2 m on a 0.6 m footing.
+  - Fishing hut and archery hall: 7.6 × 3.8 m, walls 3.5 m.
+  - Door spots are unchanged.
+
+### v1.3 painted buildings
+The cottage, fishing lodge and archery hall are now whole buildings painted by Gemini from the reference image (house_v_cottage / house_v_fishing / house_v_archery, batch `vhouse`), shown as one big billboard each via `RW.house3d.painted`. Colliders reach the billboard so nobody walks behind it; door triggers follow the painted doors. The box-built house3d version stays as the fallback.
+
+### v1.4 grounded buildings and painted ground
+The painted buildings were redrawn without their own grass patch (reference: tools/refs/house_v13_*.jpg, not in git) so their foundations stand on the terrain. `RW.house3d.decal` lays a painted tileable texture on the terrain with a soft ragged edge and an optional contact shadow: a dirt patch with shadow under each building, and a painted cobblestone plaza (floor_v_cobble) replacing the pixel brick plaza (art.js draws dirt there when the painted texture exists). Colliders stop players just in front of each billboard.
+
+### v1.5 painted grass and fences, F2 mode switch
+The terrain shader blends painted tiles over the pixel ground using a splat map from art.js (grass r, dirt g, noise b for two-scale grass mixing): floor_v_grass everywhere it was grass, floor_v_dirt on paths and the ring around the plaza, which now ends just past the fence (grass beyond). Sand, water and rim rock stay pixel. fence_wood and tuft_0/1 were redrawn in the reference style. With UX test ticked, F2 flips the bridge mode between click and immersion (through its own dropdown, so the bridge does its usual mode change; logged as ux_mode) with a toast.
+
+### v1.6 painted trees, bushes, rocks
+tree_green/autumn/teal, bush_green/autumn/teal and rock_0/1 were redrawn in the reference style (batch `vnature`, same names so terrain.js scatters them as before). The stone variants (unused on the overworld) and the crystal kept their old art.
