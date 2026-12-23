@@ -1,5 +1,5 @@
 /* "UX test" mode: talks to the local haptic bridge (haptic_bridge.py, ws://127.0.0.1:8787) that drives the X4 Superstrike.
-   When ticked (immersion): rear side button (Back, button 3) = attack, front side button (Forward, button 4) = talk / harvest,
+   When ticked (immersion): front side button (Forward, button 4) = attack, rear side button (Back, button 3) = talk / harvest,
    left/right buttons are inert in the world, and haptic events are forwarded to the bridge. Unticked: normal mouse, nothing is sent.
    Mode (dropdown next to the tick): 'immersion' = as above; 'click' = no haptics, instead the bridge streams how deep the
    X4 main buttons (ADC) are pressed and they act as a modifier for the front side button:
@@ -13,7 +13,7 @@
     ux: false, mode: 'immersion', // mode: immersion | click
     // gameplay action for a mouse button: 0 = attack, 2 = interact, -1 = ignore (side buttons are remapped in UX test mode)
     adcHeld: () => adcHeldMs() >= 0, // click mode: are the main buttons pressed down (fishing hooks / reels with this)
-    map(b) { return hw.ux ? (hw.mode === 'immersion' ? (b === 3 ? 0 : b === 4 ? 2 : -1) : (b === 3 ? 2 : -1)) : b; },
+    map(b) { return hw.ux ? (hw.mode === 'immersion' ? (b === 4 ? 0 : b === 3 ? 2 : -1) : (b === 3 ? 2 : -1)) : b; },
     send(p) { if (hw.ux && hw.mode === 'immersion' && ws && ws.readyState === 1) ws.send(JSON.stringify(Object.assign({ type: 'haptic' }, p))); },
     set(v) {
       hw.ux = !!v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { }
