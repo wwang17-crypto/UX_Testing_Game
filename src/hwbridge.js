@@ -3,12 +3,13 @@
    left/right buttons are inert in the world, and haptic events are forwarded to the bridge. Unticked: normal mouse, nothing is sent.
    Mode (dropdown next to the tick): 'immersion' = as above; 'click' = no haptics, instead the bridge streams how deep the
    X4 main buttons (ADC) are pressed and they act as a modifier for the front side button:
-   side = normal attack, ADC pressed + side = roll then attack, ADC held 1 s + side = ultimate (hits every monster around the hero). */
+   side = normal attack, ADC pressed + side = roll then attack, ADC held 2 s deep (>= ULT_ON) + side = ultimate (hits every monster around the hero).
+   Combo (roll) counts while the ADC is pressed or for COMBO_MS after it was released. */
 (function () {
   const URL = 'ws://127.0.0.1:8787', KEY = 'rw_uxtest', MKEY = 'rw_uxmode', $ = id => document.getElementById(id);
-  const HOLD_MS = 1000, DEBOUNCE_MS = 120, ADC_ON = 0.25, ADC_OFF = 0.15, ADC_STALE_MS = 600, ULT_DMG = 60, ULT_RADIUS = 22, ULT_CD = 5;
-  // ADC_ON/OFF = press depth (0..1) with hysteresis; ultimate: damage per monster, reach (world units), cooldown (s)
-  let ws = null, state = 'off', retry = 0, ultAt = -99, lastUp = -9e9, evLog = [], adcOn = false, adcSince = 0, adcAt = 0; // state: off | connecting | on
+  const HOLD_MS = 2000, ULT_ON = 0.6, ULT_OFF = 0.45, COMBO_MS = 1000, DEBOUNCE_MS = 120, ADC_ON = 0.25, ADC_OFF = 0.15, ADC_STALE_MS = 600, ULT_DMG = 60, ULT_RADIUS = 22, ULT_CD = 5;
+  // ADC_ON/OFF = press depth (0..1) with hysteresis (combo); ULT_ON/OFF = deeper threshold that must be held HOLD_MS for the ultimate; COMBO_MS = release grace for the combo; ultimate: damage per monster, reach (world units), cooldown (s)
+  let ws = null, state = 'off', retry = 0, ultAt = -99, lastUp = -9e9, evLog = [], adcOn = false, adcSince = 0, adcAt = 0, ultOn = false, ultSince = 0, adcUpAt = -9e9; // state: off | connecting | on
   const hw = RW.hw = {
     ux: false, mode: 'immersion', // mode: immersion | click
     // gameplay action for a mouse button: 0 = attack, 2 = interact, -1 = ignore (side buttons are remapped in UX test mode)
@@ -33,10 +34,13 @@
   const sendMode = () => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'mode', adc: hw.ux && hw.mode === 'click' })); };
   function adcUpdate(l, r) {
     adcAt = performance.now(); const d = Math.max(l, r);
-    if (!adcOn && d >= ADC_ON) { adcOn = true; adcSince = adcAt; } else if (adcOn && d < ADC_OFF) adcOn = false;
-    const el = $('hw-adc'); if (el) { const h = adcHeldMs(); el.textContent = 'ADC L ' + Math.round(l * 100) + '% R ' + Math.round(r * 100) + '%' + (h >= HOLD_MS ? '  ULT READY' : h >= 0 ? '  ' + (h / 1000).toFixed(1) + 's' : ''); }
+    if (!adcOn && d >= ADC_ON) { adcOn = true; adcSince = adcAt; } else if (adcOn && d < ADC_OFF) { adcOn = false; adcUpAt = adcAt; }
+    if (!ultOn && d >= ULT_ON) { ultOn = true; ultSince = adcAt; } else if (ultOn && d < ULT_OFF) ultOn = false; // ultimate needs the deeper press, held continuously
+    const el = $('hw-adc'); if (el) { const h = adcHeldMs(); el.textContent = 'ADC L ' + Math.round(l * 100) + '% R ' + Math.round(r * 100) + '%' + (ultHeldMs() >= HOLD_MS ? '  ULT READY' : h >= 0 ? '  ' + (h / 1000).toFixed(1) + 's' : ''); }
   }
   const adcHeldMs = () => adcOn && performance.now() - adcAt < ADC_STALE_MS ? performance.now() - adcSince : -1; // -1 = ADC not pressed (or bridge silent)
+  const ultHeldMs = () => ultOn && performance.now() - adcAt < ADC_STALE_MS ? performance.now() - ultSince : -1;
+  const comboOn = () => adcHeldMs() >= 0 || performance.now() - adcUpAt < COMBO_MS; // pressed now, or released within the last second
   const canFight = () => $('overlay').hidden && !RW.player.dead;
   function ultimate() {
     const now = performance.now() / 1000, C = RW.combat; if (now - ultAt < ULT_CD) return; ultAt = now;
@@ -65,9 +69,9 @@
     if (RW.fishing.active) { RW.fishing.action({ adc: adcHeldMs() >= 0 }); return; } // ADC held + side button = hook / pull the fish up
     if (RW.player.range) { RW.archery.shoot(); return; } // archery range: side button looses the arrow (holding the ADC buttons aims, see archery.js)
     if (RW.player.fishery) return; // fishing lodge: no attacks or ultimate
-    RW.audio.init(); const h = adcHeldMs();
-    if (h >= HOLD_MS) ultimate(); // ADC held 1 s
-    else if (h >= 0) RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click(); // ADC pressed: roll toward the cursor, swing when the roll ends
+    RW.audio.init();
+    if (ultHeldMs() >= HOLD_MS) ultimate(); // deep ADC press held 2 s
+    else if (comboOn()) RW.player.dodge({}) ? setTimeout(() => canFight() && RW.combat.click(), RW.C.DODGE.dur * 1000) : RW.combat.click(); // ADC pressed: roll toward the cursor, swing when the roll ends
     else RW.combat.click(); // plain side button: normal attack
   }
   addEventListener('mousedown', e => { if (hw.ux && hw.mode === 'click' && e.button === 3 && !(e.target.closest && e.target.closest('#dbg, #stats, #rpg, #shop, #dres, #equip, #loot, #dlg'))) frontDown(); }, true);
@@ -92,7 +96,7 @@
     const sel = $('hw-mode');
     try { const m = localStorage.getItem(MKEY); if (m === 'click' || m === 'immersion') hw.mode = m; } catch (e) { }
     sel.value = hw.mode; sel.hidden = true;
-    sel.onchange = () => { sel.blur(); hw.mode = sel.value; adcOn = false; try { localStorage.setItem(MKEY, hw.mode); } catch (e) { } if (ws) try { ws.send('{"type":"stop"}'); } catch (e) { } sendMode(); };
+    sel.onchange = () => { sel.blur(); hw.mode = sel.value; adcOn = false; ultOn = false; try { localStorage.setItem(MKEY, hw.mode); } catch (e) { } if (ws) try { ws.send('{"type":"stop"}'); } catch (e) { } sendMode(); };
     cb.onchange = () => { cb.blur(); hw.set(cb.checked); sel.hidden = !cb.checked; };
     setInterval(show, 1000); // keeps the status text in step with a language switch
     let v = false; try { v = localStorage.getItem(KEY) === '1'; } catch (e) { }
